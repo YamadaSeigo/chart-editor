@@ -975,6 +975,8 @@ function drawTimeline() {
   const cx = Math.round(w / 2) + 0.5;
   c.strokeStyle = '#ff8a3d'; c.lineWidth = 2; line(c, [cx, 0], [cx, h]);
   c.fillStyle = '#ff8a3d'; c.beginPath(); c.moveTo(cx - 6, 0); c.lineTo(cx + 6, 0); c.lineTo(cx, 8); c.fill();
+  // 止めているときは、次の拍までのずれ（秒・拍）
+  if (!S.playing) Tempo.drawNextBeatGap(c, { tm: TM(), time: S.time, x: tX, cx, top: RULER, bottom: h, y: RULER + 12, maxX: w, color: [255, 138, 61] });
 }
 // 置く手：配置先が L+R なら両方、それ以外はクリックしたレーン
 const placeHands = laneHand => S.hand === BOTH ? [L, R] : [laneHand];

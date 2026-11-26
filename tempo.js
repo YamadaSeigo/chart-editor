@@ -172,5 +172,29 @@ window.Tempo = (function () {
     return { bpm: +o.bpm, bpmChanges: normalize(o.bpmChanges), songAsset: songRow.asset };
   }
 
-  return { make, get, normalize, format, parse, remapSec, openEditor, fmtBeat, fromSong };
+  /**
+   * 止めているとき、再生位置から次の拍までのずれ（秒・拍）をタイムラインに描く（各エディタ共通）
+   * o = { tm: テンポ表, time: 再生位置の秒, x: 秒 → x 座標, cx: 再生位置の x, top / bottom: 点線の上下, y: ブラケットの高さ, maxX: ラベルの右端, color: [r, g, b] }
+   */
+  function drawNextBeatGap(c, o) {
+    const p = o.tm.beat(o.time), onBeat = Math.abs(p - Math.round(p)) < 1e-4;
+    const next = onBeat ? Math.round(p) : Math.ceil(p), dt = o.tm.sec(next) - o.time;
+    const label = onBeat ? '拍の上' : `次の拍まで +${dt.toFixed(3)} 秒（+${r6(next - p).toFixed(3).replace(/\.?0+$/, '')} 拍）`;
+    const col = a => `rgba(${o.color.join(',')},${a})`, cx = o.cx, y = o.y;
+    c.save();
+    if (!onBeat) {
+      const xn = Math.round(o.x(o.tm.sec(next))) + 0.5;
+      c.strokeStyle = col(0.9); c.lineWidth = 1.5; c.setLineDash([3, 3]);
+      c.beginPath(); c.moveTo(xn, o.top); c.lineTo(xn, o.bottom); c.stroke(); c.setLineDash([]);
+      c.beginPath(); c.moveTo(cx, y); c.lineTo(xn, y); c.moveTo(xn, y - 4); c.lineTo(xn, y + 4); c.stroke();
+    }
+    c.font = 'bold 11px "Segoe UI",sans-serif'; c.textBaseline = 'middle'; c.textAlign = 'left';
+    const tw = c.measureText(label).width + 10, lx = Math.min(cx + 6, o.maxX - tw - 2), ly = y + 14;
+    c.fillStyle = 'rgba(20,20,27,.9)'; c.fillRect(lx, ly - 9, tw, 18);
+    c.strokeStyle = col(0.8); c.lineWidth = 1; c.strokeRect(lx + .5, ly - 8.5, tw - 1, 17);
+    c.fillStyle = '#f2f2f8'; c.fillText(label, lx + 5, ly);
+    c.restore();
+  }
+
+  return { make, get, normalize, format, parse, remapSec, openEditor, fmtBeat, fromSong, drawNextBeatGap };
 })();

@@ -669,6 +669,8 @@ function draw() {
   if (xp >= LABEL_W) {
     c.strokeStyle = '#ffd24a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(xp, 0); c.lineTo(xp, H); c.stroke(); c.lineWidth = 1;
     c.fillStyle = '#ffd24a'; c.beginPath(); c.moveTo(xp - 6, 0); c.lineTo(xp + 6, 0); c.lineTo(xp, 8); c.fill();
+    // 止めているときは、次の拍までのずれ（秒・拍）
+    if (!S.playing) Tempo.drawNextBeatGap(c, { tm: TM(), time: t, x: xOf, cx: xp, top: RULER, bottom: H, y: RULER + 12, maxX: W, color: [255, 210, 74] });
   }
 
   // ゲームで今出ている案内
