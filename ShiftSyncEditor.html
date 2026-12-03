@@ -236,6 +236,8 @@ const S = {
 };
 let nextId = 1, drag = null, dirty = false, saveHandle = null;
 
+// 曲の SongData から BPM を合わせたか（そのあとは音源のファイル名の BPM で上書きしない）
+let tempoFromSong = false;
 const $ = s => document.querySelector(s);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const r3 = v => Math.round(v * 1000) / 1000;
@@ -510,7 +512,8 @@ async function loadAudioFile(file) {
     stopPlayback();
     buffer = await ac().decodeAudioData(data);
     audioName = file.name; computePeaks();
-    if (window.DriveAudio) setBpm(DriveAudio.bpmOf(file.name), '音源のファイル名から');
+    // 曲の SongData から BPM・BPM の変化を合わせたあとや、BPM の変化があるときは、ファイル名の BPM で最初の BPM を上書きしない
+    if (window.DriveAudio && !tempoFromSong && !S.bpmChanges.length) setBpm(DriveAudio.bpmOf(file.name), '音源のファイル名から');
     $('#audioName').textContent = '♪ ' + audioName; $('#audioName').title = audioName;
     if (S.name === 'ShiftSyncChart' && !S.shifts.length && !S.cues.length) {
       S.name = 'ShiftSync_' + file.name.replace(/\.[^.]+$/, '').replace(/\s+/g, ''); syncHeader(); save();
@@ -1124,7 +1127,7 @@ async function openFromHash() {
   // 曲の SongData（SONG Editor で保存したもの）があればその BPM・BPM の変化、なければ曲名の BPM
   let song = null;
   try { song = await Tempo.fromSong(PART, want, rows); } catch (e) { }
-  if (song) setTempo(song.bpm, song.bpmChanges, `曲の ${song.songAsset} から`);
+  if (song) { setTempo(song.bpm, song.bpmChanges, `曲の ${song.songAsset} から`); tempoFromSong = true; }
   else setBpm(DriveAudio.bpmOf(row.song), `曲名「${row.song}」から`);
   if (buffer || !DriveAudio.enabled()) return;
   try {
