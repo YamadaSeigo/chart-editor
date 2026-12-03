@@ -33,9 +33,10 @@ window.DriveCharts = (function () {
     try { return JSON.parse(localStorage.getItem(LIST_KEY)) || null; } catch (e) { return null; }
   }
   function remember() { try { localStorage.setItem(LIST_KEY, JSON.stringify(listCache)); } catch (e) { } }
-  async function read(id) {
+  // opt.peek: 中身を見るだけ（上書きの確認に使う「最後に読んだ日時」を変えない。ほかのエディタが参照する SongData を読むときなど）
+  async function read(id, opt) {
     const j = await getJSON({ action: 'chart', id });
-    setBase(j.file.part, j.file.asset, j.file.updated);
+    if (!(opt && opt.peek)) setBase(j.file.part, j.file.asset, j.file.updated);
     return j;
   }
   /** { part, asset, content, user, force } → { ok, file, rows } または { ok:false, conflict, file } */

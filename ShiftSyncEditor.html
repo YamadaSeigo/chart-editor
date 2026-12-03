@@ -236,8 +236,8 @@ const S = {
 };
 let nextId = 1, drag = null, dirty = false, saveHandle = null;
 
-// 曲の SongData から BPM を合わせたか（そのあとは音源のファイル名の BPM で上書きしない）
-let tempoFromSong = false;
+// 曲の SongData から BPM を合わせたか（合わせているあいだは SongData の BPM・BPM の変化を正とし、音源のファイル名の BPM で上書きしない）
+let tempoFromSong = false, songTempoAsset = '', songSyncSeq = 0, songSyncAt = 0;
 const $ = s => document.querySelector(s);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const r3 = v => Math.round(v * 1000) / 1000;
@@ -311,6 +311,7 @@ function loadChartObj(o) {
   S.cues = (o.syncCues || []).map(c => ({ id: nextId++, b: Math.max(0, +c.beat || 0), limit: Math.max(0, +c.limitSeconds || 0) }));
   S.sel.clear(); sortAll(); resetHistory(); syncHeader(); save(); refreshPanels();
   dirty = false; updateSaveUI();
+  syncSongTempo(); // 譜面に入っている BPM は古いことがあるので、曲の SongData に合わせ直す
 }
 
 // ====== Unity .asset 入出力 ======
@@ -889,14 +890,20 @@ function refreshWarnings() {
 function syncHeader() {
   $('#name').value = S.name; $('#bpm').value = S.bpm; $('#offset').value = S.offset; $('#snap').value = S.snap;
   $('#tempoBtn').textContent = S.bpmChanges.length ? `BPM変化 ${S.bpmChanges.length}` : 'BPM変化'; $('#tempoBtn').classList.toggle('on', S.bpmChanges.length > 0);
+  $('#bpm').readOnly = tempoFromSong;
+  $('#bpm').title = tempoFromSong ? `曲の ${songTempoAsset}（SongData）の BPM。変えるときは SONG Editor で` : 'SongData.bpm（拍と秒の換算に使う。.asset には保存されない）';
   $('#prepare').value = S.prepare; $('#shifted').value = S.shifted; $('#breakAfter').value = S.breakAfter; $('#defLimit').value = S.defLimit;
   $('#metro').checked = S.metronome; $('#cueSound').checked = S.cueSound; $('#vol').value = S.volume;
 }
 $('#name').addEventListener('change', e => {
   const v = e.target.value.trim().replace(/[\\/:*?"<>|]/g, '');
-  if (v) { S.name = v; markDirty(); save(); } syncHeader();
+  if (v) { S.name = v; markDirty(); save(); syncSongTempo(); } syncHeader();
 });
-$('#bpm').addEventListener('change', e => { const v = +e.target.value; if (v > 0) { S.bpm = v; save(); refreshPanels(); } syncHeader(); });
+$('#bpm').addEventListener('change', e => {
+  const v = +e.target.value;
+  if (tempoFromSong) { toast(`BPM は曲の ${songTempoAsset}（SongData）に合わせています。変えるときは SONG Editor で変えてください`, 4000); syncHeader(); return; }
+  if (v > 0) { S.bpm = v; save(); refreshPanels(); } syncHeader();
+});
 $('#offset').addEventListener('change', e => { const v = +e.target.value; if (isFinite(v)) { S.offset = v; save(); } syncHeader(); });
 $('#snap').addEventListener('change', e => { S.snap = +e.target.value; save(); refreshPanels(); });
 for (const [id, key, min] of [['#prepare', 'prepare', 0], ['#shifted', 'shifted', 0], ['#breakAfter', 'breakAfter', 0], ['#defLimit', 'defLimit', 0.5]]) {
@@ -916,6 +923,7 @@ const ACTS = {
   audio() { $('#fileAudio').click(); },
   driveAudio: openDriveAudio,
   editTempo() {
+    if (tempoFromSong) { toast(`BPM の変化は曲の ${songTempoAsset}（SongData）に合わせています。変えるときは SONG Editor で変えてください`, 4000); return; }
     Tempo.openEditor({ bpm: S.bpm, changes: S.bpmChanges, curBeat: bOfT(curTime()),
       note: '拍と秒の換算に使うだけで .asset には入りません。曲の BPM の変化は SONG Editor（SongData）で決めます。',
       onApply: ch => { setTempo(S.bpm, ch); toast(ch.length ? `BPM の変化 ${ch.length} か所` : 'BPM の変化をなくしました'); } });
@@ -1125,10 +1133,8 @@ async function openFromHash() {
   const row = rows.find(r => r.part === PART && String(r.asset).toLowerCase() === want.toLowerCase());
   if (!row) return;
   // 曲の SongData（SONG Editor で保存したもの）があればその BPM・BPM の変化、なければ曲名の BPM
-  let song = null;
-  try { song = await Tempo.fromSong(PART, want, rows); } catch (e) { }
-  if (song) { setTempo(song.bpm, song.bpmChanges, `曲の ${song.songAsset} から`); tempoFromSong = true; }
-  else setBpm(DriveAudio.bpmOf(row.song), `曲名「${row.song}」から`);
+  const song = await syncSongTempo();
+  if (!song && S.name.toLowerCase() === want.toLowerCase()) setBpm(DriveAudio.bpmOf(row.song), `曲名「${row.song}」から`);
   if (buffer || !DriveAudio.enabled()) return;
   try {
     const a = DriveAudio.find(DriveAudio.peek() || await DriveAudio.list(), row.song);
@@ -1136,6 +1142,31 @@ async function openFromHash() {
   } catch (e) { /* 音源は手で選べる */ }
 }
 addEventListener('hashchange', openFromHash);
+// 今の譜面（名前欄）の曲の SongData を探し、その BPM・BPM の変化に合わせる。見つかれば { bpm, bpmChanges, songAsset }、なければ null
+// 譜面を読み込んだとき・名前を変えたとき・このタブに戻ってきたとき（SONG Editor で変えたかもしれない）に呼ぶ
+async function syncSongTempo() {
+  if (!window.Tempo || !window.DriveCharts || !DriveCharts.enabled()) return null;
+  const want = S.name, seq = ++songSyncSeq;
+  songSyncAt = Date.now();
+  let rows = [];
+  try { rows = JSON.parse(localStorage.getItem('ms2026.chartBoard.rows')) || []; } catch (e) { }
+  let song = null;
+  try { song = await Tempo.fromSong(PART, want, rows); }
+  catch (e) { song = undefined; }
+  if (seq !== songSyncSeq || want !== S.name) return null; // 読んでいる間に別の譜面にした
+  if (song === undefined) { // 読めなかった：BPM は今のまま。手で直せるように固定は外す
+    if (tempoFromSong) { tempoFromSong = false; syncHeader(); }
+    toast('曲の SongData を読めませんでした。BPM は今のままです', 3000); return null;
+  }
+  const was = tempoFromSong;
+  tempoFromSong = !!song; songTempoAsset = song ? song.songAsset : '';
+  if (song) setTempo(song.bpm, song.bpmChanges, `曲の ${song.songAsset} から`);
+  if (was !== tempoFromSong) syncHeader();
+  return song;
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && Date.now() - songSyncAt > 5000) syncSongTempo();
+});
 // BPM と BPM の変化をまとめて変える（拍の位置はそのまま。秒が変わる）
 function setTempo(bpm, changes, why) {
   const before = Tempo.format(S.bpmChanges) + '|' + S.bpm;

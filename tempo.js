@@ -152,24 +152,43 @@ window.Tempo = (function () {
   }
 
   /**
-   * ボードの行から、この譜面の曲の SongData（ドライブの SONG）を探して BPM・BPM の変化を読む
-   * part / asset は今の譜面、rows はボードの行。見つからなければ null
+   * アセット名の決まり（ボードと同じ）から曲の SongData のアセット名を出す
+   * ShiftSync_曲 → SongData_曲、TechChart_曲_難易度 / PowerChart_曲_難易度 → SongData_曲
+   */
+  function songAssetByName(part, asset) {
+    const a = String(asset || '');
+    const m = part === 'SHIFTSYNC' ? a.match(/^ShiftSync_(.+)$/i)
+      : part === 'TECH' ? a.match(/^TechChart_(.+)_[^_]+$/i)
+      : part === 'POWER' ? a.match(/^PowerChart_(.+)_[^_]+$/i) : null;
+    return m ? 'SongData_' + m[1] : null;
+  }
+
+  /**
+   * この譜面の曲の SongData（ドライブの SONG）を探して BPM・BPM の変化を読む
+   * ボードの行（rows）で曲を探し、なければアセット名の決まりで探す。見つからなければ null
    * → { bpm, bpmChanges, songAsset }
    */
   async function fromSong(part, asset, rows) {
     const DC = window.DriveCharts, DA = window.DriveAudio;
-    if (!DC || !DC.enabled() || !asset || !rows) return null;
+    if (!DC || !DC.enabled() || !asset) return null;
     const lc = s => String(s || '').toLowerCase(), norm = s => DA ? DA.norm(s || '') : lc(s);
-    const row = rows.find(r => r.part === part && lc(r.asset) === lc(asset));
-    if (!row) return null;
-    const songRow = rows.find(r => r.part === 'SONG' && norm(r.song) === norm(row.song));
-    if (!songRow || !songRow.asset) return null;
-    const f = DC.find(DC.peek() || [], 'SONG', songRow.asset) || DC.find(await DC.list(), 'SONG', songRow.asset);
+    const cands = [];
+    const row = (rows || []).find(r => r.part === part && lc(r.asset) === lc(asset));
+    if (row) {
+      const songRow = (rows || []).find(r => r.part === 'SONG' && norm(r.song) === norm(row.song));
+      if (songRow && songRow.asset) cands.push(songRow.asset);
+    }
+    const byName = songAssetByName(part, asset);
+    if (byName && !cands.some(c => lc(c) === lc(byName))) cands.push(byName);
+    if (!cands.length) return null;
+    // 前回の一覧 → 一覧（30 秒のキャッシュ）→ 読み直した一覧 の順で探す
+    const pick = files => { for (const c of cands) { const f = DC.find(files || [], 'SONG', c); if (f) return f; } return null; };
+    const f = pick(DC.peek()) || pick(await DC.list()) || pick(await DC.list(true));
     if (!f) return null;
-    const j = await DC.read(f.id);
+    const j = await DC.read(f.id, { peek: true });
     const o = JSON.parse(j.content);
     if (!o || o.format !== 'ms2026-song' || !(o.bpm > 0)) return null;
-    return { bpm: +o.bpm, bpmChanges: normalize(o.bpmChanges), songAsset: songRow.asset };
+    return { bpm: +o.bpm, bpmChanges: normalize(o.bpmChanges), songAsset: f.asset };
   }
 
   /**
@@ -196,5 +215,5 @@ window.Tempo = (function () {
     c.restore();
   }
 
-  return { make, get, normalize, format, parse, remapSec, openEditor, fmtBeat, fromSong, drawNextBeatGap };
+  return { make, get, normalize, format, parse, remapSec, openEditor, fmtBeat, fromSong, songAssetByName, drawNextBeatGap };
 })();
