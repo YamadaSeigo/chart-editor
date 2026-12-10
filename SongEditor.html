@@ -200,9 +200,12 @@ let S = blank();
 let charts = [], audios = [], rows = [], openedId = null, dirty = false, saving = false;
 
 // ====== 保存する形 ======
+// Mac のファイル名などから来た文字は「テ＋結合濁点(U+3099)」のように分かれていることがある。
+// Unity（TextMesh Pro）は分かれた濁点を合成できず表示が崩れるので、合成済みの「デ」（NFC）にそろえる
+const nfc = s => String(s ?? '').normalize('NFC');
 function toJSONObj() {
   return {
-    format: 'ms2026-song', version: 1, name: S.name, title: S.title, artist: S.artist, vocal: S.vocal, color: S.color,
+    format: 'ms2026-song', version: 1, name: S.name, title: nfc(S.title), artist: nfc(S.artist), vocal: nfc(S.vocal), color: S.color,
     bpm: S.bpm, bpmChanges: Tempo.normalize(S.bpmChanges), offset: S.offset, audio: S.audio,
     powerCharts: S.powerCharts.slice(0, 4), techCharts: S.techCharts.slice(0, 4), shiftSync: S.shiftSync,
     // ジャケットは画像そのもの（data URL。PNG か JPEG の base64）。Unity では Texture2D.LoadImage で読める
@@ -211,7 +214,7 @@ function toJSONObj() {
 }
 function loadObj(o) {
   S = blank();
-  for (const k of ['name', 'title', 'artist', 'vocal', 'audio', 'shiftSync']) if (o[k] != null) S[k] = String(o[k]);
+  for (const k of ['name', 'title', 'artist', 'vocal', 'audio', 'shiftSync']) if (o[k] != null) S[k] = nfc(o[k]);
   if (JACKET_RE.test(o.jacket)) S.jacket = o.jacket;
   if (/^#[0-9a-f]{6}$/i.test(o.color)) S.color = o.color;
   if (o.bpm > 0) S.bpm = +o.bpm;
