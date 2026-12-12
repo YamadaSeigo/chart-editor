@@ -96,6 +96,11 @@ dialog td{white-space:normal;padding:2px 10px 2px 0}
 .form .rng{display:flex;align-items:center;gap:8px}
 .form .rng input{flex:1}
 .form .rng b{min-width:34px;text-align:right;color:var(--text);font-weight:500}
+.spick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.spick button{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:4px;font-size:11.5px}
+.spick button.on{border-color:var(--accent);background:#40203a;box-shadow:0 0 0 1px var(--accent) inset}
+.spick canvas{width:100%;aspect-ratio:16/9;border-radius:4px;display:block}
+#pv{width:100%;aspect-ratio:16/9;display:block;border-radius:6px;border:1px solid var(--line)}
 .chip{display:inline-flex;align-items:center;gap:5px}
 .chip i{width:9px;height:9px;border-radius:2px;display:inline-block}
 td select{min-height:24px;padding:1px 4px;font-size:12px}
@@ -152,10 +157,20 @@ td select{min-height:24px;padding:1px 4px;font-size:12px}
         <label class="hint">音量 <input type="range" id="vol" min="0" max="1" step="0.05"></label>
         <span id="audioName"></span>
         <span class="spacer"></span>
-        <span class="hint">行をクリックで「弾ける拍」に追加・左端（溜めの始まり）をドラッグで溜めの長さ・右クリックで削除　<kbd>1</kbd>〜<kbd>6</kbd> 再生位置に追加</span>
+        <span class="hint">クリックで「弾ける拍」に追加・左端（溜めの始まり）をドラッグで溜めの長さ・右クリックで削除　<kbd>1</kbd>〜<kbd>6</kbd> 再生位置に追加</span>
       </div>
     </div>
     <aside>
+      <section>
+        <h3>演出のイメージ <span class="cnt">（ゲーム画面の左右の端）</span></h3>
+        <canvas id="pv"></canvas>
+        <div class="hint" id="pvCap" style="margin-top:6px;min-height:16px"></div>
+      </section>
+      <section>
+        <h3>クリックで置く演出 <span class="cnt">（タイムラインの空いているところをクリック）</span></h3>
+        <div class="spick" id="stylePick"></div>
+        <div class="form" id="defaults" style="margin-top:10px"></div>
+      </section>
       <section>
         <h3>選んでいる演出<span class="cnt" id="selCnt"></span></h3>
         <div id="inspector"></div>
@@ -165,10 +180,6 @@ td select{min-height:24px;padding:1px 4px;font-size:12px}
         <div id="cueList"></div>
       </section>
       <section id="warn"><h3>チェック</h3><div id="warnBody"></div></section>
-      <section>
-        <h3>新しく置く演出 <span class="cnt">（クリック・キーで置くときの初期値）</span></h3>
-        <div class="form" id="defaults"></div>
-      </section>
     </aside>
   </main>
 </div>
@@ -181,9 +192,11 @@ td select{min-height:24px;padding:1px 4px;font-size:12px}
     難易度に関係なく1曲に1つで、SONG Editor（<code>SongData</code>）の「両端の演出」で選びます。<b>選んでいない曲では演出は出ません。</b></p>
   <h4>タイムライン</h4>
   <ul>
-    <li>演出の種類ごとに行が分かれています。行をクリックすると、その拍で<b>弾ける</b>演出を置きます（溜めは「新しく置く演出」の拍数）。</li>
+    <li>演出はすべて1本の行に置きます。空いているところをクリックすると、右の「クリックで置く演出」で選んだ演出がその拍で<b>弾ける</b>ように置かれます。</li>
+    <li>時間が重なる演出（溜め〜消えるまで）は自動で段を分けて表示します。段が多いときは Shift+ホイールで縦にスクロール。</li>
+    <li>右上の「演出のイメージ」で見た目を確かめられます（再生位置に演出があればその瞬間、なければ選んでいる演出をくり返し）。</li>
     <li>帯は POWER の連打と同じ見方です：<b>左端 = 溜めの始まり</b>、<b>◆ = 弾ける拍</b>、その後ろの薄い部分 = 消えるまで。</li>
-    <li>帯の左端をドラッグ → 溜めの長さ。帯・◆をドラッグ → 移動（溜めの長さはそのまま）。別の行へドラッグ → 演出の種類を変更。</li>
+    <li>帯の左端をドラッグ → 溜めの長さ。帯・◆をドラッグ → 移動（溜めの長さはそのまま）。演出の種類は右のパネルで変えられます。</li>
     <li>上のルーラー・波形をクリック／ドラッグで再生位置を移動。ホイールで横スクロール、Ctrl+ホイールで拡大縮小。</li>
     <li>右クリックで削除。Shift+クリックで複数選択。右のパネルで色・強さ・画面・左右を変えられます。</li>
   </ul>
@@ -227,7 +240,7 @@ td select{min-height:24px;padding:1px 4px;font-size:12px}
 // ====== ゲーム側の定数（SideHypeChart / SideHype に合わせる） ======
 const HYPE_GUID = '02cc73e67f237e34ea4a1f9bb9715371'; // SideHypeChart.cs.meta
 const LS_KEY = 'ms2026.hypeEditor.v1';
-const PEAK_RATE = 200, RULER = 24, LABEL_W = 104, WAVE_H = 56, ROW_MIN = 40, EDGE = 6;
+const PEAK_RATE = 200, RULER = 24, LABEL_W = 104, WAVE_H = 56, EDGE = 6;
 // SideHype.Style の順（数値は譜面に保存される）。burst は弾けてから消えるまでの拍（SideHype.BurstBeats）
 const STYLES = [
   { key: 'Penlight', jp: 'ペンライト', icon: '🔦', col: '#ff6ec7', burst: 3, tip: '溜め：下からせり上がって震える → 一斉に突き上げて光る' },
@@ -247,7 +260,7 @@ const SCREENS = ['両方', '現在だけ', '未来だけ'], SIDES = ['両方', '
 // ====== 状態 ======
 const S = {
   cues: [], name: 'HypeChart', bpm: 120, bpmChanges: [], offset: 0, snap: 1,
-  defCharge: 4, defPalette: 0, defIntensity: 0.8,
+  defStyle: 0, defCharge: 4, defPalette: 0, defIntensity: 0.8,
   time: 0, playing: false, sel: new Set(), pps: 40, viewStart: -1, volume: 0.7, metronome: false, cueSound: true,
 };
 let nextId = 1, drag = null, dirty = false, saveHandle = null;
@@ -315,7 +328,7 @@ function toJSONObj() {
 function save() {
   try {
     localStorage.setItem(LS_KEY, JSON.stringify({ chart: toJSONObj(), ui: {
-      snap: S.snap, defCharge: S.defCharge, defPalette: S.defPalette, defIntensity: S.defIntensity,
+      snap: S.snap, defStyle: S.defStyle, defCharge: S.defCharge, defPalette: S.defPalette, defIntensity: S.defIntensity,
       pps: S.pps, viewStart: S.viewStart, time: S.time, volume: S.volume, metronome: S.metronome, cueSound: S.cueSound } }));
   } catch (e) { /* ストレージが使えない環境では何もしない */ }
 }
@@ -561,15 +574,41 @@ function resize() {
 }
 const xOf = t => LABEL_W + (t - S.viewStart) * S.pps;
 const tOfX = x => S.viewStart + (x - LABEL_W) / S.pps;
-const rowH = () => Math.max(ROW_MIN, (H - RULER - WAVE_H) / STYLES.length);
-const rowY = i => RULER + WAVE_H + i * rowH();
-function rowAt(y) {
-  if (y < RULER + WAVE_H) return -1;
-  return clamp(Math.floor((y - RULER - WAVE_H) / rowH()), 0, STYLES.length - 1);
+// ---- 演出の段（1本の行に置き、時間が重なるものは段を分ける） ----
+const TRACK_TOP = () => RULER + WAVE_H;
+const LANE_MAX = 52, LANE_MIN = 22, LANE_PAD = 6;
+let LAY = { lane: new Map(), count: 1 }, frozenLanes = null, laneScroll = 0;
+/** 溜めの始まり〜消え終わりが重なる演出は別の段へ（空いている一番上の段に詰める） */
+function computeLanes() {
+  const order = [...S.cues].sort((a, b) => startB(a) - startB(b) || a.b - b.b || a.id - b.id);
+  const ends = [], lane = new Map();
+  for (const c of order) {
+    let i = ends.findIndex(e => e <= startB(c) - 0.05);
+    if (i < 0) { i = ends.length; ends.push(0); }
+    ends[i] = endB(c); lane.set(c.id, i);
+  }
+  return { lane, count: Math.max(1, ends.length) };
+}
+/** ドラッグ中は段を固定する（動かすたびに段が入れ替わって見失わないように） */
+function layout() {
+  if (!frozenLanes) return computeLanes();
+  for (const c of S.cues) if (!frozenLanes.lane.has(c.id)) frozenLanes.lane.set(c.id, frozenLanes.count++);
+  return frozenLanes;
+}
+const trackH = () => H - TRACK_TOP() - LANE_PAD * 2;
+const laneH = () => clamp(trackH() / Math.max(LAY.count, 3), LANE_MIN, LANE_MAX);
+const maxLaneScroll = () => Math.max(0, LAY.count * laneH() - trackH());
+const laneY = i => TRACK_TOP() + LANE_PAD + i * laneH() - laneScroll;
+function laneAt(y) {
+  if (y < TRACK_TOP()) return -1;
+  return Math.floor((y - TRACK_TOP() - LANE_PAD + laneScroll) / laneH());
 }
 function hexA(hex, a) {
   const v = parseInt(hex.slice(1), 16);
   return `rgba(${v >> 16 & 255},${v >> 8 & 255},${v & 255},${a})`;
+}
+function cueLabel(cue) {
+  return [PALETTES[cue.palette].jp, `強さ${Math.round(cue.intensity * 100)}`, cue.screen ? SCREENS[cue.screen] : '', cue.side ? SIDES[cue.side] : ''].filter(Boolean).join('・');
 }
 function draw() {
   const t = curTime();
@@ -579,13 +618,16 @@ function draw() {
     if (t > S.viewStart + span * 0.8 || t < S.viewStart) S.viewStart = t - span * 0.2;
     if (t >= duration()) { stopPlayback(); S.time = duration(); }
   }
-  const c = ctx, t0 = S.viewStart, t1 = tOfX(W), rh = rowH();
+  LAY = layout();
+  laneScroll = clamp(laneScroll, 0, maxLaneScroll());
+  const c = ctx, t0 = S.viewStart, t1 = tOfX(W), lh = laneH();
   c.clearRect(0, 0, W, H);
   c.fillStyle = '#101017'; c.fillRect(0, 0, W, H);
 
-  // 行の背景
+  // 波形の帯・演出の段の背景
   c.fillStyle = '#15151d'; c.fillRect(LABEL_W, RULER, W, WAVE_H);
-  STYLES.forEach((s, i) => { c.fillStyle = hexA(s.col, i % 2 ? 0.035 : 0.06); c.fillRect(LABEL_W, rowY(i), W, rh); });
+  c.fillStyle = '#121219'; c.fillRect(LABEL_W, TRACK_TOP(), W, H - TRACK_TOP());
+  for (let i = 0; i < LAY.count; i++) if (i % 2) { c.fillStyle = 'rgba(255,255,255,.018)'; c.fillRect(LABEL_W, laneY(i), W, lh); }
 
   // 波形
   if (peaks) {
@@ -609,7 +651,7 @@ function draw() {
     if (x < LABEL_W) continue;
     const isBeat = Math.abs(b - Math.round(b)) < 1e-6, isBar = isBeat && Math.round(b) % 4 === 0;
     if (!isBeat && bpx < 14) continue;
-    c.strokeStyle = isBar ? '#4a4a62' : isBeat ? '#2c2c3c' : '#21212c';
+    c.strokeStyle = isBar ? '#4a4a62' : isBeat ? '#2a2a39' : '#1f1f29';
     c.beginPath(); c.moveTo(x, RULER); c.lineTo(x, H); c.stroke();
     if (isBar && (bpx * 4 > 34)) { c.fillStyle = '#9696ad'; c.fillText(String(Math.round(b) / 4 + 1), x + 3, RULER / 2); }
     else if (isBeat && bpx > 30) { c.fillStyle = '#5a5a72'; c.fillText(String(Math.round(b)), x + 3, RULER / 2); }
@@ -624,10 +666,9 @@ function draw() {
     c.fillStyle = 'rgba(30,70,90,.95)'; c.fillRect(x + 1, 2, tw, RULER - 4);
     c.fillStyle = '#9fe6ff'; c.fillText(label, x + 5, RULER / 2);
   }
-  c.font = '11px Segoe UI, sans-serif';
   c.strokeStyle = '#363648'; c.beginPath();
   c.moveTo(0, RULER + 0.5); c.lineTo(W, RULER + 0.5);
-  for (let i = 0; i <= STYLES.length; i++) { const y = Math.round(rowY(i)) + 0.5; c.moveTo(0, y); c.lineTo(W, y); }
+  c.moveTo(0, TRACK_TOP() + 0.5); c.lineTo(W, TRACK_TOP() + 0.5);
   c.stroke();
 
   // 曲の終わり
@@ -637,37 +678,58 @@ function draw() {
   }
 
   // 演出（連打と同じく帯で描く：左端 = 溜めの始まり、◆ = 弾ける拍、後ろの薄い部分 = 消えるまで）
+  c.save(); c.beginPath(); c.rect(LABEL_W, TRACK_TOP() + 1, W - LABEL_W, H - TRACK_TOP()); c.clip();
+  // 同じ段で次の演出が始まるところ（ラベルをそこで切る）
+  const nextInLane = new Map(), lastInLane = [];
+  for (const cue of [...S.cues].sort((a, b) => startB(b) - startB(a))) {
+    const li = LAY.lane.get(cue.id);
+    nextInLane.set(cue.id, lastInLane[li] ?? Infinity); lastInLane[li] = startB(cue);
+  }
   for (const cue of S.cues) {
-    const st = STYLES[cue.style], y = rowY(cue.style), sel = S.sel.has(cue.id);
+    const st = STYLES[cue.style], li = LAY.lane.get(cue.id), sel = S.sel.has(cue.id);
     const xs = xOf(tOfB(startB(cue))), xb = xOf(tOfB(cue.b)), xe = xOf(tOfB(endB(cue)));
-    if (xe < LABEL_W || xs > W) continue;
-    const top = y + 7, h = rh - 14, mid = y + rh / 2;
-    // 消えるまで（薄く、だんだん消える）
+    const y = laneY(li);
+    if (xe < LABEL_W || xs > W || y + lh < TRACK_TOP() || y > H) continue;
+    const top = y + 3, h = lh - 6, mid = top + h / 2;
+    // 消えるまで（だんだん消える）
     const gf = c.createLinearGradient(xb, 0, xe, 0);
-    gf.addColorStop(0, hexA(st.col, 0.32)); gf.addColorStop(1, hexA(st.col, 0));
-    c.fillStyle = gf; c.fillRect(xb, top + h * 0.2, xe - xb, h * 0.6);
+    gf.addColorStop(0, hexA(st.col, sel ? 0.42 : 0.3)); gf.addColorStop(1, hexA(st.col, 0));
+    c.fillStyle = gf; roundRect(c, xb, top + h * 0.18, xe - xb, h * 0.64, 4); c.fill();
     // 溜め（だんだん濃く）
     if (xb - xs > 0.5) {
       const g = c.createLinearGradient(xs, 0, xb, 0);
-      g.addColorStop(0, hexA(st.col, 0.08)); g.addColorStop(1, hexA(st.col, sel ? 0.7 : 0.5));
+      g.addColorStop(0, hexA(st.col, 0.1)); g.addColorStop(1, hexA(st.col, sel ? 0.78 : 0.55));
       c.fillStyle = g; roundRect(c, xs, top, xb - xs, h, 5); c.fill();
-      c.strokeStyle = sel ? '#fff' : hexA(st.col, 0.9); c.lineWidth = sel ? 2 : 1;
+      c.strokeStyle = sel ? '#fff' : hexA(st.col, 0.85); c.lineWidth = sel ? 2 : 1;
       roundRect(c, xs, top, xb - xs, h, 5); c.stroke(); c.lineWidth = 1;
-      // 溜めの始まりのつまみ
-      c.fillStyle = sel ? '#fff' : st.col; c.fillRect(xs + 1, mid - 8, 3, 16);
+      c.fillStyle = sel ? '#fff' : st.col; c.fillRect(xs + 2, mid - Math.min(8, h / 2 - 3), 3, Math.min(16, h - 6)); // 溜めの始まりのつまみ
     }
     // 弾ける拍（◆）
-    const d = Math.min(12, h / 2 + 2);
+    const d = Math.min(11, h / 2 + 1);
     c.fillStyle = sel ? '#fff' : st.col;
     c.beginPath(); c.moveTo(xb, mid - d); c.lineTo(xb + d * 0.8, mid); c.lineTo(xb, mid + d); c.lineTo(xb - d * 0.8, mid); c.closePath(); c.fill();
     c.strokeStyle = '#101017'; c.lineWidth = 1.5; c.stroke(); c.lineWidth = 1;
-    // ラベル（色・強さ・画面）
-    if (rh >= 30) {
-      const extra = [PALETTES[cue.palette].jp, `強さ${Math.round(cue.intensity * 100)}`, cue.screen ? SCREENS[cue.screen] : '', cue.side ? SIDES[cue.side] : ''].filter(Boolean).join('・');
-      c.fillStyle = '#fff'; c.font = '600 11px Segoe UI, sans-serif';
-      c.fillText(`${fmtBeat(cue.b)}  ${extra}`, xb + d + 4, top + 9);
-      if (cue.charge > 0 && xb - xs > 60) { c.fillStyle = 'rgba(255,255,255,.75)'; c.font = '10px Segoe UI, sans-serif'; c.fillText(`溜め ${r3(cue.charge)}拍`, xs + 7, top + h - 8); }
+    // ラベル：溜めの中に入らなければ ◆ の右（同じ段の次の演出の手前で切る）
+    const name = `${st.icon} ${st.jp}`, extra = cueLabel(cue);
+    c.font = '600 11.5px Segoe UI, sans-serif';
+    const nw = c.measureText(name).width;
+    const inside = xb - xs - 14 > nw;
+    const lx = inside ? Math.max(xs + 9, LABEL_W + 4) : xb + d + 4;
+    const lend = Math.min(inside ? xb - d - 2 : W, xOf(tOfB(nextInLane.get(cue.id))) - 4);
+    if (lend - lx > 18) {
+      c.save(); c.beginPath(); c.rect(lx, top, lend - lx, h); c.clip();
+      c.fillStyle = '#fff'; c.fillText(name, lx, h >= 30 ? mid - 6 : mid);
+      c.font = '10.5px Segoe UI, sans-serif'; c.fillStyle = 'rgba(255,255,255,.72)';
+      if (h >= 30) c.fillText(`${extra}${cue.charge ? `・溜め${r3(cue.charge)}` : ''}`, lx, mid + 8);
+      else c.fillText(extra, lx + nw + 8, mid);
+      c.restore();
     }
+  }
+  c.restore();
+  // 段が入りきらないとき
+  if (maxLaneScroll() > 0) {
+    const sh = trackH(), bar = sh * sh / (LAY.count * lh), by = TRACK_TOP() + LANE_PAD + (sh - bar) * laneScroll / maxLaneScroll();
+    c.fillStyle = 'rgba(255,255,255,.25)'; roundRect(c, W - 6, by, 4, bar, 2); c.fill();
   }
 
   // ラベル列
@@ -675,7 +737,12 @@ function draw() {
   c.strokeStyle = '#363648'; c.beginPath(); c.moveTo(LABEL_W + 0.5, 0); c.lineTo(LABEL_W + 0.5, H); c.stroke();
   c.font = '600 12px Segoe UI, sans-serif'; c.textBaseline = 'middle';
   c.fillStyle = '#9696ad'; c.fillText(peaks ? '音源' : '音源なし', 10, RULER + WAVE_H / 2);
-  STYLES.forEach((s, i) => { c.fillStyle = s.col; c.fillText(`${i + 1} ${s.jp}`, 10, rowY(i) + rh / 2); });
+  c.fillStyle = '#e8e8f0'; c.fillText('演出', 10, TRACK_TOP() + 18);
+  c.font = '11px Segoe UI, sans-serif'; c.fillStyle = '#6a6a82';
+  c.fillText(`${S.cues.length} 個${LAY.count > 1 ? `・${LAY.count} 段` : ''}`, 10, TRACK_TOP() + 36);
+  const ds = STYLES[S.defStyle];
+  c.fillText('クリックで置く', 10, TRACK_TOP() + 62);
+  c.fillStyle = ds.col; c.font = '600 12px Segoe UI, sans-serif'; c.fillText(`${ds.icon} ${ds.jp}`, 10, TRACK_TOP() + 80);
   c.fillStyle = '#6a6a82'; c.font = '10px Segoe UI, sans-serif'; c.fillText('小節', 10, RULER / 2);
 
   // 再生位置
@@ -689,17 +756,18 @@ function draw() {
   // 今ゲームで出ている演出
   const msg = noticeAt(t);
   if (msg) {
-    c.font = '700 14px Segoe UI, sans-serif'; const w = c.measureText(msg.text).width + 24;
-    c.fillStyle = hexA(msg.col, 0.18 + 0.5 * msg.flash); roundRect(c, W - w - 12, RULER + 8, w, 30, 8); c.fill();
-    c.strokeStyle = msg.col; roundRect(c, W - w - 12, RULER + 8, w, 30, 8); c.stroke();
-    c.fillStyle = '#fff'; c.fillText(msg.text, W - w, RULER + 23);
+    c.font = '700 13px Segoe UI, sans-serif'; const w = c.measureText(msg.text).width + 24;
+    c.fillStyle = hexA(msg.col, 0.18 + 0.5 * msg.flash); roundRect(c, W - w - 12, RULER + 8, w, 28, 8); c.fill();
+    c.strokeStyle = msg.col; roundRect(c, W - w - 12, RULER + 8, w, 28, 8); c.stroke();
+    c.fillStyle = '#fff'; c.fillText(msg.text, W - w, RULER + 22);
   }
 
   $('#time').textContent = `${fmtTime(t)}  ${fmtBeat(bOfT(t))}  (${r3(bOfT(t))} 拍)` + (TM().constant ? '' : `  BPM ${r3(TM().bpmAt(bOfT(t)))}`);
+  drawPreviews(t);
   requestAnimationFrame(draw);
 }
 function roundRect(c, x, y, w, h, r) {
-  r = Math.min(r, Math.abs(w) / 2, h / 2);
+  r = Math.max(0, Math.min(r, Math.abs(w) / 2, h / 2));
   c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
   c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
 }
@@ -709,7 +777,7 @@ function noticeAt(t) {
   let best = null;
   for (const cue of S.cues) {
     const st = STYLES[cue.style];
-    if (b >= startB(cue) && b < cue.b) best = { text: `${st.icon} ${st.jp} 溜め… あと ${r3(cue.b - b).toFixed(1)} 拍`, col: st.col, flash: 0 };
+    if (b >= startB(cue) && b < cue.b) best = { text: `${st.icon} ${st.jp} 溜め… あと ${(cue.b - b).toFixed(1)} 拍`, col: st.col, flash: 0 };
     else if (b >= cue.b && b < endB(cue)) { const k = Math.exp(-(b - cue.b) * 3); if (!best || k > best.flash) best = { text: `${st.icon} ${st.jp} 弾ける！`, col: st.col, flash: k }; }
   }
   return best;
@@ -717,15 +785,13 @@ function noticeAt(t) {
 
 // ---- マウス ----
 function hitTest(x, y) {
-  const row = rowAt(y);
-  if (row < 0) return null;
-  // 手前（後から描いたもの）を優先
+  const li = laneAt(y);
+  if (li < 0) return null;
   for (let i = S.cues.length - 1; i >= 0; i--) {
-    const cue = S.cues[i]; if (cue.style !== row) continue;
-    const xs = xOf(tOfB(startB(cue))), xb = xOf(tOfB(cue.b));
-    if (Math.abs(x - xb) <= EDGE + 4) return { n: cue, part: 'move' };
+    const cue = S.cues[i]; if (LAY.lane.get(cue.id) !== li) continue;
+    const xs = xOf(tOfB(startB(cue))), xb = xOf(tOfB(cue.b)), xe = xOf(tOfB(endB(cue)));
     if (cue.charge > 0 && Math.abs(x - xs) <= EDGE) return { n: cue, part: 'charge' };
-    if (x >= xs && x <= xb) return { n: cue, part: 'move' };
+    if (x >= xs - 2 && x <= Math.max(xe, xb + 12)) return { n: cue, part: 'move' };
   }
   return null;
 }
@@ -733,27 +799,29 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('mousedown', e => {
   const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
   if (x < LABEL_W) return;
-  const row = rowAt(y), hit = hitTest(x, y);
+  const li = laneAt(y), hit = hitTest(x, y);
   if (e.button === 2) { if (hit) removeItems([hit.n.id]); return; }
   if (e.button !== 0) return;
-  if (row < 0) { drag = { kind: 'seek' }; seek(tOfX(x)); return; }
+  if (li < 0) { drag = { kind: 'seek' }; seek(tOfX(x)); return; }
+  frozenLanes = computeLanes();
   if (hit) {
-    if (e.shiftKey) { S.sel.has(hit.n.id) ? S.sel.delete(hit.n.id) : S.sel.add(hit.n.id); refreshPanels(); return; }
+    if (e.shiftKey) { S.sel.has(hit.n.id) ? S.sel.delete(hit.n.id) : S.sel.add(hit.n.id); refreshPanels(); frozenLanes = null; return; }
     if (!S.sel.has(hit.n.id)) { S.sel = new Set([hit.n.id]); refreshPanels(); }
     if (hit.part === 'charge') drag = { kind: 'charge', n: hit.n, moved: false };
-    else drag = { kind: 'move', startB: bOfT(tOfX(x)), startRow: row, orig: new Map(selected().map(n => [n.id, { b: n.b, style: n.style }])), moved: false };
+    else drag = { kind: 'move', startB: bOfT(tOfX(x)), orig: new Map(selected().map(n => [n.id, n.b])), moved: false };
     return;
   }
-  // 空いているところ → その拍で弾ける演出を追加
+  // 空いているところ → 「クリックで置く演出」をその拍で弾けるように追加
   const b = snapB(bOfT(tOfX(x)));
-  const n = addCue(b, row);
-  drag = { kind: 'move', startB: b, startRow: row, orig: new Map([[n.id, { b: n.b, style: n.style }]]), moved: true, added: true };
+  const n = addCue(b, S.defStyle);
+  frozenLanes = computeLanes();
+  drag = { kind: 'move', startB: b, orig: new Map([[n.id, n.b]]), moved: true, added: true };
 });
 addEventListener('mousemove', e => {
   const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
   if (!drag) {
     const hit = x > LABEL_W && y >= 0 && y < H ? hitTest(x, y) : null;
-    cv.style.cursor = hit ? (hit.part === 'charge' ? 'ew-resize' : 'grab') : rowAt(y) < 0 ? 'text' : 'crosshair';
+    cv.style.cursor = hit ? (hit.part === 'charge' ? 'ew-resize' : 'grab') : laneAt(y) < 0 ? 'text' : 'crosshair';
     return;
   }
   if (drag.kind === 'seek') { seek(tOfX(x)); return; }
@@ -765,31 +833,27 @@ addEventListener('mousemove', e => {
   }
   if (drag.kind === 'move') {
     const d = snapB(bOfT(tOfX(x))) - snapB(drag.startB);
-    const minB = Math.min(...[...drag.orig.values()].map(o => o.b));
-    const dd = Math.max(d, -minB);
-    // 別の行へ動かすと演出の種類が変わる
-    const row = rowAt(y), dr = row < 0 ? 0 : row - drag.startRow;
-    for (const [id, o] of drag.orig) {
-      const n = byId(id); if (!n) continue;
-      n.b = r6(o.b + dd);
-      n.style = clamp(o.style + dr, 0, STYLES.length - 1);
-    }
-    if (dd || dr) drag.moved = true;
+    const dd = Math.max(d, -Math.min(...drag.orig.values()));
+    for (const [id, b0] of drag.orig) { const n = byId(id); if (n) n.b = r6(b0 + dd); }
+    if (dd) drag.moved = true;
   }
 });
 addEventListener('mouseup', () => {
   if (!drag) return;
-  const d = drag; drag = null;
+  const d = drag; drag = null; frozenLanes = null;
   if (d.kind === 'seek') { save(); return; }
   if (d.moved) commit(d.added ? null : d.kind === 'charge' ? '溜めの長さを変えました' : null);
 });
 cv.addEventListener('wheel', e => {
   e.preventDefault();
-  const r = cv.getBoundingClientRect(), x = e.clientX - r.left;
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
   if (e.ctrlKey || e.metaKey) {
     const t = tOfX(Math.max(LABEL_W, x));
     S.pps = clamp(S.pps * (e.deltaY < 0 ? 1.15 : 1 / 1.15), 4, 600);
     S.viewStart = t - (Math.max(LABEL_W, x) - LABEL_W) / S.pps;
+  } else if (e.shiftKey && y > TRACK_TOP() && maxLaneScroll() > 0) {
+    laneScroll = clamp(laneScroll + e.deltaY * 0.5, 0, maxLaneScroll()); // 段が多いときは Shift+ホイールで縦に
+    return;
   } else {
     const dx = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY);
     S.viewStart += dx / S.pps;
@@ -797,6 +861,218 @@ cv.addEventListener('wheel', e => {
   S.viewStart = clamp(S.viewStart, -4, duration());
   save();
 }, { passive: false });
+
+// ====== 演出のイメージ（ゲームの SideHypeGraphic を簡単にしたもの） ======
+// 色（SideHype.ColorAt と同じ並び）。曲の色はエディタでは分からないので白〜水色で見せる
+function colorAt(p, u) {
+  const f = u - Math.floor(u), L = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const PINK = [255, 89, 217], CYAN = [77, 242, 255], OR = [255, 140, 38], GOLD = [255, 217, 77], ROSE = [255, 89, 128];
+  const BLUE = [64, 128, 255], PUR = [173, 102, 255], WW = [255, 245, 230];
+  const cyc = (a, b, c) => { const g = (u / 3 - Math.floor(u / 3)) * 3; return g < 1 ? L(a, b, g) : g < 2 ? L(b, c, g - 1) : L(c, a, g - 2); };
+  switch (p) {
+    case 1: { const h = f * 6, i = Math.floor(h), q = h - i, s = 0.7, lo = 255 * (1 - s), dn = 255 * (1 - s * q), up = 255 * (1 - s * (1 - q));
+      return [[255, up, lo], [dn, 255, lo], [lo, 255, up], [lo, dn, 255], [up, lo, 255], [255, lo, dn]][i % 6]; }
+    case 2: return L(PINK, CYAN, 0.5 + 0.5 * Math.cos(u * Math.PI));
+    case 3: return cyc(OR, GOLD, ROSE);
+    case 4: return cyc(BLUE, CYAN, PUR);
+    case 5: return WW;
+    default: return L(WW, CYAN, 0.5 + 0.5 * Math.sin(u * Math.PI * 0.8));
+  }
+}
+const rgba = (col, a) => `rgba(${col[0] | 0},${col[1] | 0},${col[2] | 0},${clamp(a, 0, 1)})`;
+const hash = (i, s = 0) => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); };
+const easeOut = x => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+function glow(c, x, y, r, col, a) {
+  if (a <= 0.004 || r <= 0.3) return;
+  const g = c.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, rgba(col, a)); g.addColorStop(0.3, rgba(col, a * 0.5)); g.addColorStop(1, rgba(col, 0));
+  c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
+}
+function beam(c, x0, y0, ang, len, half, col, a) {
+  const x1 = x0 + Math.sin(ang - half) * len, y1 = y0 - Math.cos(ang - half) * len;
+  const x2 = x0 + Math.sin(ang + half) * len, y2 = y0 - Math.cos(ang + half) * len;
+  const g = c.createLinearGradient(x0, y0, (x1 + x2) / 2, (y1 + y2) / 2);
+  g.addColorStop(0, rgba(col, a)); g.addColorStop(1, rgba(col, 0));
+  c.fillStyle = g; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.lineTo(x2, y2); c.closePath(); c.fill();
+}
+/**
+ * 演出ごとの描き方（左端の座標：x=0 が画面の端、内側が +）。右端は左右反転して同じものを描く。
+ * e = { ew: 端の幅, h: 高さ, P: 溜め 0→1, k: 弾けてからの拍（溜めの間は負）, f: 消えていく 1→0, A: 強さ, col: u => 色 }
+ * 演出の種類を増やすときは STYLES に足して、ここに同じ key で描き方を足す。
+ */
+const FX = {
+  Penlight(c, e) {
+    const { ew, h, P, k, f, A, col } = e, n = 6, burst = k >= 0, kick = burst ? easeOut(k * 3) : 0;
+    for (let i = 0; i < n; i++) {
+      const x = ew * (0.14 + 0.72 * i / (n - 1));
+      const len = burst ? h * (0.3 + 0.24 * kick) * (0.55 + 0.45 * f) : h * (0.06 + 0.22 * P);
+      const ang = burst ? (i - (n - 1) / 2) * 0.07 + Math.sin(k * Math.PI + i * 0.9) * 0.22 * f : (hash(i) - 0.5) * 0.18 + Math.sin(k * 37 + i * 2) * 0.03 * P;
+      const a = burst ? A * f : A * (0.2 + 0.5 * P), cc = col(i * 0.37);
+      const tx = x + Math.sin(ang) * len, ty = h - Math.cos(ang) * len;
+      c.strokeStyle = rgba(cc, a); c.lineWidth = Math.max(1.5, ew * 0.07); c.lineCap = 'round';
+      c.beginPath(); c.moveTo(x, h + 2); c.lineTo(tx, ty); c.stroke();
+      glow(c, tx, ty, ew * (0.14 + (burst ? 0.18 * kick * f : 0.08 * P)), cc, a * (burst ? 0.75 : 1));
+    }
+  },
+  StageBeams(c, e) {
+    const { ew, h, P, k, f, A, col } = e, n = 5, burst = k >= 0;
+    const spread = burst ? 0.1 + 0.5 * easeOut(k * 2.5) : 0.05 + 0.06 * P, a = burst ? A * f * 0.75 : A * 0.3 * P;
+    for (let i = 0; i < n; i++) beam(c, ew * 0.08, h, 0.08 + spread * i / (n - 1), h * 1.25, burst ? 0.035 : 0.012, col(i * 0.31), a);
+    glow(c, ew * 0.08, h, ew * (burst ? 0.9 * f : 0.5 * P), col(0), burst ? A * f : A * 0.5 * P);
+  },
+  Shockwave(c, e) {
+    const { ew, h, P, k, f, A, col, D } = e;
+    if (k < 0) {
+      for (let j = 0; j < 16; j++) {
+        const s = (P * 1.8 + hash(j)) % 1;
+        glow(c, ew * 1.7 * (1 - s), h * hash(j, 1), ew * 0.06, col(j * 0.2), A * 0.7 * P * s);
+      }
+      const g = c.createLinearGradient(0, 0, ew * 0.35 * P + 1, 0);
+      g.addColorStop(0, rgba(col(0), A * 0.6 * P)); g.addColorStop(1, rgba(col(0), 0));
+      c.fillStyle = g; c.fillRect(0, 0, ew * 0.35 * P + 1, h);
+      return;
+    }
+    const wall = Math.exp(-k * 3), g = c.createLinearGradient(0, 0, ew * 0.6, 0);
+    g.addColorStop(0, rgba(col(0), A * wall)); g.addColorStop(1, rgba(col(0), 0));
+    c.fillStyle = g; c.fillRect(0, 0, ew * 0.6, h);
+    for (const [delay, u] of [[0, 0.1], [0.3, 0.6]]) {
+      const q = (k - delay) / D; if (q < 0) continue;
+      const r = ew * (0.2 + 2.4 * easeOut(q * 1.4)), a = A * Math.pow(1 - clamp(q, 0, 1), 1.5);
+      c.strokeStyle = rgba(col(u), a); c.lineWidth = Math.max(1.5, ew * 0.08 * (1 - q * 0.6));
+      c.beginPath(); c.ellipse(0, h / 2, r, h * 0.62, 0, -Math.PI / 2, Math.PI / 2); c.stroke();
+    }
+  },
+  Sparkles(c, e) {
+    const { ew, h, P, k, f, A, col } = e, n = 20, cx = ew * 0.5, cy = h * 0.5;
+    for (let j = 0; j < n; j++) {
+      let x, y, a, s;
+      if (k < 0) {
+        const ang = hash(j) * 6.283 + P * 4, r = ew * (1.5 * (1 - P) + 0.12) * (0.6 + 0.4 * hash(j, 2));
+        x = cx + Math.cos(ang) * r; y = cy + Math.sin(ang) * r * 2.2; a = A * (0.2 + 0.6 * P); s = ew * 0.05;
+      } else {
+        const ang = hash(j) * 6.283, d = ew * (0.1 + 1.4 * easeOut(k * 1.5)) * (0.5 + 0.5 * hash(j, 3));
+        x = cx + Math.cos(ang) * d; y = cy + Math.sin(ang) * d * 2.4 + k * k * ew * 0.12;
+        a = A * f * (0.55 + 0.45 * Math.sin(k * 12 + j * 3)); s = ew * (0.05 + 0.05 * f);
+      }
+      const cc = col(j * 0.23);
+      glow(c, x, y, s * 2.4, cc, a);
+      c.strokeStyle = rgba(cc, a); c.lineWidth = 1;
+      c.beginPath(); c.moveTo(x - s * 2, y); c.lineTo(x + s * 2, y); c.moveTo(x, y - s * 2); c.lineTo(x, y + s * 2); c.stroke();
+    }
+  },
+  Fireworks(c, e) {
+    const { ew, h, P, k, f, A, col } = e, x0 = ew * 0.6, top = h * 0.32;
+    if (k < 0) {
+      const y = h - (h - top) * easeOut(P);
+      const g = c.createLinearGradient(x0, y, x0, y + h * 0.15);
+      g.addColorStop(0, rgba(col(0), A * 0.8)); g.addColorStop(1, rgba(col(0), 0));
+      c.strokeStyle = g; c.lineWidth = Math.max(1, ew * 0.04); c.beginPath(); c.moveTo(x0, y); c.lineTo(x0, y + h * 0.15); c.stroke();
+      glow(c, x0, y, ew * 0.12, col(0), A);
+      return;
+    }
+    glow(c, x0, top, ew * 1.1 * Math.exp(-k * 4), col(0.5), A * 0.8);
+    const n = 26, R = ew * 1.0 * easeOut(k * 1.8);
+    for (let j = 0; j < n; j++) {
+      const ang = j / n * 6.283, x = x0 + Math.cos(ang) * R, y = top + Math.sin(ang) * R + k * k * ew * 0.14;
+      glow(c, x, y, ew * 0.08, col(j * 0.19), A * f * (0.6 + 0.4 * Math.sin(k * 10 + j)));
+    }
+  },
+  Confetti(c, e) {
+    const { ew, h, P, k, f, A, col } = e;
+    if (k < 0) { glow(c, 0, h, ew * (0.3 + 1.0 * P), col(0), A * 0.6 * P); return; }
+    glow(c, 0, h, ew * 1.3 * Math.exp(-k * 3), col(0), A * 0.7);
+    for (let j = 0; j < 28; j++) {
+      const x = ew * (0.25 + 1.5 * hash(j)) * easeOut(k * 1.4) + Math.sin(k * 2 + j) * ew * 0.08;
+      const y = h - h * (0.45 + 0.4 * hash(j, 1)) * easeOut(k * 1.6) + h * 0.06 * k * k;
+      c.save(); c.translate(x, y); c.rotate(k * 5 + j);
+      c.fillStyle = rgba(col(j * 0.29), A * f); c.fillRect(-ew * 0.04, -ew * 0.02, ew * 0.08, ew * 0.04);
+      c.restore();
+    }
+  },
+};
+/** 1つの小さな画面に演出を描く。layers = [{ style, palette, intensity, side, t（弾けてからの拍）, charge }] */
+function drawHypeScreen(c, w, h, layers, opts = {}) {
+  c.clearRect(0, 0, w, h);
+  // ゲーム画面の代わり（暗い背景と、まん中にうっすらノーツの通り道）
+  const bg = c.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#0b0b16'); bg.addColorStop(1, '#141024');
+  c.fillStyle = bg; c.fillRect(0, 0, w, h);
+  if (!opts.mini) {
+    c.strokeStyle = 'rgba(255,255,255,.06)'; c.lineWidth = 1;
+    for (const u of [0.38, 0.5, 0.62]) { c.beginPath(); c.moveTo(w * u, h * 0.1); c.lineTo(w * (0.5 + (u - 0.5) * 2.2), h); c.stroke(); }
+  }
+  const ew = w * 0.16;
+  c.save(); c.globalCompositeOperation = 'lighter';
+  for (const L of layers) {
+    const st = STYLES[L.style], fx = FX[st.key]; if (!fx) continue;
+    const D = st.burst, k = L.t;
+    if (k > D || (L.charge <= 0 && k < 0) || k < -L.charge) continue;
+    const P = k >= 0 ? 1 : L.charge > 0 ? clamp(1 + k / L.charge, 0, 1) : 1;
+    const f = k >= 0 ? Math.pow(1 - clamp(k / D, 0, 1), 1.2) : 0;
+    const A = clamp(L.intensity || 0.7, 0.05, 1) * (opts.mini ? 1 : 0.95);
+    const e = { ew, h, P, k, f, A, D, col: u => colorAt(L.palette, u) };
+    for (const side of [0, 1]) {
+      if ((L.side === 1 && side === 1) || (L.side === 2 && side === 0)) continue;
+      c.save();
+      if (side) { c.translate(w, 0); c.scale(-1, 1); }
+      fx(c, e);
+      if (k >= 0) { // 弾けた瞬間の光
+        const fl = Math.exp(-k * 6) * 0.45 * A, g = c.createLinearGradient(0, 0, ew * 0.7, 0);
+        g.addColorStop(0, rgba(colorAt(L.palette, 0.2), fl)); g.addColorStop(1, rgba([0, 0, 0], 0));
+        c.fillStyle = g; c.fillRect(0, 0, ew * 0.7, h);
+      }
+      c.restore();
+    }
+  }
+  c.restore();
+}
+function fitCanvas(cv) {
+  const d = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return null;
+  if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+  const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0);
+  return { c, w, h };
+}
+/** くり返し見せるときの拍（曲の BPM で進める） */
+const loopBeat = () => performance.now() / 1000 * TM().bpmAt(0) / 60;
+let pvCapText = '';
+function drawPreviews(t) {
+  // 大きいプレビュー：再生位置に演出があればその瞬間、なければ選んでいる演出（なければ「クリックで置く演出」）をくり返し
+  const pv = fitCanvas($('#pv'));
+  if (pv) {
+    const b = bOfT(t), here = S.cues.filter(cue => b >= startB(cue) && b <= endB(cue));
+    let layers, cap;
+    if (here.length) {
+      layers = here.map(cue => ({ ...cue, t: b - cue.b }));
+      cap = `再生位置：${here.map(cue => STYLES[cue.style].jp).join('＋')}`;
+    } else {
+      const sel = selected()[0], src = sel || { style: S.defStyle, palette: S.defPalette, intensity: S.defIntensity, side: 0, screen: 0, charge: S.defCharge };
+      const cyc = src.charge + STYLES[src.style].burst + 1.5, tb = loopBeat() % cyc - src.charge;
+      layers = [{ ...src, t: tb }];
+      cap = `${sel ? '選んでいる演出' : 'クリックで置く演出'}：${STYLES[src.style].icon} ${STYLES[src.style].jp}（${tb < 0 ? `溜め… ${(-tb).toFixed(1)}` : tb <= STYLES[src.style].burst ? '弾ける！' : '…'}）`;
+      if (src.screen) cap += `・${SCREENS[src.screen]}`;
+    }
+    drawHypeScreen(pv.c, pv.w, pv.h, layers);
+    if (cap !== pvCapText) { pvCapText = cap; $('#pvCap').textContent = cap; }
+  }
+  // 演出を選ぶボタンの小さなプレビュー（溜め2拍 → 弾ける のくり返し）
+  document.querySelectorAll('#stylePick canvas').forEach(cvs => {
+    const m = fitCanvas(cvs); if (!m) return;
+    const st = +cvs.dataset.style, cyc = 2 + STYLES[st].burst + 1;
+    drawHypeScreen(m.c, m.w, m.h, [{ style: st, palette: S.defPalette, intensity: 0.95, side: 0, charge: 2, t: (loopBeat() + st * 0.7) % cyc - 2 }], { mini: true });
+  });
+}
+function renderStylePick() {
+  $('#stylePick').innerHTML = STYLES.map((s, i) => `<button data-style="${i}" class="${i === S.defStyle ? 'on' : ''}" title="${esc(s.tip)}（キー ${i + 1} で再生位置に追加）">
+    <canvas data-style="${i}"></canvas><span><b style="color:${s.col}">${s.icon}</b> ${esc(s.jp)}</span></button>`).join('');
+}
+$('#stylePick').addEventListener('click', e => {
+  const b = e.target.closest('button[data-style]'); if (!b) return;
+  S.defStyle = +b.dataset.style; save();
+  document.querySelectorAll('#stylePick button').forEach(x => x.classList.toggle('on', +x.dataset.style === S.defStyle));
+});
+
+renderStylePick();
 
 // ====== 編集 ======
 const selected = () => all().filter(n => S.sel.has(n.id));
@@ -979,7 +1255,7 @@ document.addEventListener('keydown', e => {
   else if (ctrl && k === 'a') { e.preventDefault(); S.sel = new Set(all().map(n => n.id)); refreshPanels(); }
   else if (ctrl) return;
   else if (k === ' ') { e.preventDefault(); togglePlay(); }
-  else if (/^[1-6]$/.test(k)) { const st = +k - 1; addCue(snapB(bOfT(curTime())), st, `${STYLES[st].jp} を追加しました`); }
+  else if (/^[1-9]$/.test(k) && +k <= STYLES.length) { const st = +k - 1; addCue(snapB(bOfT(curTime())), st, `${STYLES[st].jp} を追加しました`); }
   else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); removeItems([...S.sel]); }
   else if (k === 'ArrowLeft') { e.preventDefault(); nudge(-1); }
   else if (k === 'ArrowRight') { e.preventDefault(); nudge(1); }
@@ -1112,7 +1388,7 @@ function toast(msg, ms = 2200) {
   try { d = JSON.parse(localStorage.getItem(LS_KEY)); } catch (e) { }
   if (d && d.ui) {
     const u = d.ui;
-    for (const k of ['snap', 'defCharge', 'defPalette', 'defIntensity', 'pps', 'viewStart', 'time', 'volume']) if (isFinite(+u[k]) && u[k] != null) S[k] = +u[k];
+    for (const k of ['snap', 'defStyle', 'defCharge', 'defPalette', 'defIntensity', 'pps', 'viewStart', 'time', 'volume']) if (isFinite(+u[k]) && u[k] != null) S[k] = +u[k];
     S.metronome = !!u.metronome; S.cueSound = u.cueSound !== false;
   }
   loadChartObj(d && d.chart ? d.chart : { name: 'HypeChart' });
