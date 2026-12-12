@@ -257,12 +257,12 @@ const PEAK_RATE = 200, RULER = 24, LABEL_W = 104, WAVE_H = 56, REF_H = 26, EDGE 
 // SideHype.Style の順（数値は譜面に保存される）。burst は弾けてから消えるまでの拍（SideHype.BurstBeats）
 // lead：「ずっと」で1回の動きを何拍ぶん進めた所から始めるか（動きのいちばん大きい所を拍の頭に合わせる。SideHype.LoopLeadBeats と同じ）
 const STYLES = [
-  { key: 'Penlight', jp: 'ペンライト', icon: '🔦', col: '#ff6ec7', burst: 3, every: 1, lead: 0.33, tip: '溜め：横から少しずつ差し出して震える → ぐっと伸びて拍に合わせて上下に振る' },
+  { key: 'Penlight', jp: 'ペンライト', icon: '🔦', col: '#ff6ec7', burst: 3, every: 1, lead: 0.33, tip: '溜め：横から手が少しずつ出てきて拍ごとにはずむ → ぐっと出して拍の頭で左右に振り切る。先から星が飛ぶ' },
   { key: 'StageBeams', bottom: true, jp: '照明', icon: '💡', col: '#7fb2ff', burst: 2.5, every: 2, lead: 0.2, tip: '溜め：細い光が集まる → 一気に広がって光る' },
   { key: 'Shockwave', jp: '衝撃波', icon: '💥', col: '#5ad1ff', burst: 2, every: 2, lead: 0.1, tip: '溜め：光が端に吸い込まれる → 光の壁と波が内側へ走る' },
   { key: 'Sparkles', jp: '光の粒', icon: '✨', col: '#b98bff', burst: 3, every: 1, lead: 0.2, tip: '溜め：粒が渦を巻いて集まる → 飛び散ってきらめく' },
   { key: 'Fireworks', bottom: true, jp: '花火', icon: '🎆', col: '#ffb347', burst: 3, every: 2, lead: 0.2, tip: '溜め：打ち上がる → 大きく開いてきらめきが落ちる' },
-  { key: 'Confetti', bottom: true, jp: '紙吹雪', icon: '🎊', col: '#7dffb0', burst: 4.5, every: 4, lead: 0.15, tip: '溜め：角に光が集まる → 紙吹雪が噴き上がって舞い落ちる' },
+  { key: 'Confetti', bottom: true, jp: '紙吹雪', icon: '🎊', col: '#7dffb0', burst: 4.5, every: 4, lead: 0.15, tip: '溜め：角に光が集まる → 紙吹雪が打ち上がり、ひらひらゆれて裏返りながら舞い落ちる（大きさ・飛び方はばらばら）' },
   { key: 'Bars', jp: 'バー', icon: '📶', col: '#ff8ad8', burst: 2, every: 1, lead: 0, cont: true, tip: '鳴っている音に合わせて、端から光るブロックのバーが伸び縮み（前の両端のバー）。溜め：だんだん伸びる → 弾けると一気に伸びる' },
   { key: 'Wave', jp: '波', icon: '🌊', col: '#4df2ff', burst: 2, every: 1, lead: 0, cont: true, tip: '鳴っている音に合わせて、端に沿った光の波がうねる。溜め：だんだん大きく → 弾けると一気にうねる' },
   { key: 'Hearts', bottom: true, jp: 'ハート', icon: '💗', col: '#ff7aa8', burst: 3, every: 2, lead: 0.15, tip: '溜め：下の方でハートが脈打つ → ふわっと浮かび上がる' },
@@ -1109,6 +1109,10 @@ function fxEdge(c, width, h, col, a) {
 function fxRect(c, x, y, hw, hh, ang, col, a) {
   if (a <= 0.004) return; c.save(); c.translate(x, y); c.rotate(ang); c.fillStyle = rgba(col, a); c.fillRect(-hw, -hh, hw * 2, hh * 2); c.restore();
 }
+/** 塗りつぶし（SideHypeGraphic.FillPolyE） */
+function fxFill(c, pts, col, a) { if (a <= 0.004) return; c.fillStyle = rgba(col, a); c.beginPath(); pts.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y)); c.closePath(); c.fill(); }
+/** こぶしの形（SideHypeGraphic.FistPts） */
+const fistPts = (x, y, rw, rh) => { const o = []; for (let j = 0; j < 24; j++) { const t = j / 24 * Math.PI * 2, cc = Math.cos(t), ss = Math.sin(t); o.push([x + rw * Math.sign(cc) * Math.pow(Math.abs(cc), 0.62), y + rh * Math.sign(ss) * Math.pow(Math.abs(ss), 0.62)]); } return o; };
 const heartPts = (x, y, s) => { const o = []; for (let j = 0; j <= 20; j++) { const t = j / 20 * Math.PI * 2; o.push([x + 16 * Math.pow(Math.sin(t), 3) * s / 17, y - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * s / 17]); } return o; };
 const starPts = (x, y, R, rot) => { const o = []; for (let j = 0; j <= 10; j++) { const a = rot + j / 10 * Math.PI * 2 - Math.PI / 2, rr = j % 2 ? R * 0.45 : R; o.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]); } return o; };
 /**
@@ -1117,22 +1121,49 @@ const starPts = (x, y, R, rot) => { const o = []; for (let j = 0; j <= 10; j++) 
  * 演出の種類を増やすときは STYLES に足して、ここに同じ key で描き方を足す。
  */
 const FX = {
-  Penlight(c, e) { // 横（端）から内側へ光る棒を差し出して振る（SideHypeGraphic.Penlight と同じ）
-    const { ew, h, P, k, f, A, col } = e, n = 6, burst = k >= 0, kick = burst ? easeOut(k * 3) : 0;
+  Penlight(c, e) { // 横から手が出てきて、ペンライトを握って振る（SideHypeGraphic.Penlight と同じ）
+    const { ew, h, P, k, f, A, col } = e, n = 3, burst = k >= 0, beat = e.beat || 0;
+    let reach, a, pulse;
+    if (!burst) { reach = P; a = A * (0.25 + 0.6 * P); pulse = 0; }
+    else if (e.loop) { reach = 1; a = A * (0.75 + 0.25 * f); pulse = Math.exp(-Math.max(0, e.t) * 5); }
+    else { const o = 1 - f; reach = 1 - o * o; a = A * Math.pow(f, 0.6); pulse = Math.exp(-k * 4); }
+    if (a <= 0.004) return;
+    const frac = beat - Math.floor(beat), line = Math.max(1.5, ew * 0.016), thin = Math.max(1, ew * 0.011);
     for (let i = 0; i < n; i++) {
-      const px = -ew * 0.06, py = h * (0.22 + 0.62 * i / (n - 1)) + (hash(i, 4) - 0.5) * h * 0.05;
-      const len = burst ? ew * (0.95 + 0.45 * kick) * (0.6 + 0.4 * f) : ew * (0.25 + 0.6 * P);
-      const ang = burst ? 0.3 + Math.sin(k * Math.PI + i * 0.7) * 0.45 * f : 0.25 + (hash(i) - 0.5) * 0.3 + Math.sin(k * 37 + i * 2) * 0.04 * P;
-      const a = burst ? A * f : A * (0.2 + 0.5 * P), cc = col(i * 0.37), tipC = cc.map(v => v + (255 - v) * 0.3);
-      const tx = px + Math.cos(ang) * len, ty = py - Math.sin(ang) * len;
-      const bx = px + Math.cos(ang) * len * 0.35, by = py - Math.sin(ang) * len * 0.35, wd = Math.max(1.5, ew * 0.06);
-      c.lineCap = 'round';
-      let g = c.createLinearGradient(px, py, bx, by); g.addColorStop(0, rgba(cc, a * 0.15)); g.addColorStop(1, rgba(cc, a * 0.7));
-      c.strokeStyle = g; c.lineWidth = wd; c.beginPath(); c.moveTo(px, py); c.lineTo(bx, by); c.stroke();
-      c.strokeStyle = rgba(cc, a * 0.12); c.lineWidth = wd * 4; c.beginPath(); c.moveTo(bx, by); c.lineTo(tx, ty); c.stroke();
-      g = c.createLinearGradient(bx, by, tx, ty); g.addColorStop(0, rgba(cc, a * 0.7)); g.addColorStop(1, rgba(tipC, a));
-      c.strokeStyle = g; c.lineWidth = wd; c.beginPath(); c.moveTo(bx, by); c.lineTo(tx, ty); c.stroke();
-      glow(c, tx, ty, ew * (0.12 + (burst ? 0.14 * kick * f : 0.06 * P)), cc, a * (burst ? 0.75 : 1));
+      const rw = ew * 0.14, rh = ew * 0.115;
+      const fx = ew * (0.26 + 0.05 * hash(i, 2)) - ew * 0.55 * (1 - reach) + (burst ? ew * 0.04 * pulse : 0);
+      let fy = h * (0.45 + 0.22 * i) + (hash(i, 4) - 0.5) * h * 0.04, ang;
+      if (burst) { ang = 0.45 + 0.38 * Math.tanh(2.5 * Math.cos(Math.PI * (beat - 0.06 * i))) / Math.tanh(2.5); fy -= h * 0.02 * pulse; }
+      else { ang = 0.2 + (hash(i) - 0.5) * 0.2; fy -= h * 0.015 * (1 - frac) * (1 - frac) * P; }
+      const cc = col(i * 0.37), pale = cc.map(v => v + (255 - v) * 0.8), core = cc.map(v => v + (255 - v) * 0.7);
+      const len = h * (0.24 + 0.04 * hash(i, 5)) * (burst ? 1 + 0.12 * pulse : 0.85 + 0.15 * P);
+      const sn = Math.sin(ang), cs = Math.cos(ang), bx = fx + rw * 0.15, by = fy;
+      const hx = bx - sn * rh * 1.3, hy = by + cs * rh * 1.3, tx = bx + sn * len, ty = by - cs * len, wd = Math.max(2, ew * 0.055);
+      // 腕（そで）とリストバンド
+      const wx = fx - rw * 0.95, arm = [[-ew * 0.5, fy - rh * 0.5 + h * 0.04], [wx, fy - rh * 0.55], [wx, fy + rh * 0.6], [-ew * 0.5, fy + rh * 0.65 + h * 0.04]];
+      fxFill(c, arm, pale, a * 0.16);
+      fxLine(c, ...arm[0], ...arm[1], line, pale, a * 0.6); fxLine(c, ...arm[3], ...arm[2], line, pale, a * 0.6);
+      fxLine(c, wx - rw * 0.22, fy - rh * 0.62, wx - rw * 0.22, fy + rh * 0.68, rw * 0.32, cc, a * 0.85);
+      // 光の棒
+      fxLine(c, hx, hy, bx, by, wd * 0.8, pale, a * 0.35);
+      c.lineCap = 'round'; c.strokeStyle = rgba(cc, a * 0.12); c.lineWidth = wd * 5; c.beginPath(); c.moveTo(bx, by); c.lineTo(tx, ty); c.stroke();
+      fxLine(c, bx, by, tx, ty, wd, cc, a * 0.75, a * 0.95);
+      fxLine(c, bx, by, tx, ty, wd * 0.38, core, a * 0.6, a * 0.9);
+      glow(c, tx, ty, ew * (0.1 + 0.08 * pulse), cc, a * (0.7 + 0.3 * pulse));
+      // にぎった手
+      const fist = fistPts(fx, fy, rw, rh);
+      fxFill(c, fist, pale, a * 0.28); fxPoly(c, fist, line, pale, a * 0.8, true);
+      for (let j = 0; j < 3; j++) { const yy = fy + rh * (-0.45 + 0.45 * j); fxLine(c, fx + rw * 0.05, yy, fx + rw * 0.8, yy, thin, pale, a * 0.55); }
+      fxLine(c, fx - rw * 0.45, fy - rh * 0.35, fx + rw * 0.2, fy - rh * 0.62, thin * 1.2, pale, a * 0.6);
+      // 拍ごとに先から小さな星
+      if (burst) {
+        const sa = a * (1 - frac) * (1 - frac) * 0.9;
+        if (sa > 0.01) for (let j = 0; j < 3; j++) {
+          const th = ang + (j - 1) * 0.7, d = ew * (0.08 + 0.2 * easeOut(frac * 1.4)), sx = tx + Math.sin(th) * d, sy = ty - Math.cos(th) * d;
+          fxPoly(c, starPts(sx, sy, ew * 0.045 * (1 - frac * 0.5), frac * 3 + j), thin, cc.map(v => v + (255 - v) * 0.5), sa, false);
+          glow(c, sx, sy, ew * 0.05, cc, sa * 0.6);
+        }
+      }
     }
   },
   StageBeams(c, e) {
@@ -1206,16 +1237,22 @@ const FX = {
       glow(c, x, y, ew * 0.08, col(j * 0.19), A * f * (0.6 + 0.4 * Math.sin(k * 10 + j)));
     }
   },
-  Confetti(c, e) {
+  Confetti(c, e) { // 打ち上がって減速し、ひらひら落ちる。1枚ずつ大きさ・飛び方・ゆれ・回転・裏返りがばらばら（SideHypeGraphic.Confetti と同じ）
     const { ew, h, P, k, f, A, col } = e;
     if (k < 0) { glow(c, 0, h, ew * (0.3 + 1.0 * P), col(0), A * 0.6 * P); return; }
     glow(c, 0, h, ew * 1.3 * Math.exp(-k * 3), col(0), A * 0.7);
-    for (let j = 0; j < 28; j++) {
-      const x = ew * (0.25 + 1.5 * hash(j)) * easeOut(k * 1.4) + Math.sin(k * 2 + j) * ew * 0.08;
-      const y = h - h * (0.45 + 0.4 * hash(j, 1)) * easeOut(k * 1.6) + h * 0.06 * k * k;
-      c.save(); c.translate(x, y); c.rotate(k * 5 + j);
-      c.fillStyle = rgba(col(j * 0.29), A * f); c.fillRect(-ew * 0.04, -ew * 0.02, ew * 0.08, ew * 0.04);
-      c.restore();
+    const n = 46, drag = 2.5, grav = 0.55;
+    for (let j = 0; j < n; j++) {
+      const t = k - hash(j, 7) * 0.12; if (t < 0) continue;
+      const th = 0.25 + 1.1 * hash(j), v = 1.3 + 1.3 * hash(j, 1), q = (1 - Math.exp(-drag * t)) / drag;
+      const up = h * (Math.sin(th) * v * q - grav / drag * (t - q)); if (up < -h * 0.05) continue;
+      const sway = ew * 0.09 * clamp(t * 0.8, 0, 1) * Math.sin(t * (2.2 + 2.5 * hash(j, 2)) + 6.28 * hash(j, 3));
+      const x = ew * (0.03 + 0.04 * hash(j, 8)) + ew * 1.4 * Math.cos(th) * v * q + sway, y = h - up;
+      const hs = hash(j, 4), s = ew * 0.024 * (0.7 + 0.3 * hs + 1.1 * hs * hs), hw = s * (1 + 0.8 * hash(j, 5)), hh = s * (0.45 + 0.25 * hash(j, 6));
+      const flip = Math.cos(t * (3 + 6 * hash(j, 9)) + 6.28 * hash(j, 10)), rot = 6.28 * hash(j, 11) + t * (hash(j, 12) - 0.5) * 7;
+      const cc = col(j * 0.29), face = flip > 0 ? cc.map(v => v + (255 - v) * 0.15) : cc.map(v => v * 0.6), aa = A * f * (flip > 0 ? 1 : 0.7);
+      fxRect(c, x, y, hw * (0.12 + 0.88 * Math.abs(flip)), hh, rot, face, aa);
+      if (flip > 0.95) glow(c, x, y, s * 1.6, cc, aa * 0.25);
     }
   },
   // バー・波（SideHypeGraphic.Bars / Wave と同じ）。音の帯の強さは hypeBands()
