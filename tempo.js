@@ -167,7 +167,7 @@ window.Tempo = (function () {
   /**
    * この譜面の曲の SongData（ドライブの SONG）を探して BPM・BPM の変化を読む
    * ボードの行（rows）で曲を探し、なければアセット名の決まりで探す。見つからなければ null
-   * → { bpm, bpmChanges, songAsset }
+   * → { bpm, bpmChanges, songAsset, song }
    */
   async function fromSong(part, asset, rows) {
     const DC = window.DriveCharts, DA = window.DriveAudio;
@@ -189,7 +189,7 @@ window.Tempo = (function () {
     const j = await DC.read(f.id, { peek: true });
     const o = JSON.parse(j.content);
     if (!o || o.format !== 'ms2026-song' || !(o.bpm > 0)) return null;
-    return { bpm: +o.bpm, bpmChanges: normalize(o.bpmChanges), songAsset: f.asset };
+    return { bpm: +o.bpm, bpmChanges: normalize(o.bpmChanges), songAsset: f.asset, song: o }; // song：SongData の JSON そのもの（使っている譜面のアセット名など）
   }
 
   /**

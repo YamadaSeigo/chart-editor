@@ -132,6 +132,7 @@ td select{min-height:24px;padding:1px 4px;font-size:12px}
     </div>
     <div class="grp">
       <label title="SongData.bpm（拍と秒の換算に使う。.asset には保存されない）">BPM <input id="bpm" type="number" step="0.01" min="1"></label>
+      <button id="refBtn" data-act="refReload">⇄ SHIFT/SYNC</button>
       <button id="tempoBtn" data-act="editTempo" title="曲の途中で BPM が変わるところ（SongData.bpmChanges。.asset には保存されない）">BPM変化</button>
       <label title="SongData.offset（秒）。音源と拍のズレの調整。.asset には保存されない">Offset <input id="offset" type="number" step="0.001"></label>
       <label>Snap
@@ -194,6 +195,8 @@ td select{min-height:24px;padding:1px 4px;font-size:12px}
   <ul>
     <li>演出はすべて1本の行に置きます。空いているところをクリックすると、右の「クリックで置く演出」で選んだ演出がその拍で<b>弾ける</b>ように置かれます。</li>
     <li>時間が重なる演出（溜め〜消えるまで）は自動で段を分けて表示します。段が多いときは Shift+ホイールで縦にスクロール。</li>
+    <li>波形の下の帯に、曲の <b>Time Shift</b>（水色：準備〜入れ替え）と <b>Sync Action</b>（紫：制限時間）を出します。曲の SongData が使っている SHIFT/SYNC をドライブから読みます（名前が「Hype_曲名」なら「ShiftSync_曲名」も探す）。ヘッダーの ⇄ で読み直し、ShiftSyncChart の .asset をドロップしても表示できます。</li>
+    <li>帯の右端（消え終わり）をドラッグすると「残る」長さ（弾けてから消え終わるまで）を変えられます。弾けた直後の動きの速さはそのままで、その後の光の残り・舞い落ちが伸び縮みします。右のパネルで空にすると演出ごとの標準に戻ります。</li>
     <li>右上の「演出のイメージ」で見た目を確かめられます（再生位置に演出があればその瞬間、なければ選んでいる演出をくり返し）。</li>
     <li>帯は POWER の連打と同じ見方です：<b>左端 = 溜めの始まり</b>、<b>◆ = 弾ける拍</b>、その後ろの薄い部分 = 消えるまで。</li>
     <li>帯の左端をドラッグ → 溜めの長さ。帯・◆をドラッグ → 移動（溜めの長さはそのまま）。演出の種類は右のパネルで変えられます。</li>
@@ -240,7 +243,7 @@ td select{min-height:24px;padding:1px 4px;font-size:12px}
 // ====== ゲーム側の定数（SideHypeChart / SideHype に合わせる） ======
 const HYPE_GUID = '02cc73e67f237e34ea4a1f9bb9715371'; // SideHypeChart.cs.meta
 const LS_KEY = 'ms2026.hypeEditor.v1';
-const PEAK_RATE = 200, RULER = 24, LABEL_W = 104, WAVE_H = 56, EDGE = 6;
+const PEAK_RATE = 200, RULER = 24, LABEL_W = 104, WAVE_H = 56, REF_H = 26, EDGE = 6;
 // SideHype.Style の順（数値は譜面に保存される）。burst は弾けてから消えるまでの拍（SideHype.BurstBeats）
 const STYLES = [
   { key: 'Penlight', jp: 'ペンライト', icon: '🔦', col: '#ff6ec7', burst: 3, tip: '溜め：下からせり上がって震える → 一斉に突き上げて光る' },
@@ -260,10 +263,12 @@ const SCREENS = ['両方', '現在だけ', '未来だけ'], SIDES = ['両方', '
 // ====== 状態 ======
 const S = {
   cues: [], name: 'HypeChart', bpm: 120, bpmChanges: [], offset: 0, snap: 1,
-  defStyle: 0, defCharge: 4, defPalette: 0, defIntensity: 0.8,
+  defStyle: 0, defCharge: 4, defLinger: 0, defPalette: 0, defIntensity: 0.8,
   time: 0, playing: false, sel: new Set(), pps: 40, viewStart: -1, volume: 0.7, metronome: false, cueSound: true,
 };
 let nextId = 1, drag = null, dirty = false, saveHandle = null;
+// 曲の Time Shift・Sync Action（参考に見るだけ。SHIFT/SYNC Editor の譜面）{ asset, shifts: [拍], syncs: [{ beat, limitSeconds }], prepare, shifted }
+let REF = null;
 
 // 曲の SongData から BPM を合わせたか（合わせているあいだは SongData の BPM・BPM の変化を正とし、音源のファイル名の BPM で上書きしない）
 let tempoFromSong = false, songTempoAsset = '', songSyncSeq = 0, songSyncAt = 0;
@@ -276,7 +281,8 @@ const snapB = b => Math.max(0, r6(Math.round(b * S.snap) / S.snap));
 const tOfB = b => TM().sec(Math.max(0, b)) + Math.min(0, b) * TM().spbAtT(0); // 曲の頭より前（溜めがはみ出す）も秒にする
 const bOfT = t => TM().beat(t);
 const startB = c => c.b - c.charge;                 // 溜めの始まり
-const endB = c => c.b + STYLES[c.style].burst;     // 消え終わり
+const lingerOf = c => c.linger > 0 ? c.linger : STYLES[c.style].burst; // 弾けてから消えるまで（0 = 演出ごとの標準）
+const endB = c => c.b + lingerOf(c);     // 消え終わり
 const all = () => S.cues;
 const byId = id => S.cues.find(n => n.id === id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -290,7 +296,7 @@ function sortAll() { S.cues.sort((a, b) => a.b - b.b || a.style - b.style || a.i
 function makeCue(b, style, o = {}) {
   return { id: nextId++, b: Math.max(0, r6(b)), charge: Math.max(0, r6(o.charge ?? S.defCharge)), style: clamp(style | 0, 0, STYLES.length - 1),
     palette: clamp((o.palette ?? S.defPalette) | 0, 0, PALETTES.length - 1), intensity: clamp(+(o.intensity ?? S.defIntensity) || 0.7, 0.05, 1),
-    screen: clamp((o.screen ?? 0) | 0, 0, 2), side: clamp((o.side ?? 0) | 0, 0, 2) };
+    screen: clamp((o.screen ?? 0) | 0, 0, 2), side: clamp((o.side ?? 0) | 0, 0, 2), linger: Math.max(0, r6(+(o.linger ?? S.defLinger) || 0)) };
 }
 
 // ====== Undo / 自動保存 ======
@@ -322,14 +328,14 @@ function resetHistory() { hist = [snapshot()]; hi = 0; }
 function toJSONObj() {
   return {
     format: 'ms2026-hype-chart', version: 1, name: S.name, bpm: S.bpm, bpmChanges: Tempo.normalize(S.bpmChanges), offset: S.offset,
-    cues: S.cues.map(c => ({ beat: c.b, chargeBeats: c.charge, style: c.style, palette: c.palette, intensity: c.intensity, screen: c.screen, side: c.side })),
+    cues: S.cues.map(c => ({ beat: c.b, chargeBeats: c.charge, lingerBeats: c.linger, style: c.style, palette: c.palette, intensity: c.intensity, screen: c.screen, side: c.side })),
   };
 }
 function save() {
   try {
     localStorage.setItem(LS_KEY, JSON.stringify({ chart: toJSONObj(), ui: {
-      snap: S.snap, defStyle: S.defStyle, defCharge: S.defCharge, defPalette: S.defPalette, defIntensity: S.defIntensity,
-      pps: S.pps, viewStart: S.viewStart, time: S.time, volume: S.volume, metronome: S.metronome, cueSound: S.cueSound } }));
+      snap: S.snap, defStyle: S.defStyle, defCharge: S.defCharge, defLinger: S.defLinger, defPalette: S.defPalette, defIntensity: S.defIntensity,
+      pps: S.pps, viewStart: S.viewStart, time: S.time, ref: REF, volume: S.volume, metronome: S.metronome, cueSound: S.cueSound } }));
   } catch (e) { /* ストレージが使えない環境では何もしない */ }
 }
 function loadChartObj(o) {
@@ -339,7 +345,7 @@ function loadChartObj(o) {
   if (o.offset != null && isFinite(+o.offset)) S.offset = +o.offset;
   nextId = 1;
   // 強さ 0 はゲームでは 0.7（SideHype.Cue.Intensity）
-  S.cues = (o.cues || []).map(c => makeCue(+c.beat || 0, +c.style || 0, { charge: Math.max(0, +c.chargeBeats || 0), palette: +c.palette || 0,
+  S.cues = (o.cues || []).map(c => makeCue(+c.beat || 0, +c.style || 0, { charge: Math.max(0, +c.chargeBeats || 0), linger: Math.max(0, +c.lingerBeats || 0), palette: +c.palette || 0,
     intensity: +c.intensity > 0 ? +c.intensity : 0.7, screen: +c.screen || 0, side: +c.side || 0 }));
   S.sel.clear(); sortAll(); resetHistory(); syncHeader(); save(); refreshPanels();
   dirty = false; updateSaveUI();
@@ -357,7 +363,7 @@ function toAsset() {
   if (!S.cues.length) out.push('  cues: []');
   else {
     out.push('  cues:');
-    for (const c of S.cues) out.push(`  - beat: ${num(c.b)}`, `    chargeBeats: ${num(c.charge)}`, `    style: ${c.style}`, `    palette: ${c.palette}`,
+    for (const c of S.cues) out.push(`  - beat: ${num(c.b)}`, `    chargeBeats: ${num(c.charge)}`, `    lingerBeats: ${num(c.linger)}`, `    style: ${c.style}`, `    palette: ${c.palette}`,
       `    intensity: ${num(c.intensity)}`, `    screen: ${c.screen}`, `    side: ${c.side}`);
   }
   return out.join('\n') + '\n';
@@ -373,13 +379,15 @@ function parseAsset(text) {
     if ((m = line.match(/^\s*m_Name:\s*(.*)$/))) { o.name = m[1].trim(); sec = null; }
     else if ((m = line.match(/^  (\w+):(.*)$/))) { sec = m[1]; cur = null; }
     else if (sec === 'cues' && (m = line.match(/^\s*-\s*beat:\s*([-\d.eE+]+)/))) { cur = { beat: +m[1] }; o.cues.push(cur); }
-    else if (sec === 'cues' && cur && (m = line.match(/^\s+(chargeBeats|style|palette|intensity|screen|side):\s*([-\d.eE+]+)/))) cur[m[1]] = +m[2];
+    else if (sec === 'cues' && cur && (m = line.match(/^\s+(chargeBeats|lingerBeats|style|palette|intensity|screen|side):\s*([-\d.eE+]+)/))) cur[m[1]] = +m[2];
   }
   return o;
 }
 function importText(text, fileName) {
   try {
     const trimmed = text.trim();
+    const ss = parseShiftSync(trimmed);
+    if (ss) { setRef(ss, ss.name || (fileName || '').replace(/\.[^.]+$/, '')); return true; }
     let obj;
     if (trimmed.startsWith('{')) {
       obj = JSON.parse(trimmed);
@@ -575,7 +583,7 @@ function resize() {
 const xOf = t => LABEL_W + (t - S.viewStart) * S.pps;
 const tOfX = x => S.viewStart + (x - LABEL_W) / S.pps;
 // ---- 演出の段（1本の行に置き、時間が重なるものは段を分ける） ----
-const TRACK_TOP = () => RULER + WAVE_H;
+const TRACK_TOP = () => RULER + WAVE_H + REF_H; // 波形の下に曲の Time Shift・Sync Action の帯、その下に演出
 const LANE_MAX = 52, LANE_MIN = 22, LANE_PAD = 6;
 let LAY = { lane: new Map(), count: 1 }, frozenLanes = null, laneScroll = 0;
 /** 溜めの始まり〜消え終わりが重なる演出は別の段へ（空いている一番上の段に詰める） */
@@ -608,7 +616,7 @@ function hexA(hex, a) {
   return `rgba(${v >> 16 & 255},${v >> 8 & 255},${v & 255},${a})`;
 }
 function cueLabel(cue) {
-  return [PALETTES[cue.palette].jp, `強さ${Math.round(cue.intensity * 100)}`, cue.screen ? SCREENS[cue.screen] : '', cue.side ? SIDES[cue.side] : ''].filter(Boolean).join('・');
+  return [PALETTES[cue.palette].jp, `強さ${Math.round(cue.intensity * 100)}`, cue.linger > 0 ? `残る${r3(cue.linger)}` : '', cue.screen ? SCREENS[cue.screen] : '', cue.side ? SIDES[cue.side] : ''].filter(Boolean).join('・');
 }
 function draw() {
   const t = curTime();
@@ -641,6 +649,9 @@ function draw() {
       if (hh > 0.3) c.fillRect(x, mid - hh, 1, hh * 2);
     }
   }
+
+  // 曲の Time Shift・Sync Action（演出のタイミング合わせの参考）
+  drawRef(c);
 
   // 拍のグリッド
   const bpx = TM().spbAtT(Math.max(0, t0)) * S.pps, sub = bpx / S.snap > 7 ? S.snap : 1;
@@ -695,6 +706,9 @@ function draw() {
     const gf = c.createLinearGradient(xb, 0, xe, 0);
     gf.addColorStop(0, hexA(st.col, sel ? 0.42 : 0.3)); gf.addColorStop(1, hexA(st.col, 0));
     c.fillStyle = gf; roundRect(c, xb, top + h * 0.18, xe - xb, h * 0.64, 4); c.fill();
+    // 消え終わり（残る長さのつまみ。長さを変えてあれば濃く）
+    c.fillStyle = sel ? '#fff' : hexA(st.col, cue.linger > 0 ? 0.9 : 0.45);
+    c.fillRect(xe - 3, mid - Math.min(7, h / 2 - 4), 2, Math.min(14, h - 8));
     // 溜め（だんだん濃く）
     if (xb - xs > 0.5) {
       const g = c.createLinearGradient(xs, 0, xb, 0);
@@ -737,6 +751,9 @@ function draw() {
   c.strokeStyle = '#363648'; c.beginPath(); c.moveTo(LABEL_W + 0.5, 0); c.lineTo(LABEL_W + 0.5, H); c.stroke();
   c.font = '600 12px Segoe UI, sans-serif'; c.textBaseline = 'middle';
   c.fillStyle = '#9696ad'; c.fillText(peaks ? '音源' : '音源なし', 10, RULER + WAVE_H / 2);
+  c.font = '600 11px Segoe UI, sans-serif'; c.fillStyle = REF ? '#b98bff' : '#55556a';
+  c.fillText(REF ? 'SHIFT/SYNC' : 'SHIFT/SYNC なし', 10, RULER + WAVE_H + REF_H / 2);
+  c.font = '600 12px Segoe UI, sans-serif';
   c.fillStyle = '#e8e8f0'; c.fillText('演出', 10, TRACK_TOP() + 18);
   c.font = '11px Segoe UI, sans-serif'; c.fillStyle = '#6a6a82';
   c.fillText(`${S.cues.length} 個${LAY.count > 1 ? `・${LAY.count} 段` : ''}`, 10, TRACK_TOP() + 36);
@@ -770,6 +787,36 @@ function draw() {
   drawPreviews(t);
   requestAnimationFrame(draw);
 }
+const SHIFT_COL = '#5ad1ff', SYNC_COL = '#b98bff';
+/** 曲の Time Shift（準備〜入れ替え）と Sync Action（制限時間）の帯と、演出の段まで伸ばした目印の線 */
+function drawRef(c) {
+  const ry = RULER + WAVE_H;
+  c.fillStyle = '#17141f'; c.fillRect(LABEL_W, ry, W, REF_H);
+  if (!REF) return;
+  c.save(); c.beginPath(); c.rect(LABEL_W, ry, W - LABEL_W, H - ry); c.clip();
+  c.font = '700 10px Segoe UI, sans-serif'; c.textBaseline = 'middle';
+  const guide = (x, col) => { c.strokeStyle = col; c.setLineDash([3, 4]); c.beginPath(); c.moveTo(x, ry + REF_H); c.lineTo(x, H); c.stroke(); c.setLineDash([]); };
+  for (const q of REF.syncs) {
+    const at = tOfB(q.beat), x1 = xOf(at), x2 = xOf(at + Math.max(0, q.limitSeconds || 0));
+    if (x2 < LABEL_W - 60 || x1 > W) continue;
+    c.fillStyle = 'rgba(185,139,255,.28)'; roundRect(c, x1, ry + 4, Math.max(2, x2 - x1), REF_H - 8, 4); c.fill();
+    c.fillStyle = SYNC_COL; c.fillRect(x1 - 1, ry + 2, 2, REF_H - 4);
+    guide(x1 + 0.5, 'rgba(185,139,255,.6)');
+    c.fillStyle = '#e3d4ff'; c.fillText(`SYNC ACTION${q.limitSeconds ? ` ${r3(q.limitSeconds)}秒` : ''}`, x1 + 5, ry + REF_H / 2);
+  }
+  for (const b of REF.shifts) {
+    const at = tOfB(b), x0 = xOf(at - REF.prepare), x1 = xOf(at), x2 = xOf(at + REF.shifted);
+    if (x2 < LABEL_W - 60 || x0 > W) continue;
+    const g = c.createLinearGradient(x0, 0, x1, 0);
+    g.addColorStop(0, 'rgba(90,209,255,.06)'); g.addColorStop(1, 'rgba(90,209,255,.5)');
+    c.fillStyle = g; c.fillRect(x0, ry + 4, x1 - x0, REF_H - 8);
+    c.fillStyle = 'rgba(90,209,255,.22)'; c.fillRect(x1, ry + 4, x2 - x1, REF_H - 8);
+    c.fillStyle = SHIFT_COL; c.fillRect(x1 - 1, ry + 2, 2, REF_H - 4);
+    guide(x1 + 0.5, 'rgba(90,209,255,.65)');
+    c.fillStyle = '#c9f1ff'; c.textAlign = 'right'; c.fillText('TIME CHANGE', x1 - 5, ry + REF_H / 2); c.textAlign = 'left';
+  }
+  c.restore();
+}
 function roundRect(c, x, y, w, h, r) {
   r = Math.max(0, Math.min(r, Math.abs(w) / 2, h / 2));
   c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
@@ -795,6 +842,7 @@ function hitTest(x, y) {
     const cue = S.cues[i]; if (LAY.lane.get(cue.id) !== li) continue;
     const xs = xOf(tOfB(startB(cue))), xb = xOf(tOfB(cue.b)), xe = xOf(tOfB(endB(cue)));
     if (cue.charge > 0 && Math.abs(x - xs) <= EDGE) return { n: cue, part: 'charge' };
+    if (Math.abs(x - xe) <= EDGE && xe - xb > EDGE * 2) return { n: cue, part: 'linger' };
     if (x >= xs - 2 && x <= Math.max(xe, xb + 12)) return { n: cue, part: 'move' };
   }
   return null;
@@ -812,6 +860,7 @@ cv.addEventListener('mousedown', e => {
     if (e.shiftKey) { S.sel.has(hit.n.id) ? S.sel.delete(hit.n.id) : S.sel.add(hit.n.id); refreshPanels(); frozenLanes = null; return; }
     if (!S.sel.has(hit.n.id)) { S.sel = new Set([hit.n.id]); refreshPanels(); }
     if (hit.part === 'charge') drag = { kind: 'charge', n: hit.n, moved: false };
+    else if (hit.part === 'linger') drag = { kind: 'linger', n: hit.n, moved: false };
     else drag = { kind: 'move', startB: bOfT(tOfX(x)), orig: new Map(selected().map(n => [n.id, n.b])), moved: false };
     return;
   }
@@ -825,7 +874,7 @@ addEventListener('mousemove', e => {
   const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
   if (!drag) {
     const hit = x > LABEL_W && y >= 0 && y < H ? hitTest(x, y) : null;
-    cv.style.cursor = hit ? (hit.part === 'charge' ? 'ew-resize' : 'grab') : laneAt(y) < 0 ? 'text' : 'crosshair';
+    cv.style.cursor = hit ? (hit.part !== 'move' ? 'ew-resize' : 'grab') : laneAt(y) < 0 ? 'text' : 'crosshair';
     return;
   }
   if (drag.kind === 'seek') { seek(tOfX(x)); return; }
@@ -833,6 +882,12 @@ addEventListener('mousemove', e => {
     // 溜めの長さ（弾ける拍はそのまま）。スナップの刻み
     const ch = Math.max(0, r6(drag.n.b - snapB(bOfT(tOfX(x)))));
     if (ch !== drag.n.charge) { drag.n.charge = ch; drag.moved = true; refreshInspector(); }
+    return;
+  }
+  if (drag.kind === 'linger') {
+    // 残る長さ（弾けてから消え終わるまで）。スナップの刻み、最短 1/4 拍
+    const lg = Math.max(0.25, r6(snapB(bOfT(tOfX(x))) - drag.n.b));
+    if (lg !== lingerOf(drag.n)) { drag.n.linger = lg; drag.moved = true; refreshInspector(); }
     return;
   }
   if (drag.kind === 'move') {
@@ -846,7 +901,7 @@ addEventListener('mouseup', () => {
   if (!drag) return;
   const d = drag; drag = null; frozenLanes = null;
   if (d.kind === 'seek') { save(); return; }
-  if (d.moved) commit(d.added ? null : d.kind === 'charge' ? '溜めの長さを変えました' : null);
+  if (d.moved) commit(d.added ? null : d.kind === 'charge' ? '溜めの長さを変えました' : d.kind === 'linger' ? '残る長さを変えました' : null);
 });
 cv.addEventListener('wheel', e => {
   e.preventDefault();
@@ -994,6 +1049,12 @@ const FX = {
     }
   },
 };
+/** 弾けてからの拍を標準の長さの動きの拍に直す（弾けた直後はそのまま、その後を伸び縮み。SideHypeGraphic.StandardTime と同じ） */
+function standardTime(t, std, linger) {
+  if (t <= 0 || !(linger > 0) || Math.abs(linger - std) < 1e-4) return t;
+  const keep = Math.min(0.6, std * 0.3, linger * 0.5);
+  return t <= keep ? t : keep + (t - keep) * (std - keep) / Math.max(0.01, linger - keep);
+}
 /** 1つの小さな画面に演出を描く。layers = [{ style, palette, intensity, side, t（弾けてからの拍）, charge }] */
 function drawHypeScreen(c, w, h, layers, opts = {}) {
   c.clearRect(0, 0, w, h);
@@ -1009,8 +1070,9 @@ function drawHypeScreen(c, w, h, layers, opts = {}) {
   c.save(); c.globalCompositeOperation = 'lighter';
   for (const L of layers) {
     const st = STYLES[L.style], fx = FX[st.key]; if (!fx) continue;
-    const D = st.burst, k = L.t;
-    if (k > D || (L.charge <= 0 && k < 0) || k < -L.charge) continue;
+    const D = st.burst, Lg = L.linger > 0 ? L.linger : D;
+    if (L.t > Lg || (L.charge <= 0 && L.t < 0) || L.t < -L.charge) continue;
+    const k = standardTime(L.t, D, Lg);
     const P = k >= 0 ? 1 : L.charge > 0 ? clamp(1 + k / L.charge, 0, 1) : 1;
     const f = k >= 0 ? Math.pow(1 - clamp(k / D, 0, 1), 1.2) : 0;
     const A = clamp(L.intensity || 0.7, 0.05, 1) * (opts.mini ? 1 : 0.95);
@@ -1050,10 +1112,11 @@ function drawPreviews(t) {
       layers = here.map(cue => ({ ...cue, t: b - cue.b }));
       cap = `再生位置：${here.map(cue => STYLES[cue.style].jp).join('＋')}`;
     } else {
-      const sel = selected()[0], src = sel || { style: S.defStyle, palette: S.defPalette, intensity: S.defIntensity, side: 0, screen: 0, charge: S.defCharge };
-      const cyc = src.charge + STYLES[src.style].burst + 1.5, tb = loopBeat() % cyc - src.charge;
+      const sel = selected()[0], src = sel || { style: S.defStyle, palette: S.defPalette, intensity: S.defIntensity, side: 0, screen: 0, charge: S.defCharge, linger: S.defLinger };
+      const lg = src.linger > 0 ? src.linger : STYLES[src.style].burst;
+      const cyc = src.charge + lg + 1.5, tb = loopBeat() % cyc - src.charge;
       layers = [{ ...src, t: tb }];
-      cap = `${sel ? '選んでいる演出' : 'クリックで置く演出'}：${STYLES[src.style].icon} ${STYLES[src.style].jp}（${tb < 0 ? `溜め… ${(-tb).toFixed(1)}` : tb <= STYLES[src.style].burst ? '弾ける！' : '…'}）`;
+      cap = `${sel ? '選んでいる演出' : 'クリックで置く演出'}：${STYLES[src.style].icon} ${STYLES[src.style].jp}（${tb < 0 ? `溜め… ${(-tb).toFixed(1)}` : tb <= lg ? '弾ける！' : '…'}）`;
       if (src.screen) cap += `・${SCREENS[src.screen]}`;
     }
     drawHypeScreen(pv.c, pv.w, pv.h, layers);
@@ -1115,6 +1178,7 @@ function refreshInspector() {
   el.innerHTML = `<div class="form">
     ${one ? `<span>弾ける拍</span><input type="number" step="${1 / S.snap}" min="0" data-i="b" value="${r6(one.b)}" title="${fmtBeat(one.b)}・${fmtTime(tOfB(one.b))}">` : ''}
     <span>溜め（拍）</span><input type="number" step="${1 / S.snap}" min="0" data-i="charge" value="${common(sel, 'charge') ?? ''}" placeholder="ばらばら" title="0 なら溜めずにいきなり弾ける">
+    <span>残る（拍）</span><input type="number" step="${1 / S.snap}" min="0" data-i="linger" value="${common(sel, 'linger') === null ? '' : common(sel, 'linger') || ''}" placeholder="${common(sel, 'linger') === null ? 'ばらばら' : st != null ? `標準 ${STYLES[st].burst}` : '標準'}" title="弾けてから消え終わるまでの拍数。空（0）なら演出ごとの標準。弾けた直後の動きはそのままで、その後の残り方が伸び縮みする">
     <span>演出</span><select data-i="style">${st == null ? '<option value="" selected>ばらばら</option>' : ''}${opts(STYLES, st)}</select>
     <span>色</span><select data-i="palette">${common(sel, 'palette') == null ? '<option value="" selected>ばらばら</option>' : ''}${opts(PALETTES, common(sel, 'palette'))}</select>
     <span>強さ</span><span class="rng"><input type="range" min="0.05" max="1" step="0.05" data-i="intensity" value="${inten ?? 0.7}"><b>${inten == null ? '—' : Math.round(inten * 100)}</b></span>
@@ -1129,8 +1193,10 @@ $('#inspector').addEventListener('input', e => {
   inp.nextElementSibling.textContent = Math.round(v * 100);
 });
 $('#inspector').addEventListener('change', e => {
-  const inp = e.target.closest('[data-i]'); if (!inp || inp.value === '') return;
+  const inp = e.target.closest('[data-i]'); if (!inp) return;
   const k = inp.dataset.i, sel = selected();
+  if (k === 'linger') { const v = +inp.value; sel.forEach(n => n.linger = inp.value === '' || !(v > 0) ? 0 : Math.max(0.25, r6(v))); commit(); return; }
+  if (inp.value === '') return;
   if (k === 'intensity') { commit('強さを変えました'); return; }
   const v = +inp.value;
   if (!isFinite(v)) return;
@@ -1142,11 +1208,11 @@ $('#inspector').addEventListener('change', e => {
 function refreshPanels() {
   $('#cueCnt').textContent = `${S.cues.length} 個`;
   $('#cueList').innerHTML = S.cues.length
-    ? `<table><tr><th>弾ける拍</th><th>演出</th><th>溜め</th><th>時刻</th><th></th></tr>${S.cues.map(c => `
+    ? `<table><tr><th>弾ける拍</th><th>演出</th><th>溜め</th><th>残る</th><th>時刻</th><th></th></tr>${S.cues.map(c => `
       <tr data-id="${c.id}" class="${S.sel.has(c.id) ? 'sel' : ''}">
         <td><input type="number" step="${1 / S.snap}" min="0" data-f="b" value="${r6(c.b)}"></td>
         <td><span class="chip"><i style="background:${STYLES[c.style].col}"></i>${esc(STYLES[c.style].jp)}</span></td>
-        <td class="t">${r3(c.charge)}拍</td><td class="t">${fmtTime(tOfB(c.b))}</td>
+        <td class="t">${r3(c.charge)}拍</td><td class="t"${c.linger > 0 ? '' : ' style="color:var(--dim)"'}>${r3(lingerOf(c))}拍</td><td class="t">${fmtTime(tOfB(c.b))}</td>
         <td><button class="x" data-del="${c.id}" title="削除">×</button></td></tr>`).join('')}</table>`
     : '<div class="empty">まだありません。タイムラインの行をクリックするか <kbd>1</kbd>〜<kbd>6</kbd> で追加。何も置かなければゲームでは演出は出ません</div>';
   refreshInspector();
@@ -1192,6 +1258,7 @@ function syncHeader() {
   $('#bpm').title = tempoFromSong ? `曲の ${songTempoAsset}（SongData）の BPM。変えるときは SONG Editor で` : 'SongData.bpm（拍と秒の換算に使う。.asset には保存されない）';
   $('#metro').checked = S.metronome; $('#cueSound').checked = S.cueSound; $('#vol').value = S.volume;
   $('#defaults').innerHTML = `<span>溜め（拍）</span><input type="number" id="defCharge" step="${1 / S.snap}" min="0" value="${S.defCharge}">
+    <span>残る（拍）</span><input type="number" id="defLinger" step="${1 / S.snap}" min="0" value="${S.defLinger || ''}" placeholder="標準（演出ごと）" title="空なら演出ごとの標準">
     <span>色</span><select id="defPalette">${opts(PALETTES, S.defPalette)}</select>
     <span>強さ</span><span class="rng"><input type="range" id="defIntensity" min="0.05" max="1" step="0.05" value="${S.defIntensity}"><b>${Math.round(S.defIntensity * 100)}</b></span>`;
 }
@@ -1200,6 +1267,7 @@ $('#defaults').addEventListener('input', e => {
 });
 $('#defaults').addEventListener('change', e => {
   if (e.target.id === 'defCharge') { const v = +e.target.value; if (isFinite(v) && v >= 0) S.defCharge = r6(v); }
+  else if (e.target.id === 'defLinger') { const v = +e.target.value; S.defLinger = e.target.value === '' || !(v > 0) ? 0 : Math.max(0.25, r6(v)); }
   else if (e.target.id === 'defPalette') S.defPalette = +e.target.value | 0;
   save();
 });
@@ -1222,7 +1290,7 @@ $('#vol').addEventListener('input', e => { S.volume = +e.target.value; if (maste
 const ACTS = {
   new() {
     if (S.cues.length && !confirm('今の内容を消して新しく作りますか？')) return;
-    stopPlayback(); loadChartObj({ name: 'HypeChart' }); rememberHandle(null); seek(0); markDirty();
+    stopPlayback(); REF = null; updateRefUI(); loadChartObj({ name: 'HypeChart' }); rememberHandle(null); seek(0); markDirty();
   },
   open: openChart,
   audio() { $('#fileAudio').click(); },
@@ -1241,6 +1309,11 @@ const ACTS = {
   driveSave() { saveToDrive(false); },
   driveOpen: openDriveCharts,
   driveReload() { loadDriveCharts(true); },
+  async refReload() {
+    let song = null;
+    try { song = window.Tempo && DriveCharts.enabled() ? await Tempo.fromSong(PART, S.name, JSON.parse(localStorage.getItem('ms2026.chartBoard.rows') || '[]')) : null; } catch (e) { }
+    await loadRefFromDrive(song && song.song, true);
+  },
   play: togglePlay,
   toStart() { seek(0); S.viewStart = -1; },
 };
@@ -1392,10 +1465,12 @@ function toast(msg, ms = 2200) {
   try { d = JSON.parse(localStorage.getItem(LS_KEY)); } catch (e) { }
   if (d && d.ui) {
     const u = d.ui;
-    for (const k of ['snap', 'defStyle', 'defCharge', 'defPalette', 'defIntensity', 'pps', 'viewStart', 'time', 'volume']) if (isFinite(+u[k]) && u[k] != null) S[k] = +u[k];
+    for (const k of ['snap', 'defStyle', 'defCharge', 'defLinger', 'defPalette', 'defIntensity', 'pps', 'viewStart', 'time', 'volume']) if (isFinite(+u[k]) && u[k] != null) S[k] = +u[k];
     S.metronome = !!u.metronome; S.cueSound = u.cueSound !== false;
   }
+  if (d && d.ui && d.ui.ref && Array.isArray(d.ui.ref.shifts)) REF = d.ui.ref;
   loadChartObj(d && d.chart ? d.chart : { name: 'HypeChart' });
+  updateRefUI();
   if (d && d.chart && S.cues.length) toast('前回の内容を読み込みました');
   if (window.DriveAudio && DriveAudio.enabled()) $('#driveAudioBtn').hidden = false;
   if (window.DriveCharts && DriveCharts.enabled()) {
@@ -1446,6 +1521,69 @@ async function openFromHash() {
 addEventListener('hashchange', openFromHash);
 // 今の譜面（名前欄）の曲の SongData を探し、その BPM・BPM の変化に合わせる。見つかれば { bpm, bpmChanges, songAsset }、なければ null
 // 譜面を読み込んだとき・名前を変えたとき・このタブに戻ってきたとき（SONG Editor で変えたかもしれない）に呼ぶ
+// ====== 曲の Time Shift・Sync Action（参考に表示する） ======
+/** ShiftSyncChart の .asset / JSON を読む（読めなければ null） */
+function parseShiftSync(text) {
+  const t = String(text || '').trim();
+  if (t.startsWith('{')) {
+    const o = JSON.parse(t);
+    if (o.format !== 'ms2026-shift-sync-chart') return null;
+    return { name: o.name, shifts: (o.timeShiftBeats || []).map(Number), syncs: (o.syncCues || []).map(q => ({ beat: +q.beat || 0, limitSeconds: +q.limitSeconds || 0 })) };
+  }
+  if (!/App\.ShiftSyncChart/.test(t) && !/^\s*(timeShiftBeats|syncCues):/m.test(t)) return null;
+  const o = { name: null, shifts: [], syncs: [] };
+  let sec = null, cur = null, m;
+  for (const line of t.split(/\r?\n/)) {
+    if ((m = line.match(/^\s*m_Name:\s*(.*)$/))) { o.name = m[1].trim(); sec = null; }
+    else if ((m = line.match(/^  (\w+):(.*)$/))) { sec = m[1]; cur = null; }
+    else if (sec === 'timeShiftBeats' && (m = line.match(/^\s*-\s*([-\d.eE+]+)\s*$/))) o.shifts.push(+m[1]);
+    else if (sec === 'syncCues' && (m = line.match(/^\s*-\s*beat:\s*([-\d.eE+]+)/))) { cur = { beat: +m[1], limitSeconds: 0 }; o.syncs.push(cur); }
+    else if (sec === 'syncCues' && cur && (m = line.match(/^\s+limitSeconds:\s*([-\d.eE+]+)/))) cur.limitSeconds = +m[1];
+  }
+  return o;
+}
+/** Time Shift の準備・入れ替え後の表示の秒数（SHIFT/SYNC Editor の設定。なければゲームの初期値） */
+function shiftTimes() {
+  let u = null;
+  try { u = (JSON.parse(localStorage.getItem('ms2026.shiftSyncEditor.v1')) || {}).ui; } catch (e) { }
+  return { prepare: u && +u.prepare >= 0 ? +u.prepare : 4, shifted: u && +u.shifted >= 0 ? +u.shifted : 1 };
+}
+function setRef(o, asset, quiet) {
+  REF = o ? { asset: asset || o.name || '', shifts: o.shifts, syncs: o.syncs, ...shiftTimes() } : null;
+  save(); updateRefUI();
+  if (o && !quiet) toast(`曲の Time Shift ${o.shifts.length} 回・Sync Action ${o.syncs.length} 回を表示します（${REF.asset}）`, 3000);
+}
+function updateRefUI() {
+  const b = $('#refBtn'); if (!b) return;
+  b.classList.toggle('on', !!REF);
+  b.textContent = REF ? `⇄ ${REF.shifts.length} / ${REF.syncs.length}` : '⇄ SHIFT/SYNC';
+  b.title = (REF ? `表示中：${REF.asset}（Time Shift ${REF.shifts.length} 回・Sync Action ${REF.syncs.length} 回）\n` : '曲の Time Shift・Sync Action を表示していません\n')
+    + 'クリックで曲の SongData の SHIFT/SYNC をドライブから読み直す。ShiftSyncChart の .asset をドロップしても表示できます';
+}
+/** 曲の SongData が使っている ShiftSyncChart（なければ「ShiftSync_曲名」）をドライブから読む */
+let refSeq = 0;
+async function loadRefFromDrive(songObj, loud) {
+  if (!window.DriveCharts || !DriveCharts.enabled()) { if (loud) toast('ドライブが使えません。ShiftSyncChart の .asset をドロップすると表示できます', 3500); return; }
+  const seq = ++refSeq, lc = s => String(s || '').toLowerCase();
+  const m = S.name.match(/^Hype_(.+)$/i);
+  const cands = [songObj && songObj.shiftSync, m && 'ShiftSync_' + m[1]].filter(Boolean);
+  const drop = () => { if (REF && REF.updated && !cands.some(a => lc(a) === lc(REF.asset))) setRef(null, '', true); };
+  if (!cands.length) { drop(); if (loud) toast('この演出の曲が分かりません。名前を「Hype_曲名」にするか、ShiftSyncChart の .asset をドロップしてください', 4000); return; }
+  try {
+    const pick = files => { for (const a of cands) { const f = DriveCharts.find(files || [], 'SHIFTSYNC', a); if (f) return f; } return null; };
+    const f = pick(DriveCharts.peek()) || pick(await DriveCharts.list()) || (loud ? pick(await DriveCharts.list(true)) : null);
+    if (seq !== refSeq) return;
+    if (!f) { drop(); if (loud) toast(`ドライブに ${cands.join(' / ')} がありません`, 3500); return; }
+    if (REF && lc(REF.asset) === lc(f.asset) && !loud && REF.updated === f.updated) return;
+    const j = await DriveCharts.read(f.id, { peek: true });
+    if (seq !== refSeq) return;
+    const o = parseShiftSync(j.content);
+    if (!o) { if (loud) toast(`${f.asset} を読めませんでした`, 3500); return; }
+    setRef(o, f.asset, !loud && REF && lc(REF.asset) === lc(f.asset));
+    REF.updated = f.updated; save();
+  } catch (e) { if (loud) toast('Time Shift・Sync Action を読めませんでした: ' + e.message, 4000); }
+}
+
 async function syncSongTempo() {
   if (!window.Tempo || !window.DriveCharts || !DriveCharts.enabled()) return null;
   const want = S.name, seq = ++songSyncSeq;
@@ -1464,6 +1602,7 @@ async function syncSongTempo() {
   tempoFromSong = !!song; songTempoAsset = song ? song.songAsset : '';
   if (song) setTempo(song.bpm, song.bpmChanges, `曲の ${song.songAsset} から`);
   if (was !== tempoFromSong) syncHeader();
+  loadRefFromDrive(song && song.song, false); // 曲の Time Shift・Sync Action も合わせて読む
   return song;
 }
 document.addEventListener('visibilitychange', () => {
