@@ -288,7 +288,7 @@ const STYLES = [
   { key: 'Spotlight', jp: 'スポットライト', icon: '🔦', col: '#fff1b8', burst: 3, every: 2, lead: 0.2, tip: '溜め：細い光が揺れる → 太いスポットライトが照らして振れる' },
   { key: 'Spiral', jp: '渦', icon: '🌀', col: '#9fa8ff', burst: 3, every: 2, lead: 0.2, tip: '溜め：光の粒が渦を巻いて集まる → 渦がほどけて広がる' },
   { key: 'Glitch', jp: 'グリッチ', icon: '📺', col: '#7dffe0', burst: 1.5, every: 1, lead: 0, tip: '溜め：細いノイズが走る → 画面の端がガガッと乱れる' },
-  { key: 'Aurora', jp: 'オーロラ', icon: '🌌', col: '#7dffb0', burst: 4, every: 4, lead: 0.3, loopOne: true, tip: '溜め：うっすら光の帯が現れる → オーロラが大きく揺らめく。ずっと：消えずに出続け、テンポに合わせてカーテンのように左右に揺れる（拍の頭で明るく、弾ける回で大きく）' },
+  { key: 'Aurora', jp: 'オーロラ', icon: '🌌', col: '#7dffb0', burst: 4, every: 4, lead: 0.3, loopOne: true, tip: '溜め：端に寄って うっすら光の帯が現れる → ばねのように びよんと広がって揺らめき、消えるときは横にはける。ずっと：消えずに出続け、テンポに合わせてカーテンのように左右に揺れる（拍の頭で明るく、弾ける回で大きく）' },
   { key: 'Thunder', jp: '雷鳴', icon: '🌩️', col: '#c9b8ff', burst: 1.5, every: 1, lead: 0, tip: 'サビ向け（ずっと推奨）：枝分かれした太い雷が毎拍落ちて、端が白く光り 2回 光り返す' },
   { key: 'Strobe', jp: 'ストロボ', icon: '💥', col: '#ffffff', burst: 1.5, every: 1, lead: 0, tip: 'サビ向け（ずっと推奨）：毎拍 端がバンッと白く光って もう一度、横の光の線が内側へ走る' },
   { key: 'Plasma', jp: '放電', icon: '🔌', col: '#7de8ff', burst: 2, every: 1, lead: 0, tip: 'サビ向け（ずっと推奨）：端の つやつやの玉のあいだを、マンガのような太いギザギザの電気がバチバチ飛び、拍の頭で玉が弾んで内側の遠くまで飛ぶ（先に星の火花）' },
@@ -1597,10 +1597,16 @@ const FX = {
   Aurora(c, e) { // ずっと：消えずに出続け、テンポに合わせてカーテンのように左右に揺れる（SideHypeGraphic.Aurora と同じ）
     const { ew, h, P, k, f, A, col } = e, seg = 40, lp = !!e.loop && k >= 0, bd = e.beat || 0;
     const bf = bd - Math.floor(bd), bp = lp ? Math.exp(-bf * 5) : 0, surge = lp ? Math.exp(-Math.max(0, e.t) * 2) : 0;
-    let amp, a;
-    if (k < 0) { amp = P; a = A * 0.45 * P; }
+    let amp, a, spread = 1, vs = 1, slide = 0;
+    if (k < 0) { amp = P; a = A * 0.45 * P; spread = 0.45 + 0.1 * P; vs = 0.8 + 0.05 * P; }
     else if (lp) { amp = 1 + 0.3 * bp + 0.45 * surge; a = A * (0.72 + 0.18 * bp + 0.1 * surge); }
-    else { amp = 1 + 0.5 * Math.exp(-k * 3); a = A * f * (0.8 + 0.2 * Math.exp(-k * 3)); }
+    else { // 弾ける：ばねのように びよんと広がる（行きすぎて戻る）→ 消える：波と同じく端の外へ横にはける
+      const el = 1 - Math.exp(-4 * k) * Math.cos(2 * Math.PI * 1.6 * k);
+      spread = 0.55 + 0.45 * el; vs = 0.85 + 0.15 * el; amp = 0.5 + 0.8 * el;
+      const o = 1 - f, maxX = ew * (0.81 * spread + 0.12 * amp + 0.15);
+      slide = (maxX + ew * 0.06) * o * o;
+      a = A * Math.sqrt(f) * (0.8 + 0.2 * Math.exp(-k * 3));
+    }
     if (a <= 0.004) return;
     const flow = lp ? bd * 0.5 * Math.PI : bd * 0.8;
     c.lineCap = 'round';
@@ -1608,8 +1614,8 @@ const FX = {
       const cc = col(b * 0.35), sw = lp ? Math.tanh(2.2 * Math.cos(Math.PI * (bd - 0.07 * b))) / Math.tanh(2.2) : 0;
       let px = 0, py = 0;
       for (let j = 0; j <= seg; j++) {
-        const v = 0.05 + 0.9 * j / seg, y = h * v;
-        let x = ew * (0.15 + 0.22 * b) + Math.sin(v * Math.PI * 2 + flow + b * 1.7) * ew * 0.12 * amp, rip = 0;
+        const v = 0.05 + 0.9 * j / seg, y = h * (0.5 + (v - 0.5) * vs);
+        let x = ew * (0.15 + 0.22 * b) * spread + Math.sin(v * Math.PI * 2 + flow + b * 1.7) * ew * 0.12 * amp - slide, rip = 0;
         if (lp) {
           x += sw * ew * (0.05 + 0.06 * v) * (1 + 0.5 * surge); // 上をつまんだカーテンのように、下ほど大きく揺れる
           const d = (v - (bf * 1.3 - 0.1)) / 0.1; rip = Math.exp(-d * d) * (1 - bf); // 拍の頭から上→下へ流れる さざ波
