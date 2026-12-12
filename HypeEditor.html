@@ -205,9 +205,9 @@ td select{min-height:24px;padding:1px 4px;font-size:12px}
     <li>演出はすべて1本の行に置きます。空いているところをクリックすると、<b>下の欄</b>で選んだ演出がその拍で<b>弾ける</b>ように置かれます（出し方・溜めなどは右の「クリックで置く演出の設定」）。</li>
     <li>時間が重なる演出（溜め〜消えるまで）は自動で段を分けて表示します。段が多いときは Shift+ホイールで縦にスクロール。</li>
     <li>波形の下の帯に、曲の <b>Time Shift</b>（水色：準備〜入れ替え）と <b>Sync Action</b>（紫：制限時間）を出します。曲の SongData が使っている SHIFT/SYNC をドライブから読みます（名前が「Hype_曲名」なら「ShiftSync_曲名」も探す）。ヘッダーの ⇄ で読み直し、ShiftSyncChart の .asset をドロップしても表示できます。</li>
-    <li>出し方は2つ：<b>溜めて弾ける</b>（1回の盛り上がり）と <b>拍に合わせてずっと</b>（通常のにぎやかし。区間のあいだ「何拍ごと」に小さく弾け続ける）。右の「クリックで置く演出の設定」の「出し方」で置くものを選び、置いた後も右のパネルで変えられます。「ずっと」の帯は右端をドラッグで長さ、◆ は弾ける拍です。</li>
+    <li>出し方は2つ：<b>溜めて弾ける</b>（1回の盛り上がり）と <b>拍に合わせてずっと</b>（通常のにぎやかし。区間のあいだ「何拍ごと」に小さく弾け続ける）。右の「クリックで置く演出の設定」の「出し方」で置くものを選び、置いた後も右のパネルで変えられます。「ずっと」の帯は左端・右端をドラッグで長さ（左端は終わりをそのままに始まりを動かす）、◆ は弾ける拍です。</li>
     <li>帯の右端（消え終わり）をドラッグすると「残る」長さ（弾けてから消え終わるまで）を変えられます。弾けた直後の動きの速さはそのままで、その後の光の残り・舞い落ちが伸び縮みします。右のパネルで空にすると演出ごとの標準に戻ります。</li>
-    <li>右上の「演出のイメージ」：再生中は再生位置で出ている演出をゲームのように表示します（何もないところでは何も出ません）。止まっているときは選んでいる演出をくり返し表示するので、右のパネルで大きさ（横・縦）・色の濃さを変えながら確かめられます。</li>
+    <li>右上の「演出のイメージ」：再生中は再生位置で出ている演出をゲームのように表示します（何もないところでは何も出ません）。止まっているときは選んでいる演出（タイムラインで何も選んでいなければ下の欄で選んでいる演出）をくり返し表示するので、右のパネルで大きさ（横・縦）・色の濃さを変えながら確かめられます。</li>
     <li>帯は POWER の連打と同じ見方です：<b>左端 = 溜めの始まり</b>、<b>◆ = 弾ける拍</b>、その後ろの薄い部分 = 消えるまで。</li>
     <li>帯の左端をドラッグ → 溜めの長さ。帯・◆をドラッグ → 移動（溜めの長さはそのまま）。演出の種類は右のパネルで変えられます。</li>
     <li>上のルーラー・波形をクリック／ドラッグで再生位置を移動。ホイールで横スクロール、Ctrl+ホイールで拡大縮小。</li>
@@ -877,7 +877,8 @@ function drawLoopCue(c, cue, st, sel, xb, xe, top, h, mid, nextStart) {
   }
   c.strokeStyle = sel ? '#fff' : hexA(st.col, 0.85); c.lineWidth = sel ? 2 : 1;
   roundRect(c, xb, top, xL - xb, h, 5); c.stroke(); c.lineWidth = 1;
-  c.fillStyle = sel ? '#fff' : st.col; c.fillRect(xL - 4, mid - Math.min(8, h / 2 - 3), 3, Math.min(16, h - 6)); // 長さのつまみ
+  c.fillStyle = sel ? '#fff' : st.col; c.fillRect(xL - 4, mid - Math.min(8, h / 2 - 3), 3, Math.min(16, h - 6)); // 長さのつまみ（右端）
+  c.fillRect(xb + 1, mid - Math.min(8, h / 2 - 3), 3, Math.min(16, h - 6)); // 長さのつまみ（左端）
   // ラベル
   const lx = Math.max(xb + 8, LABEL_W + 4), lend = Math.min(W, xOf(tOfB(nextStart)) - 4);
   if (lend - lx > 18) {
@@ -949,6 +950,7 @@ function hitTest(x, y) {
     if (isLoop(cue)) {
       const xL = xOf(tOfB(loopEndB(cue)));
       if (Math.abs(x - xL) <= EDGE) return { n: cue, part: 'length' };
+      if (Math.abs(x - xb) <= EDGE) return { n: cue, part: 'lengthStart' }; // 左端：終わりはそのままで始まりを動かす
       if (x >= xb - 2 && x <= Math.max(xL, xe)) return { n: cue, part: 'move' };
       continue;
     }
@@ -973,6 +975,7 @@ cv.addEventListener('mousedown', e => {
     if (hit.part === 'charge') drag = { kind: 'charge', n: hit.n, moved: false };
     else if (hit.part === 'linger') drag = { kind: 'linger', n: hit.n, moved: false };
     else if (hit.part === 'length') drag = { kind: 'length', n: hit.n, moved: false };
+    else if (hit.part === 'lengthStart') drag = { kind: 'lengthStart', n: hit.n, end: r6(hit.n.b + Math.max(0.25, hit.n.length)), moved: false };
     else drag = { kind: 'move', startB: bOfT(tOfX(x)), orig: new Map(selected().map(n => [n.id, n.b])), moved: false };
     return;
   }
@@ -1002,6 +1005,12 @@ addEventListener('mousemove', e => {
     if (ln !== drag.n.length) { drag.n.length = ln; drag.moved = true; refreshInspector(); }
     return;
   }
+  if (drag.kind === 'lengthStart') {
+    // ずっと：左端で始まりを動かす（続け終わる拍はそのまま）。スナップの刻み、最短 1/4 拍
+    const nb = clamp(r6(snapB(bOfT(tOfX(x)))), 0, drag.end - 0.25);
+    if (nb !== drag.n.b) { drag.n.b = nb; drag.n.length = r6(drag.end - nb); drag.moved = true; refreshInspector(); }
+    return;
+  }
   if (drag.kind === 'linger') {
     // 残る長さ（弾けてから消え終わるまで）。スナップの刻み、最短 1/4 拍
     const lg = Math.max(0.25, r6(snapB(bOfT(tOfX(x))) - drag.n.b));
@@ -1019,7 +1028,7 @@ addEventListener('mouseup', () => {
   if (!drag) return;
   const d = drag; drag = null; frozenLanes = null;
   if (d.kind === 'seek') { save(); return; }
-  if (d.moved) commit(d.added ? null : d.kind === 'charge' ? '溜めの長さを変えました' : d.kind === 'linger' ? '残る長さを変えました' : d.kind === 'length' ? '続ける長さを変えました' : null);
+  if (d.moved) commit(d.added ? null : d.kind === 'charge' ? '溜めの長さを変えました' : d.kind === 'linger' ? '残る長さを変えました' : d.kind === 'length' || d.kind === 'lengthStart' ? '続ける長さを変えました' : null);
 });
 cv.addEventListener('wheel', e => {
   e.preventDefault();
@@ -1072,6 +1081,13 @@ function beam(c, x0, y0, ang, len, half, col, a) {
   g.addColorStop(0, rgba(col, a)); g.addColorStop(1, rgba(col, 0));
   c.fillStyle = g; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.lineTo(x2, y2); c.closePath(); c.fill();
 }
+/** ふちのぼけた光の筋（SideHypeGraphic.SoftBeam）。キャンバスでは幅を変えた筋を重ねて、ふちへ向かって薄くする */
+function softBeam(c, x0, y0, ang, len, half, feather, col, a) {
+  if (a <= 0.004) return;
+  const n = 6;
+  beam(c, x0, y0, ang, len, half, col, a * 0.5);
+  for (let i = 1; i <= n; i++) beam(c, x0, y0, ang, len, half + feather * i / n, col, a * 0.5 * 2 / (n + 1) * (1 - (i - 1) / n));
+}
 // 新しい演出の形（SideHypeGraphic の LineE / Ring / RectE と同じ）
 function fxLine(c, x0, y0, x1, y1, w, col, a0, a1 = a0) {
   if (a0 <= 0.004 && a1 <= 0.004) return;
@@ -1122,8 +1138,16 @@ const FX = {
   StageBeams(c, e) {
     const { ew, h, P, k, f, A, col } = e, n = 5, burst = k >= 0;
     const spread = burst ? 0.1 + 0.5 * easeOut(k * 2.5) : 0.05 + 0.06 * P, a = burst ? A * f * 0.75 : A * 0.3 * P;
-    for (let i = 0; i < n; i++) beam(c, ew * 0.08, h, 0.08 + spread * i / (n - 1), h * 1.25, burst ? 0.035 : 0.012, col(i * 0.31), a);
-    glow(c, ew * 0.08, h, ew * (burst ? 0.9 * f : 0.5 * P), col(0), burst ? A * f : A * 0.5 * P);
+    const x0 = ew * 0.08, len = h * 1.25, half = burst ? 0.035 : 0.012;
+    for (let i = 0; i < n; i++) {
+      const ang = 0.08 + spread * i / (n - 1), cc = col(i * 0.31);
+      // にじみ：ふちのぼけた太い光（もや）＋ ふちのぼけた芯（少し白っぽい）（SideHypeGraphic.StageBeams と同じ）
+      softBeam(c, x0, h, ang, len, half * 1.5, half * 7, cc, a * 0.22);
+      softBeam(c, x0, h, ang, len, half * 0.6, half * 1.6, cc.map(v => v + (255 - v) * 0.25), a * 0.85);
+    }
+    const ga = burst ? A * f : A * 0.5 * P;
+    glow(c, x0, h, ew * (burst ? 2 * f : 0.9 * P), col(0), ga * 0.3); // 根もとのまわりの広いにじみ
+    glow(c, x0, h, ew * (burst ? 1.1 * f : 0.55 * P), col(0), ga);
   },
   Shockwave(c, e) {
     const { ew, h, P, k, f, A, col, D } = e;
@@ -1498,17 +1522,18 @@ const loopBeat = () => performance.now() / 1000 * TM().bpmAt(0) / 60;
 let pvCapText = '', lastTimeText = '';
 function drawPreviews(t) {
   // 大きいプレビュー：再生中は再生位置で出ている演出だけ（なければ何も出さない。ゲームと同じ）。
-  // 止まっているときは選んでいる演出をくり返し見せる（右のパネルで大きさ・濃さを変えながら見られる）。選んでいなければ再生位置の演出
+  // 止まっているときは選んでいる演出をくり返し見せる（右のパネルで大きさ・濃さを変えながら見られる）。
+  // タイムラインで何も選んでいなければ、下の欄で選んでいる演出（クリックで置く演出の設定のまま）をくり返す
   const pv = fitCanvas($('#pv'));
   if (pv) {
-    const b = bOfT(t), sel = S.playing ? null : selected()[0];
+    const b = bOfT(t), picked = S.playing ? null : selected()[0], sel = picked || (S.playing ? null : defCue());
     let layers, cap;
     if (sel) {
       // 溜めの始まり〜消え終わり＋少し休み をくり返す
       const cyc = endB(sel) - startB(sel) + 1.5, vb = startB(sel) + loopBeat() % cyc, tb = vb - sel.b;
       layers = cueLayers(sel, vb);
       const what = isLoop(sel) ? (vb <= endB(sel) ? `♪ ${r3(everyOf(sel))}拍ごと` : '…') : tb < 0 ? `溜め… ${(-tb).toFixed(1)}` : tb <= lingerOf(sel) ? '弾ける！' : '…';
-      cap = `選んでいる演出：${STYLES[sel.style].icon} ${STYLES[sel.style].jp}（${what}）` + (sel.screen ? `・${SCREENS[sel.screen]}` : '');
+      cap = `${picked ? '選んでいる演出' : 'クリックで置く演出'}：${STYLES[sel.style].icon} ${STYLES[sel.style].jp}（${what}）` + (sel.screen ? `・${SCREENS[sel.screen]}` : '');
     } else {
       const here = S.cues.filter(cue => b >= startB(cue) && b <= endB(cue));
       layers = here.flatMap(cue => cueLayers(cue, b));
