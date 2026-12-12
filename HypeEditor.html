@@ -96,8 +96,12 @@ dialog td{white-space:normal;padding:2px 10px 2px 0}
 .form .rng{display:flex;align-items:center;gap:8px}
 .form .rng input{flex:1}
 .form .rng b{min-width:34px;text-align:right;color:var(--text);font-weight:500}
-.spick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.spick button{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:4px;font-size:11.5px}
+#stylebar{display:flex;align-items:stretch;gap:10px;padding:6px 14px 6px;background:var(--panel);border-top:1px solid var(--line)}
+#stylebar .sbh{flex:none;width:74px;font-size:12px;font-weight:600;line-height:1.35;color:var(--dim);display:flex;flex-direction:column;justify-content:center}
+#stylebar .sbh span{display:block;margin-top:4px;color:var(--text);font-weight:600}
+.spick{flex:1;min-width:0;display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:92px;gap:4px;overflow-x:auto;padding-bottom:4px}
+.spick button{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:3px;font-size:11px;min-height:0;white-space:nowrap;overflow:hidden}
+.spick button span{overflow:hidden;text-overflow:ellipsis}
 .spick button.on{border-color:var(--accent);background:#40203a;box-shadow:0 0 0 1px var(--accent) inset}
 .spick canvas{width:100%;aspect-ratio:16/9;border-radius:4px;display:block}
 #pv{width:100%;aspect-ratio:16/9;display:block;border-radius:6px;border:1px solid var(--line)}
@@ -158,7 +162,11 @@ td select{min-height:24px;padding:1px 4px;font-size:12px}
         <label class="hint">音量 <input type="range" id="vol" min="0" max="1" step="0.05"></label>
         <span id="audioName"></span>
         <span class="spacer"></span>
-        <span class="hint">クリックで「弾ける拍」に追加・左端（溜めの始まり）をドラッグで溜めの長さ・右クリックで削除　<kbd>1</kbd>〜<kbd>6</kbd> 再生位置に追加</span>
+        <span class="hint">クリックで「弾ける拍」に追加・左端（溜めの始まり）をドラッグで溜めの長さ・右クリックで削除　<kbd>1</kbd>〜<kbd>9</kbd> 再生位置に追加</span>
+      </div>
+      <div id="stylebar">
+        <div class="sbh">クリックで<br>置く演出<span id="defStyleName"></span></div>
+        <div class="spick" id="stylePick"></div>
       </div>
     </div>
     <aside>
@@ -168,9 +176,8 @@ td select{min-height:24px;padding:1px 4px;font-size:12px}
         <div class="hint" id="pvCap" style="margin-top:6px;min-height:16px"></div>
       </section>
       <section>
-        <h3>クリックで置く演出 <span class="cnt">（タイムラインの空いているところをクリック）</span></h3>
-        <div class="spick" id="stylePick"></div>
-        <div class="form" id="defaults" style="margin-top:10px"></div>
+        <h3>クリックで置く演出の設定 <span class="cnt">（演出は下の欄で選ぶ）</span></h3>
+        <div class="form" id="defaults"></div>
       </section>
       <section>
         <h3>選んでいる演出<span class="cnt" id="selCnt"></span></h3>
@@ -188,26 +195,26 @@ td select{min-height:24px;padding:1px 4px;font-size:12px}
 <div id="drop">ここにドロップ（音源 or .asset / .json）</div>
 <dialog id="helpDlg">
   <h2>HYPE Editor</h2>
-  <p>曲の盛り上がりの瞬間に、ゲーム画面の左右の端で出す「溜めて弾ける」演出（ペンライト・照明・衝撃波・光の粒・花火・紙吹雪）を配置し、
+  <p>曲の盛り上がりの瞬間に、ゲーム画面の左右の端で出す演出（ペンライト・照明・衝撃波・花火・バー・波・ハート・稲妻・オーロラなど 20 種類）を配置し、
     Unity の <code>SideHypeChart</code>（<code>Assets/WorkSpace/Scripts/InGame/SyncShift/SideHypeChart.cs</code>）の .asset として保存します。
     難易度に関係なく1曲に1つで、SONG Editor（<code>SongData</code>）の「両端の演出」で選びます。<b>選んでいない曲では演出は出ません。</b></p>
   <h4>タイムライン</h4>
   <ul>
-    <li>演出はすべて1本の行に置きます。空いているところをクリックすると、右の「クリックで置く演出」で選んだ演出がその拍で<b>弾ける</b>ように置かれます。</li>
+    <li>演出はすべて1本の行に置きます。空いているところをクリックすると、<b>下の欄</b>で選んだ演出がその拍で<b>弾ける</b>ように置かれます（出し方・溜めなどは右の「クリックで置く演出の設定」）。</li>
     <li>時間が重なる演出（溜め〜消えるまで）は自動で段を分けて表示します。段が多いときは Shift+ホイールで縦にスクロール。</li>
     <li>波形の下の帯に、曲の <b>Time Shift</b>（水色：準備〜入れ替え）と <b>Sync Action</b>（紫：制限時間）を出します。曲の SongData が使っている SHIFT/SYNC をドライブから読みます（名前が「Hype_曲名」なら「ShiftSync_曲名」も探す）。ヘッダーの ⇄ で読み直し、ShiftSyncChart の .asset をドロップしても表示できます。</li>
-    <li>出し方は2つ：<b>溜めて弾ける</b>（1回の盛り上がり）と <b>拍に合わせてずっと</b>（通常のにぎやかし。区間のあいだ「何拍ごと」に小さく弾け続ける）。右の「クリックで置く演出」の「出し方」で置くものを選び、置いた後も右のパネルで変えられます。「ずっと」の帯は右端をドラッグで長さ、◆ は弾ける拍です。</li>
+    <li>出し方は2つ：<b>溜めて弾ける</b>（1回の盛り上がり）と <b>拍に合わせてずっと</b>（通常のにぎやかし。区間のあいだ「何拍ごと」に小さく弾け続ける）。右の「クリックで置く演出の設定」の「出し方」で置くものを選び、置いた後も右のパネルで変えられます。「ずっと」の帯は右端をドラッグで長さ、◆ は弾ける拍です。</li>
     <li>帯の右端（消え終わり）をドラッグすると「残る」長さ（弾けてから消え終わるまで）を変えられます。弾けた直後の動きの速さはそのままで、その後の光の残り・舞い落ちが伸び縮みします。右のパネルで空にすると演出ごとの標準に戻ります。</li>
     <li>右上の「演出のイメージ」で見た目を確かめられます（再生位置に演出があればその瞬間、なければ選んでいる演出をくり返し）。</li>
     <li>帯は POWER の連打と同じ見方です：<b>左端 = 溜めの始まり</b>、<b>◆ = 弾ける拍</b>、その後ろの薄い部分 = 消えるまで。</li>
     <li>帯の左端をドラッグ → 溜めの長さ。帯・◆をドラッグ → 移動（溜めの長さはそのまま）。演出の種類は右のパネルで変えられます。</li>
     <li>上のルーラー・波形をクリック／ドラッグで再生位置を移動。ホイールで横スクロール、Ctrl+ホイールで拡大縮小。</li>
-    <li>右クリックで削除。Shift+クリックで複数選択。右のパネルで色・強さ・画面・左右を変えられます。</li>
+    <li>右クリックで削除。Shift+クリックで複数選択。右のパネルで色・色の濃さ・大きさ・画面・左右を変えられます。</li>
   </ul>
   <h4>キー</h4>
   <table>
     <tr><td><kbd>Space</kbd></td><td>再生 / 停止</td></tr>
-    <tr><td><kbd>1</kbd>〜<kbd>6</kbd></td><td>再生位置（スナップ）で弾ける演出を追加（1 ペンライト・2 照明・3 衝撃波・4 光の粒・5 花火・6 紙吹雪）</td></tr>
+    <tr><td><kbd>1</kbd>〜<kbd>9</kbd></td><td>再生位置（スナップ）で演出を追加（下の欄の左から 9 番目まで）</td></tr>
     <tr><td><kbd>Delete</kbd></td><td>選択を削除</td></tr>
     <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>選択を1スナップ動かす（選択がなければ再生位置）</td></tr>
     <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>元に戻す / やり直し</td></tr>
@@ -248,14 +255,26 @@ const PEAK_RATE = 200, RULER = 24, LABEL_W = 104, WAVE_H = 56, REF_H = 26, EDGE 
 // SideHype.Style の順（数値は譜面に保存される）。burst は弾けてから消えるまでの拍（SideHype.BurstBeats）
 // lead：「ずっと」で1回の動きを何拍ぶん進めた所から始めるか（動きのいちばん大きい所を拍の頭に合わせる。SideHype.LoopLeadBeats と同じ）
 const STYLES = [
-  { key: 'Penlight', jp: 'ペンライト', icon: '🔦', col: '#ff6ec7', burst: 3, every: 1, lead: 0.33, tip: '溜め：下からせり上がって震える → 一斉に突き上げて光る' },
-  { key: 'StageBeams', jp: '照明', icon: '💡', col: '#7fb2ff', burst: 2.5, every: 2, lead: 0.2, tip: '溜め：細い光が集まる → 一気に広がって光る' },
+  { key: 'Penlight', jp: 'ペンライト', icon: '🔦', col: '#ff6ec7', burst: 3, every: 1, lead: 0.33, tip: '溜め：横から少しずつ差し出して震える → ぐっと伸びて拍に合わせて上下に振る' },
+  { key: 'StageBeams', bottom: true, jp: '照明', icon: '💡', col: '#7fb2ff', burst: 2.5, every: 2, lead: 0.2, tip: '溜め：細い光が集まる → 一気に広がって光る' },
   { key: 'Shockwave', jp: '衝撃波', icon: '💥', col: '#5ad1ff', burst: 2, every: 2, lead: 0.1, tip: '溜め：光が端に吸い込まれる → 光の壁と波が内側へ走る' },
   { key: 'Sparkles', jp: '光の粒', icon: '✨', col: '#b98bff', burst: 3, every: 1, lead: 0.2, tip: '溜め：粒が渦を巻いて集まる → 飛び散ってきらめく' },
-  { key: 'Fireworks', jp: '花火', icon: '🎆', col: '#ffb347', burst: 3, every: 2, lead: 0.2, tip: '溜め：打ち上がる → 大きく開いてきらめきが落ちる' },
-  { key: 'Confetti', jp: '紙吹雪', icon: '🎊', col: '#7dffb0', burst: 4.5, every: 4, lead: 0.15, tip: '溜め：角に光が集まる → 紙吹雪が噴き上がって舞い落ちる' },
+  { key: 'Fireworks', bottom: true, jp: '花火', icon: '🎆', col: '#ffb347', burst: 3, every: 2, lead: 0.2, tip: '溜め：打ち上がる → 大きく開いてきらめきが落ちる' },
+  { key: 'Confetti', bottom: true, jp: '紙吹雪', icon: '🎊', col: '#7dffb0', burst: 4.5, every: 4, lead: 0.15, tip: '溜め：角に光が集まる → 紙吹雪が噴き上がって舞い落ちる' },
   { key: 'Bars', jp: 'バー', icon: '📶', col: '#ff8ad8', burst: 2, every: 1, lead: 0, cont: true, tip: '鳴っている音に合わせて、端から光るブロックのバーが伸び縮み（前の両端のバー）。溜め：だんだん伸びる → 弾けると一気に伸びる' },
   { key: 'Wave', jp: '波', icon: '🌊', col: '#4df2ff', burst: 2, every: 1, lead: 0, cont: true, tip: '鳴っている音に合わせて、端に沿った光の波がうねる。溜め：だんだん大きく → 弾けると一気にうねる' },
+  { key: 'Hearts', bottom: true, jp: 'ハート', icon: '💗', col: '#ff7aa8', burst: 3, every: 2, lead: 0.15, tip: '溜め：下の方でハートが脈打つ → ふわっと浮かび上がる' },
+  { key: 'Stars', jp: '星', icon: '⭐', col: '#ffe066', burst: 2.5, every: 2, lead: 0.15, tip: '溜め：星が回りながら大きくなる → 星がはじけて飛び散る' },
+  { key: 'Lightning', jp: '稲妻', icon: '⚡', col: '#a8c8ff', burst: 1.5, every: 2, lead: 0, tip: '溜め：端で火花がちらつく → 稲妻が走って光る' },
+  { key: 'Ripples', jp: '波紋', icon: '🔵', col: '#6fd8ff', burst: 2.5, every: 1, lead: 0.1, tip: '溜め：輪が端に吸い込まれる → 輪が次々に広がる' },
+  { key: 'Lasers', bottom: true, jp: 'レーザー', icon: '🔺', col: '#ff5a7a', burst: 2, every: 2, lead: 0.15, tip: '溜め：細い光が下の角から走査する → 何本ものレーザーが開いて揺れる' },
+  { key: 'Meteors', jp: '流れ星', icon: '🌠', col: '#c8b8ff', burst: 3, every: 2, lead: 0.1, tip: '溜め：上の方で光がまたたく → 流れ星が次々に降る' },
+  { key: 'Bubbles', bottom: true, jp: '泡', icon: '🫧', col: '#8ff0ff', burst: 4, every: 2, lead: 0.1, tip: '溜め：下に小さな泡がたまる → 泡がゆらゆら昇る' },
+  { key: 'Petals', jp: '花びら', icon: '🌸', col: '#ffb3d1', burst: 4.5, every: 4, lead: 0.1, tip: '溜め：上の角に光が集まる → 花びらが舞い散る' },
+  { key: 'Spotlight', jp: 'スポットライト', icon: '🔦', col: '#fff1b8', burst: 3, every: 2, lead: 0.2, tip: '溜め：細い光が揺れる → 太いスポットライトが照らして振れる' },
+  { key: 'Spiral', jp: '渦', icon: '🌀', col: '#9fa8ff', burst: 3, every: 2, lead: 0.2, tip: '溜め：光の粒が渦を巻いて集まる → 渦がほどけて広がる' },
+  { key: 'Glitch', jp: 'グリッチ', icon: '📺', col: '#7dffe0', burst: 1.5, every: 1, lead: 0, tip: '溜め：細いノイズが走る → 画面の端がガガッと乱れる' },
+  { key: 'Aurora', jp: 'オーロラ', icon: '🌌', col: '#7dffb0', burst: 4, every: 4, lead: 0.3, tip: '溜め：うっすら光の帯が現れる → オーロラが大きく揺らめく' },
 ];
 const PALETTES = [
   { jp: '曲の色', css: 'linear-gradient(90deg,#888,#ccc)' }, { jp: '虹色', css: 'linear-gradient(90deg,#f55,#fd5,#5f8,#5af,#c6f)' },
@@ -269,7 +288,7 @@ const KINDS = ['溜めて弾ける', '拍に合わせてずっと'];
 // ====== 状態 ======
 const S = {
   cues: [], name: 'HypeChart', bpm: 120, bpmChanges: [], offset: 0, snap: 1,
-  defStyle: 0, defKind: 0, defCharge: 4, defLength: 8, defEvery: 0, defLinger: 0, defPalette: 0, defIntensity: 0.8,
+  defStyle: 0, defKind: 0, defCharge: 4, defLength: 8, defEvery: 0, defLinger: 0, defPalette: 0, defIntensity: 0.8, defSize: 1,
   time: 0, playing: false, sel: new Set(), pps: 40, viewStart: -1, volume: 0.7, metronome: false, cueSound: true,
 };
 let nextId = 1, drag = null, dirty = false, saveHandle = null;
@@ -308,7 +327,7 @@ const fmtBeat = b => { const bi = Math.floor(b + 1e-6); return `${Math.floor(bi 
 function sortAll() { S.cues.sort((a, b) => a.b - b.b || a.style - b.style || a.id - b.id); }
 function makeCue(b, style, o = {}) {
   return { id: nextId++, b: Math.max(0, r6(b)), charge: Math.max(0, r6(o.charge ?? S.defCharge)), style: clamp(style | 0, 0, STYLES.length - 1),
-    palette: clamp((o.palette ?? S.defPalette) | 0, 0, PALETTES.length - 1), intensity: clamp(+(o.intensity ?? S.defIntensity) || 0.7, 0.05, 1),
+    palette: clamp((o.palette ?? S.defPalette) | 0, 0, PALETTES.length - 1), intensity: clamp(+(o.intensity ?? S.defIntensity) || 0.7, 0.05, 1), size: clamp(+(o.size ?? S.defSize) || 1, 0.3, 2),
     screen: clamp((o.screen ?? 0) | 0, 0, 2), side: clamp((o.side ?? 0) | 0, 0, 2), linger: Math.max(0, r6(+(o.linger ?? S.defLinger) || 0)),
     kind: clamp((o.kind ?? S.defKind) | 0, 0, KINDS.length - 1), length: Math.max(0, r6(+(o.length ?? S.defLength) || 0)), every: Math.max(0, r6(+(o.every ?? S.defEvery) || 0)),
     fadeIn: Math.max(0, r6(+(o.fadeIn ?? 0) || 0)), fadeOut: Math.max(0, r6(+(o.fadeOut ?? 0) || 0)) };
@@ -343,13 +362,13 @@ function resetHistory() { hist = [snapshot()]; hi = 0; }
 function toJSONObj() {
   return {
     format: 'ms2026-hype-chart', version: 1, name: S.name, bpm: S.bpm, bpmChanges: Tempo.normalize(S.bpmChanges), offset: S.offset,
-    cues: S.cues.map(c => ({ beat: c.b, kind: c.kind, chargeBeats: c.charge, lingerBeats: c.linger, lengthBeats: c.length, everyBeats: c.every, fadeInBeats: c.fadeIn, fadeOutBeats: c.fadeOut, style: c.style, palette: c.palette, intensity: c.intensity, screen: c.screen, side: c.side })),
+    cues: S.cues.map(c => ({ beat: c.b, kind: c.kind, chargeBeats: c.charge, lingerBeats: c.linger, lengthBeats: c.length, everyBeats: c.every, fadeInBeats: c.fadeIn, fadeOutBeats: c.fadeOut, style: c.style, palette: c.palette, intensity: c.intensity, size: c.size, screen: c.screen, side: c.side })),
   };
 }
 function save() {
   try {
     localStorage.setItem(LS_KEY, JSON.stringify({ chart: toJSONObj(), ui: {
-      snap: S.snap, defStyle: S.defStyle, defKind: S.defKind, defCharge: S.defCharge, defLength: S.defLength, defEvery: S.defEvery, defLinger: S.defLinger, defPalette: S.defPalette, defIntensity: S.defIntensity,
+      snap: S.snap, defStyle: S.defStyle, defKind: S.defKind, defCharge: S.defCharge, defLength: S.defLength, defEvery: S.defEvery, defLinger: S.defLinger, defPalette: S.defPalette, defIntensity: S.defIntensity, defSize: S.defSize,
       pps: S.pps, viewStart: S.viewStart, time: S.time, ref: REF, volume: S.volume, metronome: S.metronome, cueSound: S.cueSound } }));
   } catch (e) { /* ストレージが使えない環境では何もしない */ }
 }
@@ -359,9 +378,9 @@ function loadChartObj(o) {
   if (Array.isArray(o.bpmChanges)) S.bpmChanges = Tempo.normalize(o.bpmChanges);
   if (o.offset != null && isFinite(+o.offset)) S.offset = +o.offset;
   nextId = 1;
-  // 強さ 0 はゲームでは 0.7（SideHype.Cue.Intensity）
+  // 色の濃さ 0 はゲームでは 0.7（SideHype.Cue.Intensity）、大きさ 0（前の譜面）は 1
   S.cues = (o.cues || []).map(c => makeCue(+c.beat || 0, +c.style || 0, { charge: Math.max(0, +c.chargeBeats || 0), linger: Math.max(0, +c.lingerBeats || 0), kind: +c.kind || 0, length: Math.max(0, +c.lengthBeats || 0), every: Math.max(0, +c.everyBeats || 0), fadeIn: Math.max(0, +c.fadeInBeats || 0), fadeOut: Math.max(0, +c.fadeOutBeats || 0), palette: +c.palette || 0,
-    intensity: +c.intensity > 0 ? +c.intensity : 0.7, screen: +c.screen || 0, side: +c.side || 0 }));
+    intensity: +c.intensity > 0 ? +c.intensity : 0.7, size: +c.size > 0 ? +c.size : 1, screen: +c.screen || 0, side: +c.side || 0 }));
   S.sel.clear(); sortAll(); resetHistory(); syncHeader(); save(); refreshPanels();
   dirty = false; updateSaveUI();
   syncSongTempo(); // 譜面に入っている BPM は古いことがあるので、曲の SongData に合わせ直す
@@ -379,7 +398,7 @@ function toAsset() {
   else {
     out.push('  cues:');
     for (const c of S.cues) out.push(`  - beat: ${num(c.b)}`, `    kind: ${c.kind}`, `    chargeBeats: ${num(c.charge)}`, `    lingerBeats: ${num(c.linger)}`, `    lengthBeats: ${num(c.length)}`, `    everyBeats: ${num(c.every)}`, `    fadeInBeats: ${num(c.fadeIn)}`, `    fadeOutBeats: ${num(c.fadeOut)}`, `    style: ${c.style}`, `    palette: ${c.palette}`,
-      `    intensity: ${num(c.intensity)}`, `    screen: ${c.screen}`, `    side: ${c.side}`);
+      `    intensity: ${num(c.intensity)}`, `    size: ${num(c.size)}`, `    screen: ${c.screen}`, `    side: ${c.side}`);
   }
   return out.join('\n') + '\n';
 }
@@ -394,7 +413,7 @@ function parseAsset(text) {
     if ((m = line.match(/^\s*m_Name:\s*(.*)$/))) { o.name = m[1].trim(); sec = null; }
     else if ((m = line.match(/^  (\w+):(.*)$/))) { sec = m[1]; cur = null; }
     else if (sec === 'cues' && (m = line.match(/^\s*-\s*beat:\s*([-\d.eE+]+)/))) { cur = { beat: +m[1] }; o.cues.push(cur); }
-    else if (sec === 'cues' && cur && (m = line.match(/^\s+(kind|chargeBeats|lingerBeats|lengthBeats|everyBeats|fadeInBeats|fadeOutBeats|style|palette|intensity|screen|side):\s*([-\d.eE+]+)/))) cur[m[1]] = +m[2];
+    else if (sec === 'cues' && cur && (m = line.match(/^\s+(kind|chargeBeats|lingerBeats|lengthBeats|everyBeats|fadeInBeats|fadeOutBeats|style|palette|intensity|size|screen|side):\s*([-\d.eE+]+)/))) cur[m[1]] = +m[2];
   }
   return o;
 }
@@ -637,7 +656,7 @@ function hexA(hex, a) {
   return `rgba(${v >> 16 & 255},${v >> 8 & 255},${v & 255},${a})`;
 }
 function cueLabel(cue) {
-  return [PALETTES[cue.palette].jp, `強さ${Math.round(cue.intensity * 100)}`, cue.linger > 0 ? `残る${r3(cue.linger)}` : '', cue.screen ? SCREENS[cue.screen] : '', cue.side ? SIDES[cue.side] : ''].filter(Boolean).join('・');
+  return [PALETTES[cue.palette].jp, `濃さ${Math.round(cue.intensity * 100)}`, Math.abs((cue.size || 1) - 1) > 1e-3 ? `大きさ×${r3(cue.size)}` : '', cue.linger > 0 ? `残る${r3(cue.linger)}` : '', cue.screen ? SCREENS[cue.screen] : '', cue.side ? SIDES[cue.side] : ''].filter(Boolean).join('・');
 }
 function draw() {
   const t = curTime();
@@ -1045,23 +1064,51 @@ function beam(c, x0, y0, ang, len, half, col, a) {
   g.addColorStop(0, rgba(col, a)); g.addColorStop(1, rgba(col, 0));
   c.fillStyle = g; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.lineTo(x2, y2); c.closePath(); c.fill();
 }
+// 新しい演出の形（SideHypeGraphic の LineE / Ring / RectE と同じ）
+function fxLine(c, x0, y0, x1, y1, w, col, a0, a1 = a0) {
+  if (a0 <= 0.004 && a1 <= 0.004) return;
+  if (Math.abs(a0 - a1) < 1e-3) c.strokeStyle = rgba(col, a0);
+  else { const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, rgba(col, a0)); g.addColorStop(1, rgba(col, a1)); c.strokeStyle = g; }
+  c.lineWidth = w; c.lineCap = 'butt'; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+}
+function fxPoly(c, pts, w, col, a, closed) {
+  if (a <= 0.004 || pts.length < 2) return;
+  c.strokeStyle = rgba(col, a); c.lineWidth = w; c.lineJoin = 'round'; c.beginPath();
+  pts.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y)); if (closed) c.closePath(); c.stroke();
+}
+function fxRing(c, x, y, r, w, col, a) { if (a <= 0.004 || r <= 0.3) return; c.strokeStyle = rgba(col, a); c.lineWidth = w; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke(); }
+function fxEdge(c, width, h, col, a) {
+  if (a <= 0.004 || width <= 0) return;
+  const g = c.createLinearGradient(0, 0, width, 0); g.addColorStop(0, rgba(col, a)); g.addColorStop(1, rgba(col, 0));
+  c.fillStyle = g; c.fillRect(0, 0, width, h);
+}
+function fxRect(c, x, y, hw, hh, ang, col, a) {
+  if (a <= 0.004) return; c.save(); c.translate(x, y); c.rotate(ang); c.fillStyle = rgba(col, a); c.fillRect(-hw, -hh, hw * 2, hh * 2); c.restore();
+}
+const heartPts = (x, y, s) => { const o = []; for (let j = 0; j <= 20; j++) { const t = j / 20 * Math.PI * 2; o.push([x + 16 * Math.pow(Math.sin(t), 3) * s / 17, y - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * s / 17]); } return o; };
+const starPts = (x, y, R, rot) => { const o = []; for (let j = 0; j <= 10; j++) { const a = rot + j / 10 * Math.PI * 2 - Math.PI / 2, rr = j % 2 ? R * 0.45 : R; o.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]); } return o; };
 /**
  * 演出ごとの描き方（左端の座標：x=0 が画面の端、内側が +）。右端は左右反転して同じものを描く。
- * e = { ew: 端の幅, h: 高さ, P: 溜め 0→1, k: 弾けてからの拍（溜めの間は負）, f: 消えていく 1→0, A: 強さ, col: u => 色 }
+ * e = { ew: 端の幅, h: 高さ, P: 溜め 0→1, k: 弾けてからの拍（溜めの間は負）, f: 消えていく 1→0, A: 色の濃さ, col: u => 色 }
  * 演出の種類を増やすときは STYLES に足して、ここに同じ key で描き方を足す。
  */
 const FX = {
-  Penlight(c, e) {
+  Penlight(c, e) { // 横（端）から内側へ光る棒を差し出して振る（SideHypeGraphic.Penlight と同じ）
     const { ew, h, P, k, f, A, col } = e, n = 6, burst = k >= 0, kick = burst ? easeOut(k * 3) : 0;
     for (let i = 0; i < n; i++) {
-      const x = ew * (0.14 + 0.72 * i / (n - 1));
-      const len = burst ? h * (0.3 + 0.24 * kick) * (0.55 + 0.45 * f) : h * (0.06 + 0.22 * P);
-      const ang = burst ? (i - (n - 1) / 2) * 0.07 + Math.sin(k * Math.PI + i * 0.9) * 0.22 * f : (hash(i) - 0.5) * 0.18 + Math.sin(k * 37 + i * 2) * 0.03 * P;
-      const a = burst ? A * f : A * (0.2 + 0.5 * P), cc = col(i * 0.37);
-      const tx = x + Math.sin(ang) * len, ty = h - Math.cos(ang) * len;
-      c.strokeStyle = rgba(cc, a); c.lineWidth = Math.max(1.5, ew * 0.07); c.lineCap = 'round';
-      c.beginPath(); c.moveTo(x, h + 2); c.lineTo(tx, ty); c.stroke();
-      glow(c, tx, ty, ew * (0.14 + (burst ? 0.18 * kick * f : 0.08 * P)), cc, a * (burst ? 0.75 : 1));
+      const px = -ew * 0.06, py = h * (0.22 + 0.62 * i / (n - 1)) + (hash(i, 4) - 0.5) * h * 0.05;
+      const len = burst ? ew * (0.95 + 0.45 * kick) * (0.6 + 0.4 * f) : ew * (0.25 + 0.6 * P);
+      const ang = burst ? 0.3 + Math.sin(k * Math.PI + i * 0.7) * 0.45 * f : 0.25 + (hash(i) - 0.5) * 0.3 + Math.sin(k * 37 + i * 2) * 0.04 * P;
+      const a = burst ? A * f : A * (0.2 + 0.5 * P), cc = col(i * 0.37), tipC = cc.map(v => v + (255 - v) * 0.3);
+      const tx = px + Math.cos(ang) * len, ty = py - Math.sin(ang) * len;
+      const bx = px + Math.cos(ang) * len * 0.35, by = py - Math.sin(ang) * len * 0.35, wd = Math.max(1.5, ew * 0.06);
+      c.lineCap = 'round';
+      let g = c.createLinearGradient(px, py, bx, by); g.addColorStop(0, rgba(cc, a * 0.15)); g.addColorStop(1, rgba(cc, a * 0.7));
+      c.strokeStyle = g; c.lineWidth = wd; c.beginPath(); c.moveTo(px, py); c.lineTo(bx, by); c.stroke();
+      c.strokeStyle = rgba(cc, a * 0.12); c.lineWidth = wd * 4; c.beginPath(); c.moveTo(bx, by); c.lineTo(tx, ty); c.stroke();
+      g = c.createLinearGradient(bx, by, tx, ty); g.addColorStop(0, rgba(cc, a * 0.7)); g.addColorStop(1, rgba(tipC, a));
+      c.strokeStyle = g; c.lineWidth = wd; c.beginPath(); c.moveTo(bx, by); c.lineTo(tx, ty); c.stroke();
+      glow(c, tx, ty, ew * (0.12 + (burst ? 0.14 * kick * f : 0.06 * P)), cc, a * (burst ? 0.75 : 1));
     }
   },
   StageBeams(c, e) {
@@ -1175,6 +1222,163 @@ const FX = {
       c.strokeStyle = rgba(cc, a); c.lineWidth = Math.max(1.5, ew * 0.025); c.stroke();
     }
   },
+  Hearts(c, e) {
+    const { ew, h, P, k, f, A, col } = e, n = 7, w = Math.max(1.5, ew * 0.025);
+    for (let i = 0; i < n; i++) {
+      let x, y, s, a;
+      if (k < 0) { x = ew * (0.15 + 0.3 * hash(i)); y = h * (0.55 + 0.4 * hash(i, 1)); s = ew * 0.06 * (0.5 + 0.5 * P) * (1 + 0.15 * Math.sin(k * 12 + i)); a = A * (0.25 + 0.5 * P); }
+      else { x = ew * (0.1 + 0.9 * hash(i)) + Math.sin(k * 2 + i) * ew * 0.08; y = h * (0.9 - 0.15 * hash(i, 1)) - h * 0.6 * easeOut(k * 0.8) * (0.6 + 0.4 * hash(i, 2)); s = ew * (0.07 + 0.05 * hash(i, 3)) * (1 + 0.4 * Math.exp(-k * 4)); a = A * f; }
+      const cc = col(i * 0.31);
+      glow(c, x, y, s * 1.3, cc, a * 0.35);
+      fxPoly(c, heartPts(x, y, s), w, cc, a, true);
+    }
+  },
+  Stars(c, e) {
+    const { ew, h, P, k, f, A, col } = e, cx = ew * 0.45, cy = h * 0.5, w = Math.max(1.5, ew * 0.022);
+    if (k < 0) {
+      glow(c, cx, cy, ew * 0.35 * P, col(0), A * 0.5 * P);
+      fxPoly(c, starPts(cx, cy, ew * 0.18 * P, k * 2), w, col(0), A * (0.3 + 0.6 * P), true);
+      return;
+    }
+    glow(c, cx, cy, ew * 0.8 * Math.exp(-k * 4), col(0), A * 0.7);
+    for (let i = 0; i < 7; i++) {
+      const ang = hash(i) * 6.283, d = ew * (0.2 + 1.2 * easeOut(k * 1.6)) * (0.6 + 0.4 * hash(i, 1));
+      const x = cx + Math.cos(ang) * d, y = cy + Math.sin(ang) * d * 2.2, R = ew * (0.08 + 0.05 * hash(i, 2)) * (0.6 + 0.4 * f);
+      const cc = col(i * 0.27);
+      glow(c, x, y, R * 1.4, cc, A * f * 0.3);
+      fxPoly(c, starPts(x, y, R, k * 3 * (hash(i, 3) > 0.5 ? 1 : -1)), w, cc, A * f, true);
+    }
+  },
+  Lightning(c, e) {
+    const { ew, h, P, k, f, A, col } = e;
+    if (k < 0) {
+      const sd = Math.floor(k * 8);
+      for (let j = 0; j < 10; j++) glow(c, ew * 0.05, h * hash(j, sd), ew * 0.06, col(j * 0.3), A * 0.6 * P * hash(j, sd + 3));
+      fxEdge(c, ew * 0.2 * P + 1, h, col(0), A * 0.4 * P);
+      return;
+    }
+    fxEdge(c, ew * 0.6, h, col(0), A * 0.6 * Math.exp(-k * 4));
+    const sd = Math.floor(k * 10);
+    for (let i = 0; i < 3; i++) {
+      const pts = [], a = A * f * (0.6 + 0.4 * hash(i, sd + 9));
+      for (let j = 0; j <= 10; j++) pts.push([ew * (0.15 + 0.5 * hash(i, 7)) + (hash(i * 31 + j, sd) - 0.5) * ew * 0.5, h * j / 10]);
+      const cc = col(i * 0.4);
+      fxPoly(c, pts, ew * 0.15, cc, a * 0.2, false);
+      fxPoly(c, pts, Math.max(2, ew * 0.03), cc.map(v => v + (255 - v) * 0.5), a, false);
+    }
+  },
+  Ripples(c, e) {
+    const { ew, h, P, k, A, col, D } = e, cy = h * 0.5;
+    if (k < 0) {
+      for (let j = 0; j < 3; j++) fxRing(c, 0, cy, ew * 1.2 * (1 - ((P * 2 + j / 3) % 1)), Math.max(1.5, ew * 0.03), col(j * 0.3), A * 0.5 * P);
+      return;
+    }
+    for (let j = 0; j < 4; j++) {
+      const q = (k - j * 0.25) / D; if (q < 0 || q > 1) continue;
+      fxRing(c, 0, cy, ew * (0.1 + 1.6 * easeOut(q * 1.2)), Math.max(1.5, ew * 0.04 * (1 - q * 0.5)), col(j * 0.3), A * Math.pow(1 - q, 1.5));
+    }
+  },
+  Lasers(c, e) {
+    const { ew, h, P, k, f, A, col } = e, x0 = 0, y0 = h, L = h * 1.4, n = 5;
+    const tip = ang => [x0 + Math.sin(ang) * L, y0 - Math.cos(ang) * L];
+    if (k < 0) { const ang = 0.2 + 1.1 * P, [x, y] = tip(ang); fxLine(c, x0, y0, x, y, 1.5, col(0), A * 0.5 * P, 0); glow(c, x0, y0, ew * 0.2 * P, col(0), A * 0.5 * P); return; }
+    for (let i = 0; i < n; i++) {
+      const ang = 0.15 + 1.2 * i / (n - 1) + Math.sin(k * Math.PI + i) * 0.25 * f, [x, y] = tip(ang), cc = col(i * 0.33);
+      fxLine(c, x0, y0, x, y, ew * 0.1, cc, A * f * 0.25, 0);
+      fxLine(c, x0, y0, x, y, Math.max(1.5, ew * 0.02), cc, A * f, 0);
+    }
+    glow(c, x0, y0, ew * 0.5 * f, col(0), A * f);
+  },
+  Meteors(c, e) {
+    const { ew, h, P, k, A, col, D } = e;
+    if (k < 0) { for (let j = 0; j < 8; j++) glow(c, ew * 1.2 * hash(j), h * 0.08 * hash(j, 1), ew * 0.05, col(j * 0.2), A * 0.5 * P * (0.5 + 0.5 * Math.sin(k * 9 + j))); return; }
+    const dx = ew * 0.6, dy = h * 0.85, dl = Math.hypot(dx, dy), ux = dx / dl, uy = dy / dl;
+    for (let i = 0; i < 8; i++) {
+      const q = k - hash(i) * 0.6, u = q / (D * 0.6); if (q < 0 || u > 1) continue;
+      const x = ew * (-0.1 + 1.3 * hash(i, 1)) + u * dx, y = -h * 0.05 + u * dy * (0.8 + 0.2 * hash(i, 2)), tl = h * 0.18, a = A * (1 - u), cc = col(i * 0.23);
+      fxLine(c, x - ux * tl, y - uy * tl, x, y, Math.max(1.5, ew * 0.02), cc, 0, a);
+      glow(c, x, y, ew * 0.06, cc, a);
+    }
+  },
+  Bubbles(c, e) {
+    const { ew, h, P, k, f, A, col, D } = e, w = Math.max(1, ew * 0.015);
+    for (let j = 0; j < 12; j++) {
+      let x, y, r, a;
+      if (k < 0) { x = ew * (0.1 + 0.8 * hash(j)); y = h * (0.97 - 0.06 * hash(j, 1)); r = ew * 0.03 * P * (0.5 + hash(j, 2)); a = A * 0.6 * P; }
+      else { x = ew * (0.1 + 0.9 * hash(j)) + Math.sin(k * 2.5 + j) * ew * 0.06; y = h * (1 - (0.3 + 0.7 * hash(j, 1)) * easeOut(k / D * 1.3)); r = ew * (0.03 + 0.05 * hash(j, 2)) * (1 + 0.3 * Math.exp(-k * 4)); a = A * f; }
+      const cc = col(j * 0.21);
+      glow(c, x, y, r * 1.4, cc, a * 0.15);
+      fxRing(c, x, y, r, w, cc, a);
+      glow(c, x - r * 0.35, y - r * 0.35, r * 0.5, [255, 255, 255], a * 0.6);
+    }
+  },
+  Petals(c, e) {
+    const { ew, h, P, k, f, A, col, D } = e;
+    if (k < 0) { glow(c, 0, 0, ew * (0.3 + P), col(0), A * 0.5 * P); return; }
+    glow(c, 0, 0, ew * 1.2 * Math.exp(-k * 3), col(0), A * 0.6);
+    for (let j = 0; j < 22; j++) {
+      const x = ew * (0.05 + 1.4 * hash(j)) * easeOut(k * 1.2) + Math.sin(k * 1.8 + j * 1.3) * ew * 0.12;
+      const y = h * 0.05 * hash(j, 1) + h * (0.25 + 0.7 * hash(j, 2)) * Math.min(1, k / D * 1.1);
+      fxRect(c, x, y, ew * 0.035, ew * 0.018, k * 2.5 * (hash(j, 3) - 0.5) * 2 + j, col(j * 0.21), A * f);
+    }
+  },
+  Spotlight(c, e) {
+    const { ew, h, P, k, f, A, col } = e, x0 = ew * 0.3, y0 = -h * 0.05, L = h * 1.2;
+    if (k < 0) { beam(c, x0, y0, Math.PI - 0.15 - 0.25 * Math.sin(P * Math.PI), L, 0.04 + 0.04 * P, col(0), A * 0.25 * P); return; }
+    for (let j = 0; j < 2; j++) {
+      const ang = Math.PI - 0.25 - j * 0.35 + Math.sin(k * Math.PI * 0.5 + j * 1.5) * 0.3 * f, cc = col(j * 0.5);
+      beam(c, x0, y0, ang, L, 0.12, cc, A * f * 0.55);
+      glow(c, x0 + Math.sin(ang) * h * 0.95, y0 - Math.cos(ang) * h * 0.95, ew * 0.5, cc, A * f * 0.5);
+    }
+  },
+  Spiral(c, e) {
+    const { ew, h, P, k, f, A, col } = e, n = 24, cx = ew * 0.4, cy = h * 0.5;
+    for (let j = 0; j < n; j++) {
+      const u = j / n; let x, y, a, s;
+      if (k < 0) { const th = j * 0.5 + k * 4, rr = ew * ((1 - P) * 0.9 * u + 0.05); x = cx + Math.cos(th) * rr; y = cy + Math.sin(th) * rr * 2; a = A * (0.2 + 0.6 * P); s = ew * 0.04; }
+      else { const th = j * 0.45 + k * 3, rr = ew * (0.05 + 1.3 * easeOut(k * 1.2)) * u; x = cx + Math.cos(th) * rr; y = cy + Math.sin(th) * rr * 2; a = A * f * (0.5 + 0.5 * u); s = ew * (0.05 + 0.03 * f); }
+      glow(c, x, y, s, col(j * 0.13), a);
+    }
+  },
+  Glitch(c, e) {
+    const { ew, h, P, k, f, A, col } = e, sd = Math.floor(k * 8);
+    if (k < 0) {
+      for (let j = 0; j < 6; j++) {
+        if (hash(j, sd) > P) continue;
+        const y = h * hash(j, sd + 1), hh = h * (0.004 + 0.01 * hash(j, sd + 2)), w = ew * (0.2 + 0.8 * hash(j, sd + 3)) * P;
+        fxRect(c, w / 2, y, w / 2, hh, 0, col(j % 2), A * 0.5 * P);
+      }
+      return;
+    }
+    for (let j = 0; j < 14; j++) {
+      if (hash(j, sd + 5) > 0.3 + 0.7 * f) continue;
+      const y = h * hash(j, sd + 1), hh = h * (0.005 + 0.025 * hash(j, sd + 2)), w = ew * (0.3 + 1.2 * hash(j, sd + 3)), x = (hash(j, sd + 4) - 0.3) * ew * 0.3;
+      const cc = hash(j, sd + 6) > 0.8 ? [255, 255, 255] : col(j % 2);
+      fxRect(c, x + w / 2, y, w / 2, hh, 0, cc, A * f * (0.5 + 0.5 * hash(j, sd + 7)));
+    }
+    const off = ew * 0.03 * f;
+    fxLine(c, off, 0, off, h, Math.max(1.5, ew * 0.015), col(0), A * f * 0.7);
+    fxLine(c, off * 2.5, 0, off * 2.5, h, Math.max(1.5, ew * 0.015), col(1), A * f * 0.7);
+  },
+  Aurora(c, e) {
+    const { ew, h, P, k, f, A, col } = e, seg = 40;
+    const amp = k < 0 ? P : 1 + 0.5 * Math.exp(-k * 3), a = k < 0 ? A * 0.45 * P : A * f * (0.8 + 0.2 * Math.exp(-k * 3));
+    c.lineCap = 'round';
+    for (let b = 0; b < 4; b++) {
+      const cc = col(b * 0.35);
+      let px = 0, py = 0;
+      for (let j = 0; j <= seg; j++) {
+        const v = 0.05 + 0.9 * j / seg, y = h * v;
+        const x = ew * (0.15 + 0.22 * b) + Math.sin(v * Math.PI * 2 + e.beat * 0.8 + b * 1.7) * ew * 0.12 * amp;
+        if (j > 0) {
+          const fade = Math.sin((v - 0.05) / 0.9 * Math.PI);
+          fxLine(c, px, py, x, y, ew * 0.3, cc, a * 0.18 * fade);
+          fxLine(c, px, py, x, y, ew * 0.08, cc, a * 0.3 * fade);
+        }
+        px = x; py = y;
+      }
+    }
+  },
 };
 /** バー・波の大きさ env と、弾けた拍の伸び kick（SideHypeGraphic.ContinuousEnvelope と同じ） */
 function contEnvelope(e) {
@@ -1211,7 +1415,7 @@ function hypeBands(b) {
 /** その拍で出ている演出の層（ずっと：今の回と、まだ消えきっていない前の回。SideHypeDirector と同じ） */
 function cueLayers(cue, b) {
   if (b < startB(cue) || b > endB(cue)) return [];
-  const base = { style: cue.style, palette: cue.palette, intensity: cue.intensity, side: cue.side, linger: lingerOf(cue), loop: isLoop(cue), weight: fadeAt(cue, b), beat: b };
+  const base = { style: cue.style, palette: cue.palette, intensity: cue.intensity, size: cue.size || 1, side: cue.side, linger: lingerOf(cue), loop: isLoop(cue), weight: fadeAt(cue, b), beat: b };
   if (!isLoop(cue)) return [{ ...base, t: b - cue.b, charge: cue.charge }];
   const out = [], ev = everyOf(cue), lg = lingerOf(cue);
   if (STYLES[cue.style].cont) { // バー・波：1つだけ。t は最後に弾けた拍から、最後の回の後は残る拍数かけて消える
@@ -1231,7 +1435,7 @@ function standardTime(t, std, linger) {
   const keep = Math.min(0.6, std * 0.3, linger * 0.5);
   return t <= keep ? t : keep + (t - keep) * (std - keep) / Math.max(0.01, linger - keep);
 }
-/** 1つの小さな画面に演出を描く。layers = [{ style, palette, intensity, side, t（弾けてからの拍）, charge }] */
+/** 1つの小さな画面に演出を描く。layers = [{ style, palette, intensity（色の濃さ）, size（大きさ）, side, t（弾けてからの拍）, charge }] */
 function drawHypeScreen(c, w, h, layers, opts = {}) {
   c.clearRect(0, 0, w, h);
   // ゲーム画面の代わり（暗い背景と、まん中にうっすらノーツの通り道）
@@ -1259,7 +1463,11 @@ function drawHypeScreen(c, w, h, layers, opts = {}) {
       c.save();
       if (side) { c.translate(w, 0); c.scale(-1, 1); }
       e.side = side;
+      // 大きさ：下から出る演出は下の端、ほかは真ん中を中心に拡大・縮小（SideHypeGraphic.Pt と同じ）
+      const sc = clamp(L.size || 1, 0.3, 2), ay = st.bottom ? h : h / 2;
+      c.save(); c.translate(0, ay); c.scale(sc, sc); c.translate(0, -ay);
       fx(c, e);
+      c.restore();
       if (k >= 0 && !contLoop) { // 弾けた瞬間の光（バー・波のずっとは光らせない）
         const fl = Math.exp(-(L.loop ? L.t : k) * 6) * 0.45 * A * (L.loop ? 0.3 : 1), g = c.createLinearGradient(0, 0, ew * 0.7, 0);
         g.addColorStop(0, rgba(colorAt(L.palette, 0.2), fl)); g.addColorStop(1, rgba([0, 0, 0], 0));
@@ -1312,17 +1520,19 @@ function drawPreviews(t) {
 }
 /** 「クリックで置く演出」の設定で作った演出（プレビュー用） */
 function defCue() {
-  return { b: 0, style: S.defStyle, kind: S.defKind, palette: S.defPalette, intensity: S.defIntensity, side: 0, screen: 0,
+  return { b: 0, style: S.defStyle, kind: S.defKind, palette: S.defPalette, intensity: S.defIntensity, size: S.defSize, side: 0, screen: 0,
     charge: S.defCharge, length: S.defLength, every: S.defEvery, linger: S.defLinger };
 }
 function renderStylePick() {
-  $('#stylePick').innerHTML = STYLES.map((s, i) => `<button data-style="${i}" class="${i === S.defStyle ? 'on' : ''}" title="${esc(s.tip)}（キー ${i + 1} で再生位置に追加）">
+  const cur = STYLES[S.defStyle]; $('#defStyleName').textContent = cur ? `${cur.icon} ${cur.jp}` : '';
+  $('#stylePick').innerHTML = STYLES.map((s, i) => `<button data-style="${i}" class="${i === S.defStyle ? 'on' : ''}" title="${esc(s.tip)}${i < 9 ? `（キー ${i + 1} で再生位置に追加）` : ''}">
     <canvas data-style="${i}"></canvas><span><b style="color:${s.col}">${s.icon}</b> ${esc(s.jp)}</span></button>`).join('');
 }
 $('#stylePick').addEventListener('click', e => {
   const b = e.target.closest('button[data-style]'); if (!b) return;
   S.defStyle = +b.dataset.style; save();
   document.querySelectorAll('#stylePick button').forEach(x => x.classList.toggle('on', +x.dataset.style === S.defStyle));
+  $('#defStyleName').textContent = `${STYLES[S.defStyle].icon} ${STYLES[S.defStyle].jp}`;
 });
 
 renderStylePick();
@@ -1359,8 +1569,8 @@ function common(sel, k) { const v = sel[0][k]; return sel.every(n => n[k] === v)
 function refreshInspector() {
   const sel = selected(), el = $('#inspector');
   $('#selCnt').textContent = sel.length > 1 ? `${sel.length} 個` : '';
-  if (!sel.length) { el.innerHTML = '<div class="empty">タイムラインの演出をクリックすると、ここで溜め・色・強さ・画面・左右を変えられます</div>'; return; }
-  const one = sel.length === 1 ? sel[0] : null, st = common(sel, 'style'), inten = common(sel, 'intensity'), kind = common(sel, 'kind');
+  if (!sel.length) { el.innerHTML = '<div class="empty">タイムラインの演出をクリックすると、ここで溜め・色・色の濃さ・大きさ・画面・左右を変えられます</div>'; return; }
+  const one = sel.length === 1 ? sel[0] : null, st = common(sel, 'style'), inten = common(sel, 'intensity'), size = common(sel, 'size'), kind = common(sel, 'kind');
   const num = (k, label, title, ph = 'ばらばら') => `<span>${label}</span><input type="number" step="${1 / S.snap}" min="0" data-i="${k}" value="${common(sel, k) === null ? '' : common(sel, k) || (ph === 'ばらばら' ? 0 : '')}" placeholder="${common(sel, k) === null ? 'ばらばら' : ph}" title="${title}">`;
   el.innerHTML = `<div class="form">
     <span>出し方</span><select data-i="kind">${kind == null ? '<option value="" selected>ばらばら</option>' : ''}${opts(KINDS, kind)}</select>
@@ -1373,13 +1583,20 @@ function refreshInspector() {
     ${num('linger', '残る（拍）', '弾けてから消え終わるまでの拍数。空（0）なら標準。弾けた直後の動きはそのままで、その後の残り方が伸び縮みする', one ? `標準 ${r3(lingerOf({ ...one, linger: 0 }))}` : '標準')}
     <span>演出</span><select data-i="style">${st == null ? '<option value="" selected>ばらばら</option>' : ''}${opts(STYLES, st)}</select>
     <span>色</span><select data-i="palette">${common(sel, 'palette') == null ? '<option value="" selected>ばらばら</option>' : ''}${opts(PALETTES, common(sel, 'palette'))}</select>
-    <span>強さ</span><span class="rng"><input type="range" min="0.05" max="1" step="0.05" data-i="intensity" value="${inten ?? 0.7}"><b>${inten == null ? '—' : Math.round(inten * 100)}</b></span>
+    <span>大きさ</span><span class="rng"><input type="range" min="0.3" max="2" step="0.05" data-i="size" value="${size ?? 1}" title="1 が標準"><b>${size == null ? '—' : '×' + Number(size).toFixed(2)}</b></span>
+    <span>色の濃さ</span><span class="rng"><input type="range" min="0.05" max="1" step="0.05" data-i="intensity" value="${inten ?? 0.7}"><b>${inten == null ? '—' : Math.round(inten * 100)}</b></span>
     <span>画面</span><select data-i="screen">${common(sel, 'screen') == null ? '<option value="" selected>ばらばら</option>' : ''}${opts(SCREENS, common(sel, 'screen'))}</select>
     <span>左右</span><select data-i="side">${common(sel, 'side') == null ? '<option value="" selected>ばらばら</option>' : ''}${opts(SIDES, common(sel, 'side'))}</select>
   </div>${st != null ? `<p class="hint" style="margin:8px 0 0">${kind === 1 ? `拍に合わせてずっと：区間のあいだ ${one ? r3(everyOf(one)) : STYLES[st].every} 拍ごとに小さく弾け続けます（溜めなし）。` : esc(STYLES[st].tip) + `（弾けてから約 ${STYLES[st].burst} 拍で消える）`}</p>` : ''}`;
 }
 $('#inspector').addEventListener('input', e => {
   const inp = e.target.closest('input[type=range][data-i]'); if (!inp) return;
+  if (inp.dataset.i === 'size') {
+    const v = clamp(+inp.value || 1, 0.3, 2);
+    selected().forEach(n => n.size = r3(v));
+    inp.nextElementSibling.textContent = '×' + v.toFixed(2);
+    return;
+  }
   const v = clamp(+inp.value || 0.7, 0.05, 1);
   selected().forEach(n => n.intensity = r3(v));
   inp.nextElementSibling.textContent = Math.round(v * 100);
@@ -1397,7 +1614,8 @@ $('#inspector').addEventListener('change', e => {
   }
   if (k === 'length' && inp.value !== '') { const v = +inp.value; if (v > 0) { sel.forEach(n => n.length = Math.max(0.25, r6(v))); commit(); } return; }
   if (inp.value === '') return;
-  if (k === 'intensity') { commit('強さを変えました'); return; }
+  if (k === 'intensity') { commit('色の濃さを変えました'); return; }
+  if (k === 'size') { commit('大きさを変えました'); return; }
   const v = +inp.value;
   if (!isFinite(v)) return;
   if (k === 'b') sel.forEach(n => n.b = Math.max(0, r6(v)));
@@ -1465,9 +1683,11 @@ function syncHeader() {
     : `<span>溜め（拍）</span><input type="number" id="defCharge" step="${1 / S.snap}" min="0" value="${S.defCharge}">`}
     <span>残る（拍）</span><input type="number" id="defLinger" step="${1 / S.snap}" min="0" value="${S.defLinger || ''}" placeholder="標準（演出ごと）" title="空なら演出ごとの標準">
     <span>色</span><select id="defPalette">${opts(PALETTES, S.defPalette)}</select>
-    <span>強さ</span><span class="rng"><input type="range" id="defIntensity" min="0.05" max="1" step="0.05" value="${S.defIntensity}"><b>${Math.round(S.defIntensity * 100)}</b></span>`;
+    <span>大きさ</span><span class="rng"><input type="range" id="defSize" min="0.3" max="2" step="0.05" value="${S.defSize}"><b>×${Number(S.defSize).toFixed(2)}</b></span>
+    <span>色の濃さ</span><span class="rng"><input type="range" id="defIntensity" min="0.05" max="1" step="0.05" value="${S.defIntensity}"><b>${Math.round(S.defIntensity * 100)}</b></span>`;
 }
 $('#defaults').addEventListener('input', e => {
+  if (e.target.id === 'defSize') { S.defSize = clamp(+e.target.value || 1, 0.3, 2); e.target.nextElementSibling.textContent = '×' + S.defSize.toFixed(2); save(); }
   if (e.target.id === 'defIntensity') { S.defIntensity = clamp(+e.target.value || 0.7, 0.05, 1); e.target.nextElementSibling.textContent = Math.round(S.defIntensity * 100); save(); }
 });
 $('#defaults').addEventListener('change', e => {
@@ -1673,7 +1893,7 @@ function toast(msg, ms = 2200) {
   try { d = JSON.parse(localStorage.getItem(LS_KEY)); } catch (e) { }
   if (d && d.ui) {
     const u = d.ui;
-    for (const k of ['snap', 'defStyle', 'defKind', 'defCharge', 'defLength', 'defEvery', 'defLinger', 'defPalette', 'defIntensity', 'pps', 'viewStart', 'time', 'volume']) if (isFinite(+u[k]) && u[k] != null) S[k] = +u[k];
+    for (const k of ['snap', 'defStyle', 'defKind', 'defCharge', 'defLength', 'defEvery', 'defLinger', 'defPalette', 'defIntensity', 'defSize', 'pps', 'viewStart', 'time', 'volume']) if (isFinite(+u[k]) && u[k] != null) S[k] = +u[k];
     S.metronome = !!u.metronome; S.cueSound = u.cueSound !== false;
   }
   if (d && d.ui && d.ui.ref && Array.isArray(d.ui.ref.shifts)) REF = d.ui.ref;
