@@ -96,7 +96,7 @@ dialog td{white-space:normal;padding:2px 10px 2px 0}
 .form .rng{display:flex;align-items:center;gap:8px}
 .form .rng input{flex:1}
 .form .rng b{min-width:34px;text-align:right;color:var(--text);font-weight:500}
-.spick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.spick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .spick button{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:4px;font-size:11.5px}
 .spick button.on{border-color:var(--accent);background:#40203a;box-shadow:0 0 0 1px var(--accent) inset}
 .spick canvas{width:100%;aspect-ratio:16/9;border-radius:4px;display:block}
@@ -246,13 +246,16 @@ const HYPE_GUID = '02cc73e67f237e34ea4a1f9bb9715371'; // SideHypeChart.cs.meta
 const LS_KEY = 'ms2026.hypeEditor.v1';
 const PEAK_RATE = 200, RULER = 24, LABEL_W = 104, WAVE_H = 56, REF_H = 26, EDGE = 6;
 // SideHype.Style の順（数値は譜面に保存される）。burst は弾けてから消えるまでの拍（SideHype.BurstBeats）
+// lead：「ずっと」で1回の動きを何拍ぶん進めた所から始めるか（動きのいちばん大きい所を拍の頭に合わせる。SideHype.LoopLeadBeats と同じ）
 const STYLES = [
-  { key: 'Penlight', jp: 'ペンライト', icon: '🔦', col: '#ff6ec7', burst: 3, every: 1, tip: '溜め：下からせり上がって震える → 一斉に突き上げて光る' },
-  { key: 'StageBeams', jp: '照明', icon: '💡', col: '#7fb2ff', burst: 2.5, every: 2, tip: '溜め：細い光が集まる → 一気に広がって光る' },
-  { key: 'Shockwave', jp: '衝撃波', icon: '💥', col: '#5ad1ff', burst: 2, every: 2, tip: '溜め：光が端に吸い込まれる → 光の壁と波が内側へ走る' },
-  { key: 'Sparkles', jp: '光の粒', icon: '✨', col: '#b98bff', burst: 3, every: 1, tip: '溜め：粒が渦を巻いて集まる → 飛び散ってきらめく' },
-  { key: 'Fireworks', jp: '花火', icon: '🎆', col: '#ffb347', burst: 3, every: 2, tip: '溜め：打ち上がる → 大きく開いてきらめきが落ちる' },
-  { key: 'Confetti', jp: '紙吹雪', icon: '🎊', col: '#7dffb0', burst: 4.5, every: 4, tip: '溜め：角に光が集まる → 紙吹雪が噴き上がって舞い落ちる' },
+  { key: 'Penlight', jp: 'ペンライト', icon: '🔦', col: '#ff6ec7', burst: 3, every: 1, lead: 0.33, tip: '溜め：下からせり上がって震える → 一斉に突き上げて光る' },
+  { key: 'StageBeams', jp: '照明', icon: '💡', col: '#7fb2ff', burst: 2.5, every: 2, lead: 0.2, tip: '溜め：細い光が集まる → 一気に広がって光る' },
+  { key: 'Shockwave', jp: '衝撃波', icon: '💥', col: '#5ad1ff', burst: 2, every: 2, lead: 0.1, tip: '溜め：光が端に吸い込まれる → 光の壁と波が内側へ走る' },
+  { key: 'Sparkles', jp: '光の粒', icon: '✨', col: '#b98bff', burst: 3, every: 1, lead: 0.2, tip: '溜め：粒が渦を巻いて集まる → 飛び散ってきらめく' },
+  { key: 'Fireworks', jp: '花火', icon: '🎆', col: '#ffb347', burst: 3, every: 2, lead: 0.2, tip: '溜め：打ち上がる → 大きく開いてきらめきが落ちる' },
+  { key: 'Confetti', jp: '紙吹雪', icon: '🎊', col: '#7dffb0', burst: 4.5, every: 4, lead: 0.15, tip: '溜め：角に光が集まる → 紙吹雪が噴き上がって舞い落ちる' },
+  { key: 'Bars', jp: 'バー', icon: '📶', col: '#ff8ad8', burst: 2, every: 1, lead: 0, cont: true, tip: '鳴っている音に合わせて、端から光るブロックのバーが伸び縮み（前の両端のバー）。溜め：だんだん伸びる → 弾けると一気に伸びる' },
+  { key: 'Wave', jp: '波', icon: '🌊', col: '#4df2ff', burst: 2, every: 1, lead: 0, cont: true, tip: '鳴っている音に合わせて、端に沿った光の波がうねる。溜め：だんだん大きく → 弾けると一気にうねる' },
 ];
 const PALETTES = [
   { jp: '曲の色', css: 'linear-gradient(90deg,#888,#ccc)' }, { jp: '虹色', css: 'linear-gradient(90deg,#f55,#fd5,#5f8,#5af,#c6f)' },
@@ -286,7 +289,7 @@ const bOfT = t => TM().beat(t);
 const isLoop = c => c.kind === 1;                   // 拍に合わせてずっと
 const everyOf = c => Math.max(0.25, c.every > 0 ? c.every : STYLES[c.style].every); // ずっと：何拍ごと
 // 弾けてから消えるまで（0 = 標準。ずっと：1回ごと、標準は次の次の拍の手前まで）
-const lingerOf = c => c.linger > 0 ? c.linger : isLoop(c) ? Math.min(STYLES[c.style].burst, everyOf(c) * 1.5) : STYLES[c.style].burst;
+const lingerOf = c => c.linger > 0 ? c.linger : isLoop(c) ? Math.min(STYLES[c.style].burst, everyOf(c)) : STYLES[c.style].burst;
 /** ずっと：入り・終わりのフェードの濃さ 0〜1（SideHype.Cue.FadeAt と同じ）。溜めて弾けるは 1 */
 const fadeAt = (c, b) => !isLoop(c) ? 1 : (c.fadeIn > 0 ? clamp((b - c.b) / c.fadeIn, 0, 1) : 1) * (c.fadeOut > 0 ? clamp((endB(c) - b) / c.fadeOut, 0, 1) : 1);
 const lastPulseB = c => c.b + Math.max(0, Math.ceil(Math.max(0, c.length) / everyOf(c) - 1e-4) - 1) * everyOf(c); // ずっと：最後に弾ける拍
@@ -508,6 +511,12 @@ function ac() {
   master.gain.value = S.volume;
   return actx;
 }
+/** 再生中の音の周波数（バー・波のプレビュー用。ゲームの SpectrumSampler の代わり） */
+let analyserNode = null, freqData = null;
+function analyser() {
+  if (!analyserNode) { analyserNode = ac().createAnalyser(); analyserNode.fftSize = 2048; analyserNode.smoothingTimeConstant = 0.55; freqData = new Float32Array(analyserNode.frequencyBinCount); }
+  return analyserNode;
+}
 function lastMarkT() {
   return Math.max(0, ...S.cues.map(c => tOfB(endB(c))));
 }
@@ -519,7 +528,7 @@ function startPlayback() {
   startT = S.time; startCtx = c.currentTime + 0.03;
   if (buffer) {
     const pos = S.time + S.offset;
-    src = c.createBufferSource(); src.buffer = buffer; src.connect(master);
+    src = c.createBufferSource(); src.buffer = buffer; src.connect(master); src.connect(analyser());
     if (pos >= 0) src.start(startCtx, pos); else src.start(startCtx - pos, 0);
   }
   S.playing = true; lastTick = S.time; $('#playBtn').textContent = '❚❚ 停止';
@@ -1130,13 +1139,86 @@ const FX = {
       c.restore();
     }
   },
+  // バー・波（SideHypeGraphic.Bars / Wave と同じ）。音の帯の強さは hypeBands()
+  Bars(c, e) {
+    const { ew, h, A, col, side } = e, [env, kick] = contEnvelope(e), lv = hypeBands(e.beat);
+    const rows = BANDS, blocks = 8, m = h * 0.04, rowH = (h - m * 2) / rows, half = rowH * 0.25, cell = ew * 1.25 / blocks, bw = cell * 0.78;
+    for (let i = 0; i < rows; i++) {
+      const band = side === 0 ? i : rows - 1 - i;
+      const level = clamp((0.06 + lv[band]) * env * (1 + 0.35 * kick), 0, 1), lit = Math.ceil(level * blocks - 0.05);
+      const cy = h - m - (i + 0.5) * rowH, base = col((i % 2) + i * 0.07);
+      for (let b = 0; b < lit && b < blocks; b++) {
+        const cc = b === lit - 1 ? base.map(v => v + (255 - v) * 0.35) : base, x0 = b * cell + (cell - bw) * 0.5;
+        c.fillStyle = rgba(cc, A * 0.9); c.fillRect(x0, cy - half, bw, half * 2);
+        glow(c, x0 + bw / 2, cy, bw * 0.9, cc, A * 0.25);
+      }
+    }
+  },
+  Wave(c, e) {
+    const { ew, h, A, col, side } = e, [env, kick] = contEnvelope(e), lv = hypeBands(e.beat), seg = 48, ph = e.beat * Math.PI;
+    const bandAt = u => { const x = clamp(u, 0, 1) * (BANDS - 1), i = Math.min(BANDS - 2, Math.floor(x)); return lv[i] + (lv[i + 1] - lv[i]) * (x - i); };
+    for (let w = 0; w < 3; w++) {
+      const scale = [1, 0.72, 0.48][w], off = w * 2.1, cc = col(w * 0.5), a = A * (w === 0 ? 1 : 0.7), pts = [];
+      for (let j = 0; j <= seg; j++) {
+        const v = j / seg, y = h * v, band = bandAt(side === 0 ? 1 - v : v);
+        const x = Math.max(0, ew * scale * (0.08 + 1.1 * (0.08 + band) * env * (1 + 0.3 * kick)) + ew * 0.12 * env * Math.sin(v * Math.PI * 3 + ph + off));
+        pts.push([x, y]);
+      }
+      if (w === 0) { // 端から波まで うっすら塗る
+        const g = c.createLinearGradient(0, 0, ew * 1.3, 0);
+        g.addColorStop(0, rgba(cc, a * 0.3)); g.addColorStop(1, rgba(cc, a * 0.06));
+        c.fillStyle = g; c.beginPath(); c.moveTo(0, 0); pts.forEach(([x, y]) => c.lineTo(x, y)); c.lineTo(0, h); c.closePath(); c.fill();
+      }
+      c.lineJoin = 'round';
+      c.beginPath(); pts.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y));
+      c.strokeStyle = rgba(cc, a * 0.18); c.lineWidth = ew * 0.14; c.stroke();
+      c.strokeStyle = rgba(cc, a); c.lineWidth = Math.max(1.5, ew * 0.025); c.stroke();
+    }
+  },
 };
+/** バー・波の大きさ env と、弾けた拍の伸び kick（SideHypeGraphic.ContinuousEnvelope と同じ） */
+function contEnvelope(e) {
+  if (e.loop) return [1, Math.exp(-Math.max(0, e.t) * 5)];
+  if (e.k < 0) return [0.15 + 0.85 * e.P * e.P, 0];
+  return [e.f, Math.exp(-e.k * 3)];
+}
+/** 音の帯（下が低い音）。再生中は鳴っている音から、止まっているときは拍に合わせた仮の動き */
+const BANDS = 14;
+let bandCache = { at: -1, v: null }, bandSmooth = new Array(BANDS).fill(0);
+function hypeBands(b) {
+  const now = performance.now();
+  if (bandCache.v && now - bandCache.at < 8) return bandCache.v;
+  const out = new Array(BANDS);
+  if (S.playing && analyserNode) {
+    analyserNode.getFloatFrequencyData(freqData);
+    const nyq = actx.sampleRate / 2, n = freqData.length;
+    for (let i = 0; i < BANDS; i++) {
+      const f0 = 40 * Math.pow(12000 / 40, i / BANDS), f1 = 40 * Math.pow(12000 / 40, (i + 1) / BANDS);
+      let i0 = Math.floor(f0 / nyq * n), i1 = Math.max(i0 + 1, Math.ceil(f1 / nyq * n)), sum = 0;
+      for (let k = i0; k < i1 && k < n; k++) sum += Math.pow(10, freqData[k] / 10);
+      const db = 10 * Math.log10(sum / Math.max(1, i1 - i0) + 1e-12);
+      out[i] = clamp((db + 72) / 54, 0, 1);
+    }
+  } else {
+    const fr = b - Math.floor(b);
+    for (let i = 0; i < BANDS; i++) out[i] = clamp(0.18 + 0.32 * (1 - i / BANDS) + 0.3 * (0.5 + 0.5 * Math.sin(i * 0.9 + b * 1.7)) * (0.55 + 0.45 * Math.exp(-fr * 3)), 0, 1);
+  }
+  // 上がるのは速く、下がるのはゆっくり
+  for (let i = 0; i < BANDS; i++) bandSmooth[i] += (out[i] - bandSmooth[i]) * (out[i] > bandSmooth[i] ? 0.6 : 0.15);
+  bandCache = { at: now, v: bandSmooth.slice() };
+  return bandCache.v;
+}
 /** その拍で出ている演出の層（ずっと：今の回と、まだ消えきっていない前の回。SideHypeDirector と同じ） */
 function cueLayers(cue, b) {
   if (b < startB(cue) || b > endB(cue)) return [];
-  const base = { style: cue.style, palette: cue.palette, intensity: cue.intensity, side: cue.side, linger: lingerOf(cue), loop: isLoop(cue), weight: fadeAt(cue, b) };
+  const base = { style: cue.style, palette: cue.palette, intensity: cue.intensity, side: cue.side, linger: lingerOf(cue), loop: isLoop(cue), weight: fadeAt(cue, b), beat: b };
   if (!isLoop(cue)) return [{ ...base, t: b - cue.b, charge: cue.charge }];
   const out = [], ev = everyOf(cue), lg = lingerOf(cue);
+  if (STYLES[cue.style].cont) { // バー・波：1つだけ。t は最後に弾けた拍から、最後の回の後は残る拍数かけて消える
+    const last = lastPulseB(cue), n = Math.floor((Math.min(b, last) - cue.b) / ev + 1e-4);
+    const tail = b > last ? clamp(1 - (b - last) / Math.max(0.05, lg), 0, 1) : 1;
+    return [{ ...base, weight: base.weight * tail, t: b - (cue.b + n * ev), charge: 0 }];
+  }
   for (let k = Math.floor((Math.min(b, lastPulseB(cue)) - cue.b) / ev + 1e-4); k >= 0; k--) {
     const t = b - (cue.b + k * ev); if (t > lg) break;
     out.push({ ...base, t, charge: 0 });
@@ -1164,21 +1246,22 @@ function drawHypeScreen(c, w, h, layers, opts = {}) {
   c.save(); c.globalCompositeOperation = 'lighter';
   for (const L of layers) {
     const st = STYLES[L.style], fx = FX[st.key]; if (!fx) continue;
-    const D = st.burst, Lg = L.linger > 0 ? L.linger : D;
-    if (L.t > Lg || (L.charge <= 0 && L.t < 0) || L.t < -L.charge) continue;
-    const k = standardTime(L.t, D, Lg);
+    const D = st.burst, Lg = L.linger > 0 ? L.linger : D, contLoop = !!st.cont && L.loop;
+    if (!contLoop && (L.t > Lg || (L.charge <= 0 && L.t < 0) || L.t < -L.charge)) continue;
+    const k = standardTime(L.t, D, Lg) + (L.loop && L.t >= 0 && !st.cont ? st.lead || 0 : 0); // ずっと：動きの山を拍の頭に
     const P = k >= 0 ? 1 : L.charge > 0 ? clamp(1 + k / L.charge, 0, 1) : 1;
     const f = k >= 0 ? Math.pow(1 - clamp(k / D, 0, 1), 1.2) : 0;
     const A = clamp(L.intensity || 0.7, 0.05, 1) * (opts.mini ? 1 : 0.95) * clamp(L.weight ?? 1, 0, 1);
     if (A <= 0.003) continue;
-    const e = { ew, h, P, k, f, A, D, col: u => colorAt(L.palette, u) };
+    const e = { ew, h, P, k, f, A, D, col: u => colorAt(L.palette, u), loop: L.loop, t: L.t, beat: L.beat ?? 0 };
     for (const side of [0, 1]) {
       if ((L.side === 1 && side === 1) || (L.side === 2 && side === 0)) continue;
       c.save();
       if (side) { c.translate(w, 0); c.scale(-1, 1); }
+      e.side = side;
       fx(c, e);
-      if (k >= 0) { // 弾けた瞬間の光
-        const fl = Math.exp(-k * 6) * 0.45 * A * (L.loop ? 0.3 : 1), g = c.createLinearGradient(0, 0, ew * 0.7, 0);
+      if (k >= 0 && !contLoop) { // 弾けた瞬間の光（バー・波のずっとは光らせない）
+        const fl = Math.exp(-(L.loop ? L.t : k) * 6) * 0.45 * A * (L.loop ? 0.3 : 1), g = c.createLinearGradient(0, 0, ew * 0.7, 0);
         g.addColorStop(0, rgba(colorAt(L.palette, 0.2), fl)); g.addColorStop(1, rgba([0, 0, 0], 0));
         c.fillStyle = g; c.fillRect(0, 0, ew * 0.7, h);
       }
@@ -1372,7 +1455,8 @@ function refreshWarnings() {
 function syncHeader() {
   $('#name').value = S.name; $('#bpm').value = S.bpm; $('#offset').value = S.offset; $('#snap').value = S.snap;
   $('#tempoBtn').textContent = S.bpmChanges.length ? `BPM変化 ${S.bpmChanges.length}` : 'BPM変化'; $('#tempoBtn').classList.toggle('on', S.bpmChanges.length > 0);
-  $('#bpm').readOnly = tempoFromSong;
+  $('#bpm').readOnly = tempoFromSong; $('#offset').readOnly = tempoFromSong;
+  $('#offset').title = tempoFromSong ? `曲の ${songTempoAsset}（SongData）のオフセット。変えるときは SONG Editor で` : 'SongData.offset（秒）';
   $('#bpm').title = tempoFromSong ? `曲の ${songTempoAsset}（SongData）の BPM。変えるときは SONG Editor で` : 'SongData.bpm（拍と秒の換算に使う。.asset には保存されない）';
   $('#metro').checked = S.metronome; $('#cueSound').checked = S.cueSound; $('#vol').value = S.volume;
   $('#defaults').innerHTML = `<span>出し方</span><select id="defKind">${opts(KINDS, S.defKind)}</select>
@@ -1725,6 +1809,8 @@ async function syncSongTempo() {
   const was = tempoFromSong;
   tempoFromSong = !!song; songTempoAsset = song ? song.songAsset : '';
   if (song) setTempo(song.bpm, song.bpmChanges, `曲の ${song.songAsset} から`);
+  // オフセットも曲（SongData.offset）に合わせる（ゲームは曲のオフセットで拍を数えるので、違うと演出が拍からずれる）
+  if (song && song.song && isFinite(+song.song.offset) && +song.song.offset !== S.offset) { S.offset = +song.song.offset; save(); syncHeader(); }
   if (was !== tempoFromSong) syncHeader();
   loadRefFromDrive(song && song.song, false); // 曲の Time Shift・Sync Action も合わせて読む
   return song;
