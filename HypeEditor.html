@@ -51,6 +51,8 @@ main{flex:1;display:grid;grid-template-columns:1fr 380px;min-height:0}
 
 aside{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;min-height:0}
 aside section{padding:12px 14px;border-bottom:1px solid var(--line)}
+/* 演出のイメージは右の欄をスクロールしても上に残す */
+#pvSec{position:sticky;top:0;z-index:3;background:var(--panel);box-shadow:0 6px 10px -8px rgba(0,0,0,.6)}
 aside h3{margin:0 0 8px;font-size:13.5px;display:flex;align-items:center;gap:8px}
 aside h3 .dot{width:10px;height:10px;border-radius:3px}
 aside h3 .cnt{color:var(--dim);font-weight:400;font-size:12px}
@@ -170,7 +172,7 @@ td select{min-height:24px;padding:1px 4px;font-size:12px}
       </div>
     </div>
     <aside>
-      <section>
+      <section id="pvSec">
         <h3>演出のイメージ <span class="cnt">（ゲーム画面の左右の端）</span></h3>
         <canvas id="pv"></canvas>
         <div class="hint" id="pvCap" style="margin-top:6px;min-height:16px"></div>
