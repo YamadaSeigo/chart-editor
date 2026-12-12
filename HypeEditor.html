@@ -205,7 +205,7 @@ td select{min-height:24px;padding:1px 4px;font-size:12px}
     <li>波形の下の帯に、曲の <b>Time Shift</b>（水色：準備〜入れ替え）と <b>Sync Action</b>（紫：制限時間）を出します。曲の SongData が使っている SHIFT/SYNC をドライブから読みます（名前が「Hype_曲名」なら「ShiftSync_曲名」も探す）。ヘッダーの ⇄ で読み直し、ShiftSyncChart の .asset をドロップしても表示できます。</li>
     <li>出し方は2つ：<b>溜めて弾ける</b>（1回の盛り上がり）と <b>拍に合わせてずっと</b>（通常のにぎやかし。区間のあいだ「何拍ごと」に小さく弾け続ける）。右の「クリックで置く演出の設定」の「出し方」で置くものを選び、置いた後も右のパネルで変えられます。「ずっと」の帯は右端をドラッグで長さ、◆ は弾ける拍です。</li>
     <li>帯の右端（消え終わり）をドラッグすると「残る」長さ（弾けてから消え終わるまで）を変えられます。弾けた直後の動きの速さはそのままで、その後の光の残り・舞い落ちが伸び縮みします。右のパネルで空にすると演出ごとの標準に戻ります。</li>
-    <li>右上の「演出のイメージ」に、再生位置で出ている演出をゲームのように表示します（何もないところでは何も出ません）。演出ごとの見た目は下の欄のボタンでくり返し見られます。</li>
+    <li>右上の「演出のイメージ」：再生中は再生位置で出ている演出をゲームのように表示します（何もないところでは何も出ません）。止まっているときは選んでいる演出をくり返し表示するので、右のパネルで大きさ（横・縦）・色の濃さを変えながら確かめられます。</li>
     <li>帯は POWER の連打と同じ見方です：<b>左端 = 溜めの始まり</b>、<b>◆ = 弾ける拍</b>、その後ろの薄い部分 = 消えるまで。</li>
     <li>帯の左端をドラッグ → 溜めの長さ。帯・◆をドラッグ → 移動（溜めの長さはそのまま）。演出の種類は右のパネルで変えられます。</li>
     <li>上のルーラー・波形をクリック／ドラッグで再生位置を移動。ホイールで横スクロール、Ctrl+ホイールで拡大縮小。</li>
@@ -288,7 +288,7 @@ const KINDS = ['溜めて弾ける', '拍に合わせてずっと'];
 // ====== 状態 ======
 const S = {
   cues: [], name: 'HypeChart', bpm: 120, bpmChanges: [], offset: 0, snap: 1,
-  defStyle: 0, defKind: 0, defCharge: 4, defLength: 8, defEvery: 0, defLinger: 0, defPalette: 0, defIntensity: 0.8, defSize: 1,
+  defStyle: 0, defKind: 0, defCharge: 4, defLength: 8, defEvery: 0, defLinger: 0, defPalette: 0, defIntensity: 0.8, defSize: 1, defSizeY: 1,
   time: 0, playing: false, sel: new Set(), pps: 40, viewStart: -1, volume: 0.7, metronome: false, cueSound: true,
 };
 let nextId = 1, drag = null, dirty = false, saveHandle = null;
@@ -327,7 +327,7 @@ const fmtBeat = b => { const bi = Math.floor(b + 1e-6); return `${Math.floor(bi 
 function sortAll() { S.cues.sort((a, b) => a.b - b.b || a.style - b.style || a.id - b.id); }
 function makeCue(b, style, o = {}) {
   return { id: nextId++, b: Math.max(0, r6(b)), charge: Math.max(0, r6(o.charge ?? S.defCharge)), style: clamp(style | 0, 0, STYLES.length - 1),
-    palette: clamp((o.palette ?? S.defPalette) | 0, 0, PALETTES.length - 1), intensity: clamp(+(o.intensity ?? S.defIntensity) || 0.7, 0.05, 1), size: clamp(+(o.size ?? S.defSize) || 1, 0.3, 2),
+    palette: clamp((o.palette ?? S.defPalette) | 0, 0, PALETTES.length - 1), intensity: clamp(+(o.intensity ?? S.defIntensity) || 0.7, 0.05, 1), size: clamp(+(o.size ?? S.defSize) || 1, 0.3, 2), sizeY: clamp(+(o.sizeY ?? o.size ?? S.defSizeY) || 1, 0.3, 2),
     screen: clamp((o.screen ?? 0) | 0, 0, 2), side: clamp((o.side ?? 0) | 0, 0, 2), linger: Math.max(0, r6(+(o.linger ?? S.defLinger) || 0)),
     kind: clamp((o.kind ?? S.defKind) | 0, 0, KINDS.length - 1), length: Math.max(0, r6(+(o.length ?? S.defLength) || 0)), every: Math.max(0, r6(+(o.every ?? S.defEvery) || 0)),
     fadeIn: Math.max(0, r6(+(o.fadeIn ?? 0) || 0)), fadeOut: Math.max(0, r6(+(o.fadeOut ?? 0) || 0)) };
@@ -362,13 +362,13 @@ function resetHistory() { hist = [snapshot()]; hi = 0; }
 function toJSONObj() {
   return {
     format: 'ms2026-hype-chart', version: 1, name: S.name, bpm: S.bpm, bpmChanges: Tempo.normalize(S.bpmChanges), offset: S.offset,
-    cues: S.cues.map(c => ({ beat: c.b, kind: c.kind, chargeBeats: c.charge, lingerBeats: c.linger, lengthBeats: c.length, everyBeats: c.every, fadeInBeats: c.fadeIn, fadeOutBeats: c.fadeOut, style: c.style, palette: c.palette, intensity: c.intensity, size: c.size, screen: c.screen, side: c.side })),
+    cues: S.cues.map(c => ({ beat: c.b, kind: c.kind, chargeBeats: c.charge, lingerBeats: c.linger, lengthBeats: c.length, everyBeats: c.every, fadeInBeats: c.fadeIn, fadeOutBeats: c.fadeOut, style: c.style, palette: c.palette, intensity: c.intensity, size: c.size, sizeY: c.sizeY, screen: c.screen, side: c.side })),
   };
 }
 function save() {
   try {
     localStorage.setItem(LS_KEY, JSON.stringify({ chart: toJSONObj(), ui: {
-      snap: S.snap, defStyle: S.defStyle, defKind: S.defKind, defCharge: S.defCharge, defLength: S.defLength, defEvery: S.defEvery, defLinger: S.defLinger, defPalette: S.defPalette, defIntensity: S.defIntensity, defSize: S.defSize,
+      snap: S.snap, defStyle: S.defStyle, defKind: S.defKind, defCharge: S.defCharge, defLength: S.defLength, defEvery: S.defEvery, defLinger: S.defLinger, defPalette: S.defPalette, defIntensity: S.defIntensity, defSize: S.defSize, defSizeY: S.defSizeY,
       pps: S.pps, viewStart: S.viewStart, time: S.time, ref: REF, volume: S.volume, metronome: S.metronome, cueSound: S.cueSound } }));
   } catch (e) { /* ストレージが使えない環境では何もしない */ }
 }
@@ -380,7 +380,7 @@ function loadChartObj(o) {
   nextId = 1;
   // 色の濃さ 0 はゲームでは 0.7（SideHype.Cue.Intensity）、大きさ 0（前の譜面）は 1
   S.cues = (o.cues || []).map(c => makeCue(+c.beat || 0, +c.style || 0, { charge: Math.max(0, +c.chargeBeats || 0), linger: Math.max(0, +c.lingerBeats || 0), kind: +c.kind || 0, length: Math.max(0, +c.lengthBeats || 0), every: Math.max(0, +c.everyBeats || 0), fadeIn: Math.max(0, +c.fadeInBeats || 0), fadeOut: Math.max(0, +c.fadeOutBeats || 0), palette: +c.palette || 0,
-    intensity: +c.intensity > 0 ? +c.intensity : 0.7, size: +c.size > 0 ? +c.size : 1, screen: +c.screen || 0, side: +c.side || 0 }));
+    intensity: +c.intensity > 0 ? +c.intensity : 0.7, size: +c.size > 0 ? +c.size : 1, sizeY: +c.sizeY > 0 ? +c.sizeY : +c.size > 0 ? +c.size : 1, screen: +c.screen || 0, side: +c.side || 0 }));
   S.sel.clear(); sortAll(); resetHistory(); syncHeader(); save(); refreshPanels();
   dirty = false; updateSaveUI();
   syncSongTempo(); // 譜面に入っている BPM は古いことがあるので、曲の SongData に合わせ直す
@@ -398,7 +398,7 @@ function toAsset() {
   else {
     out.push('  cues:');
     for (const c of S.cues) out.push(`  - beat: ${num(c.b)}`, `    kind: ${c.kind}`, `    chargeBeats: ${num(c.charge)}`, `    lingerBeats: ${num(c.linger)}`, `    lengthBeats: ${num(c.length)}`, `    everyBeats: ${num(c.every)}`, `    fadeInBeats: ${num(c.fadeIn)}`, `    fadeOutBeats: ${num(c.fadeOut)}`, `    style: ${c.style}`, `    palette: ${c.palette}`,
-      `    intensity: ${num(c.intensity)}`, `    size: ${num(c.size)}`, `    screen: ${c.screen}`, `    side: ${c.side}`);
+      `    intensity: ${num(c.intensity)}`, `    size: ${num(c.size)}`, `    sizeY: ${num(c.sizeY)}`, `    screen: ${c.screen}`, `    side: ${c.side}`);
   }
   return out.join('\n') + '\n';
 }
@@ -413,7 +413,7 @@ function parseAsset(text) {
     if ((m = line.match(/^\s*m_Name:\s*(.*)$/))) { o.name = m[1].trim(); sec = null; }
     else if ((m = line.match(/^  (\w+):(.*)$/))) { sec = m[1]; cur = null; }
     else if (sec === 'cues' && (m = line.match(/^\s*-\s*beat:\s*([-\d.eE+]+)/))) { cur = { beat: +m[1] }; o.cues.push(cur); }
-    else if (sec === 'cues' && cur && (m = line.match(/^\s+(kind|chargeBeats|lingerBeats|lengthBeats|everyBeats|fadeInBeats|fadeOutBeats|style|palette|intensity|size|screen|side):\s*([-\d.eE+]+)/))) cur[m[1]] = +m[2];
+    else if (sec === 'cues' && cur && (m = line.match(/^\s+(kind|chargeBeats|lingerBeats|lengthBeats|everyBeats|fadeInBeats|fadeOutBeats|style|palette|intensity|size|sizeY|screen|side):\s*([-\d.eE+]+)/))) cur[m[1]] = +m[2];
   }
   return o;
 }
@@ -655,8 +655,14 @@ function hexA(hex, a) {
   const v = parseInt(hex.slice(1), 16);
   return `rgba(${v >> 16 & 255},${v >> 8 & 255},${v & 255},${a})`;
 }
+/** 大きさの表示（標準なら空） */
+function sizeLabel(cue) {
+  const x = cue.size || 1, y = cue.sizeY || x;
+  if (Math.abs(x - 1) < 1e-3 && Math.abs(y - 1) < 1e-3) return '';
+  return Math.abs(x - y) < 1e-3 ? `大きさ×${r3(x)}` : `横×${r3(x)}縦×${r3(y)}`;
+}
 function cueLabel(cue) {
-  return [PALETTES[cue.palette].jp, `濃さ${Math.round(cue.intensity * 100)}`, Math.abs((cue.size || 1) - 1) > 1e-3 ? `大きさ×${r3(cue.size)}` : '', cue.linger > 0 ? `残る${r3(cue.linger)}` : '', cue.screen ? SCREENS[cue.screen] : '', cue.side ? SIDES[cue.side] : ''].filter(Boolean).join('・');
+  return [PALETTES[cue.palette].jp, `濃さ${Math.round(cue.intensity * 100)}`, sizeLabel(cue), cue.linger > 0 ? `残る${r3(cue.linger)}` : '', cue.screen ? SCREENS[cue.screen] : '', cue.side ? SIDES[cue.side] : ''].filter(Boolean).join('・');
 }
 function draw() {
   const t = curTime();
@@ -1415,7 +1421,7 @@ function hypeBands(b) {
 /** その拍で出ている演出の層（ずっと：今の回と、まだ消えきっていない前の回。SideHypeDirector と同じ） */
 function cueLayers(cue, b) {
   if (b < startB(cue) || b > endB(cue)) return [];
-  const base = { style: cue.style, palette: cue.palette, intensity: cue.intensity, size: cue.size || 1, side: cue.side, linger: lingerOf(cue), loop: isLoop(cue), weight: fadeAt(cue, b), beat: b };
+  const base = { style: cue.style, palette: cue.palette, intensity: cue.intensity, size: cue.size || 1, sizeY: cue.sizeY || cue.size || 1, side: cue.side, linger: lingerOf(cue), loop: isLoop(cue), weight: fadeAt(cue, b), beat: b };
   if (!isLoop(cue)) return [{ ...base, t: b - cue.b, charge: cue.charge }];
   const out = [], ev = everyOf(cue), lg = lingerOf(cue);
   if (STYLES[cue.style].cont) { // バー・波：1つだけ。t は最後に弾けた拍から、最後の回の後は残る拍数かけて消える
@@ -1435,7 +1441,7 @@ function standardTime(t, std, linger) {
   const keep = Math.min(0.6, std * 0.3, linger * 0.5);
   return t <= keep ? t : keep + (t - keep) * (std - keep) / Math.max(0.01, linger - keep);
 }
-/** 1つの小さな画面に演出を描く。layers = [{ style, palette, intensity（色の濃さ）, size（大きさ）, side, t（弾けてからの拍）, charge }] */
+/** 1つの小さな画面に演出を描く。layers = [{ style, palette, intensity（色の濃さ）, size / sizeY（横・縦の大きさ）, side, t（弾けてからの拍）, charge }] */
 function drawHypeScreen(c, w, h, layers, opts = {}) {
   c.clearRect(0, 0, w, h);
   // ゲーム画面の代わり（暗い背景と、まん中にうっすらノーツの通り道）
@@ -1464,8 +1470,8 @@ function drawHypeScreen(c, w, h, layers, opts = {}) {
       if (side) { c.translate(w, 0); c.scale(-1, 1); }
       e.side = side;
       // 大きさ：下から出る演出は下の端、ほかは真ん中を中心に拡大・縮小（SideHypeGraphic.Pt と同じ）
-      const sc = clamp(L.size || 1, 0.3, 2), ay = st.bottom ? h : h / 2;
-      c.save(); c.translate(0, ay); c.scale(sc, sc); c.translate(0, -ay);
+      const sc = clamp(L.size || 1, 0.3, 2), scY = clamp(L.sizeY || sc, 0.3, 2), ay = st.bottom ? h : h / 2;
+      c.save(); c.translate(0, ay); c.scale(sc, scY); c.translate(0, -ay);
       fx(c, e);
       c.restore();
       if (k >= 0 && !contLoop) { // 弾けた瞬間の光（バー・波のずっとは光らせない）
@@ -1489,12 +1495,23 @@ function fitCanvas(cv) {
 const loopBeat = () => performance.now() / 1000 * TM().bpmAt(0) / 60;
 let pvCapText = '', lastTimeText = '';
 function drawPreviews(t) {
-  // 大きいプレビュー：再生位置に演出があればその瞬間。なければ何も出さない（ゲームと同じ。演出ごとの見た目は下の欄のボタンで見られる）
+  // 大きいプレビュー：再生中は再生位置で出ている演出だけ（なければ何も出さない。ゲームと同じ）。
+  // 止まっているときは選んでいる演出をくり返し見せる（右のパネルで大きさ・濃さを変えながら見られる）。選んでいなければ再生位置の演出
   const pv = fitCanvas($('#pv'));
   if (pv) {
-    const b = bOfT(t), here = S.cues.filter(cue => b >= startB(cue) && b <= endB(cue));
-    const layers = here.flatMap(cue => cueLayers(cue, b));
-    const cap = here.length ? `再生位置：${here.map(cue => STYLES[cue.style].jp).join('＋')}` : '再生位置に演出はありません';
+    const b = bOfT(t), sel = S.playing ? null : selected()[0];
+    let layers, cap;
+    if (sel) {
+      // 溜めの始まり〜消え終わり＋少し休み をくり返す
+      const cyc = endB(sel) - startB(sel) + 1.5, vb = startB(sel) + loopBeat() % cyc, tb = vb - sel.b;
+      layers = cueLayers(sel, vb);
+      const what = isLoop(sel) ? (vb <= endB(sel) ? `♪ ${r3(everyOf(sel))}拍ごと` : '…') : tb < 0 ? `溜め… ${(-tb).toFixed(1)}` : tb <= lingerOf(sel) ? '弾ける！' : '…';
+      cap = `選んでいる演出：${STYLES[sel.style].icon} ${STYLES[sel.style].jp}（${what}）` + (sel.screen ? `・${SCREENS[sel.screen]}` : '');
+    } else {
+      const here = S.cues.filter(cue => b >= startB(cue) && b <= endB(cue));
+      layers = here.flatMap(cue => cueLayers(cue, b));
+      cap = here.length ? `再生位置：${here.map(cue => STYLES[cue.style].jp).join('＋')}` : S.playing ? '再生位置に演出はありません' : '再生位置に演出はありません（止まっているときは、演出を選ぶとここで見られます）';
+    }
     drawHypeScreen(pv.c, pv.w, pv.h, layers);
     if (cap !== pvCapText) { pvCapText = cap; $('#pvCap').textContent = cap; }
   }
@@ -1509,7 +1526,7 @@ function drawPreviews(t) {
 }
 /** 「クリックで置く演出」の設定で作った演出（プレビュー用） */
 function defCue() {
-  return { b: 0, style: S.defStyle, kind: S.defKind, palette: S.defPalette, intensity: S.defIntensity, size: S.defSize, side: 0, screen: 0,
+  return { b: 0, style: S.defStyle, kind: S.defKind, palette: S.defPalette, intensity: S.defIntensity, size: S.defSize, sizeY: S.defSizeY, side: 0, screen: 0,
     charge: S.defCharge, length: S.defLength, every: S.defEvery, linger: S.defLinger };
 }
 function renderStylePick() {
@@ -1559,7 +1576,7 @@ function refreshInspector() {
   const sel = selected(), el = $('#inspector');
   $('#selCnt').textContent = sel.length > 1 ? `${sel.length} 個` : '';
   if (!sel.length) { el.innerHTML = '<div class="empty">タイムラインの演出をクリックすると、ここで溜め・色・色の濃さ・大きさ・画面・左右を変えられます</div>'; return; }
-  const one = sel.length === 1 ? sel[0] : null, st = common(sel, 'style'), inten = common(sel, 'intensity'), size = common(sel, 'size'), kind = common(sel, 'kind');
+  const one = sel.length === 1 ? sel[0] : null, st = common(sel, 'style'), inten = common(sel, 'intensity'), size = common(sel, 'size'), sizeY = common(sel, 'sizeY'), kind = common(sel, 'kind');
   const num = (k, label, title, ph = 'ばらばら') => `<span>${label}</span><input type="number" step="${1 / S.snap}" min="0" data-i="${k}" value="${common(sel, k) === null ? '' : common(sel, k) || (ph === 'ばらばら' ? 0 : '')}" placeholder="${common(sel, k) === null ? 'ばらばら' : ph}" title="${title}">`;
   el.innerHTML = `<div class="form">
     <span>出し方</span><select data-i="kind">${kind == null ? '<option value="" selected>ばらばら</option>' : ''}${opts(KINDS, kind)}</select>
@@ -1572,7 +1589,8 @@ function refreshInspector() {
     ${num('linger', '残る（拍）', '弾けてから消え終わるまでの拍数。空（0）なら標準。弾けた直後の動きはそのままで、その後の残り方が伸び縮みする', one ? `標準 ${r3(lingerOf({ ...one, linger: 0 }))}` : '標準')}
     <span>演出</span><select data-i="style">${st == null ? '<option value="" selected>ばらばら</option>' : ''}${opts(STYLES, st)}</select>
     <span>色</span><select data-i="palette">${common(sel, 'palette') == null ? '<option value="" selected>ばらばら</option>' : ''}${opts(PALETTES, common(sel, 'palette'))}</select>
-    <span>大きさ</span><span class="rng"><input type="range" min="0.3" max="2" step="0.05" data-i="size" value="${size ?? 1}" title="1 が標準"><b>${size == null ? '—' : '×' + Number(size).toFixed(2)}</b></span>
+    <span>大きさ（横）</span><span class="rng"><input type="range" min="0.3" max="2" step="0.05" data-i="size" value="${size ?? 1}" title="画面の内側への大きさ。1 が標準"><b>${size == null ? '—' : '×' + Number(size).toFixed(2)}</b></span>
+    <span>大きさ（縦）</span><span class="rng"><input type="range" min="0.3" max="2" step="0.05" data-i="sizeY" value="${sizeY ?? 1}" title="縦の大きさ。1 が標準"><b>${sizeY == null ? '—' : '×' + Number(sizeY).toFixed(2)}</b></span>
     <span>色の濃さ</span><span class="rng"><input type="range" min="0.05" max="1" step="0.05" data-i="intensity" value="${inten ?? 0.7}"><b>${inten == null ? '—' : Math.round(inten * 100)}</b></span>
     <span>画面</span><select data-i="screen">${common(sel, 'screen') == null ? '<option value="" selected>ばらばら</option>' : ''}${opts(SCREENS, common(sel, 'screen'))}</select>
     <span>左右</span><select data-i="side">${common(sel, 'side') == null ? '<option value="" selected>ばらばら</option>' : ''}${opts(SIDES, common(sel, 'side'))}</select>
@@ -1580,9 +1598,9 @@ function refreshInspector() {
 }
 $('#inspector').addEventListener('input', e => {
   const inp = e.target.closest('input[type=range][data-i]'); if (!inp) return;
-  if (inp.dataset.i === 'size') {
-    const v = clamp(+inp.value || 1, 0.3, 2);
-    selected().forEach(n => n.size = r3(v));
+  if (inp.dataset.i === 'size' || inp.dataset.i === 'sizeY') {
+    const v = clamp(+inp.value || 1, 0.3, 2), key = inp.dataset.i;
+    selected().forEach(n => n[key] = r3(v));
     inp.nextElementSibling.textContent = '×' + v.toFixed(2);
     return;
   }
@@ -1604,7 +1622,7 @@ $('#inspector').addEventListener('change', e => {
   if (k === 'length' && inp.value !== '') { const v = +inp.value; if (v > 0) { sel.forEach(n => n.length = Math.max(0.25, r6(v))); commit(); } return; }
   if (inp.value === '') return;
   if (k === 'intensity') { commit('色の濃さを変えました'); return; }
-  if (k === 'size') { commit('大きさを変えました'); return; }
+  if (k === 'size' || k === 'sizeY') { commit('大きさを変えました'); return; }
   const v = +inp.value;
   if (!isFinite(v)) return;
   if (k === 'b') sel.forEach(n => n.b = Math.max(0, r6(v)));
@@ -1672,10 +1690,12 @@ function syncHeader() {
     : `<span>溜め（拍）</span><input type="number" id="defCharge" step="${1 / S.snap}" min="0" value="${S.defCharge}">`}
     <span>残る（拍）</span><input type="number" id="defLinger" step="${1 / S.snap}" min="0" value="${S.defLinger || ''}" placeholder="標準（演出ごと）" title="空なら演出ごとの標準">
     <span>色</span><select id="defPalette">${opts(PALETTES, S.defPalette)}</select>
-    <span>大きさ</span><span class="rng"><input type="range" id="defSize" min="0.3" max="2" step="0.05" value="${S.defSize}"><b>×${Number(S.defSize).toFixed(2)}</b></span>
+    <span>大きさ（横）</span><span class="rng"><input type="range" id="defSize" min="0.3" max="2" step="0.05" value="${S.defSize}"><b>×${Number(S.defSize).toFixed(2)}</b></span>
+    <span>大きさ（縦）</span><span class="rng"><input type="range" id="defSizeY" min="0.3" max="2" step="0.05" value="${S.defSizeY}"><b>×${Number(S.defSizeY).toFixed(2)}</b></span>
     <span>色の濃さ</span><span class="rng"><input type="range" id="defIntensity" min="0.05" max="1" step="0.05" value="${S.defIntensity}"><b>${Math.round(S.defIntensity * 100)}</b></span>`;
 }
 $('#defaults').addEventListener('input', e => {
+  if (e.target.id === 'defSizeY') { S.defSizeY = clamp(+e.target.value || 1, 0.3, 2); e.target.nextElementSibling.textContent = '×' + S.defSizeY.toFixed(2); save(); }
   if (e.target.id === 'defSize') { S.defSize = clamp(+e.target.value || 1, 0.3, 2); e.target.nextElementSibling.textContent = '×' + S.defSize.toFixed(2); save(); }
   if (e.target.id === 'defIntensity') { S.defIntensity = clamp(+e.target.value || 0.7, 0.05, 1); e.target.nextElementSibling.textContent = Math.round(S.defIntensity * 100); save(); }
 });
@@ -1882,7 +1902,7 @@ function toast(msg, ms = 2200) {
   try { d = JSON.parse(localStorage.getItem(LS_KEY)); } catch (e) { }
   if (d && d.ui) {
     const u = d.ui;
-    for (const k of ['snap', 'defStyle', 'defKind', 'defCharge', 'defLength', 'defEvery', 'defLinger', 'defPalette', 'defIntensity', 'defSize', 'pps', 'viewStart', 'time', 'volume']) if (isFinite(+u[k]) && u[k] != null) S[k] = +u[k];
+    for (const k of ['snap', 'defStyle', 'defKind', 'defCharge', 'defLength', 'defEvery', 'defLinger', 'defPalette', 'defIntensity', 'defSize', 'defSizeY', 'pps', 'viewStart', 'time', 'volume']) if (isFinite(+u[k]) && u[k] != null) S[k] = +u[k];
     S.metronome = !!u.metronome; S.cueSound = u.cueSound !== false;
   }
   if (d && d.ui && d.ui.ref && Array.isArray(d.ui.ref.shifts)) REF = d.ui.ref;
