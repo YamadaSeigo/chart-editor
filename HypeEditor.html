@@ -101,7 +101,19 @@ dialog td{white-space:normal;padding:2px 10px 2px 0}
 #stylebar{display:flex;align-items:stretch;gap:10px;padding:6px 14px 6px;background:var(--panel);border-top:1px solid var(--line)}
 #stylebar .sbh{flex:none;width:74px;font-size:12px;font-weight:600;line-height:1.35;color:var(--dim);display:flex;flex-direction:column;justify-content:center}
 #stylebar .sbh span{display:block;margin-top:4px;color:var(--text);font-weight:600}
-.spick{flex:1;min-width:0;display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:92px;gap:4px;overflow-x:auto;padding-bottom:4px}
+.spick{flex:1;min-width:0;display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:92px;gap:4px;overflow-x:auto;overflow-y:hidden;padding-bottom:7px;overscroll-behavior-x:contain;
+  scrollbar-width:thin;scrollbar-color:#4a4a62 transparent;
+  /* 左右にまだ演出があるときは端をうっすらぼかす（JS が .fl / .fr を付ける） */
+  --fl:0px;--fr:0px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%)}
+.spick.fl{--fl:28px}.spick.fr{--fr:28px}
+/* 下の欄のスクロールバー：細い丸いつまみ。触れると太く・明るく（Chrome / Edge） */
+.spick::-webkit-scrollbar{height:8px}
+.spick::-webkit-scrollbar-track{background:transparent;margin:0 2px}
+.spick::-webkit-scrollbar-thumb{background:#3e3e54;border-radius:8px;border:2px solid var(--panel);background-clip:padding-box}
+.spick:hover::-webkit-scrollbar-thumb{background-color:#5a5a78}
+.spick::-webkit-scrollbar-thumb:hover{background-color:var(--accent);border-width:1px}
+.spick::-webkit-scrollbar-thumb:active{background-color:var(--accent);border-width:1px}
+.spick::-webkit-scrollbar-button{display:none;width:0;height:0}
 .spick button{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:3px;font-size:11px;min-height:0;white-space:nowrap;overflow:hidden}
 .spick button span{overflow:hidden;text-overflow:ellipsis}
 .spick button.on{border-color:var(--accent);background:#40203a;box-shadow:0 0 0 1px var(--accent) inset}
@@ -164,7 +176,7 @@ td select{min-height:24px;padding:1px 4px;font-size:12px}
         <label class="hint">音量 <input type="range" id="vol" min="0" max="1" step="0.05"></label>
         <span id="audioName"></span>
         <span class="spacer"></span>
-        <span class="hint">クリックで「弾ける拍」に追加・左端（溜めの始まり）をドラッグで溜めの長さ・右クリックで削除　<kbd>1</kbd>〜<kbd>9</kbd> 再生位置に追加</span>
+        <span class="hint">クリックで「弾ける拍」に追加・左端（溜めの始まり）をドラッグで溜めの長さ・右クリックで削除　<kbd>1</kbd>〜<kbd>9</kbd> 再生位置に追加　下の欄はホイールで横スクロール</span>
       </div>
       <div id="stylebar">
         <div class="sbh">クリックで<br>置く演出<span id="defStyleName"></span></div>
@@ -276,7 +288,7 @@ const STYLES = [
   { key: 'Spotlight', jp: 'スポットライト', icon: '🔦', col: '#fff1b8', burst: 3, every: 2, lead: 0.2, tip: '溜め：細い光が揺れる → 太いスポットライトが照らして振れる' },
   { key: 'Spiral', jp: '渦', icon: '🌀', col: '#9fa8ff', burst: 3, every: 2, lead: 0.2, tip: '溜め：光の粒が渦を巻いて集まる → 渦がほどけて広がる' },
   { key: 'Glitch', jp: 'グリッチ', icon: '📺', col: '#7dffe0', burst: 1.5, every: 1, lead: 0, tip: '溜め：細いノイズが走る → 画面の端がガガッと乱れる' },
-  { key: 'Aurora', jp: 'オーロラ', icon: '🌌', col: '#7dffb0', burst: 4, every: 4, lead: 0.3, tip: '溜め：うっすら光の帯が現れる → オーロラが大きく揺らめく' },
+  { key: 'Aurora', jp: 'オーロラ', icon: '🌌', col: '#7dffb0', burst: 4, every: 4, lead: 0.3, loopOne: true, tip: '溜め：うっすら光の帯が現れる → オーロラが大きく揺らめく。ずっと：消えずに出続け、テンポに合わせてカーテンのように左右に揺れる（拍の頭で明るく、弾ける回で大きく）' },
   { key: 'Thunder', jp: '雷鳴', icon: '🌩️', col: '#c9b8ff', burst: 1.5, every: 1, lead: 0, tip: 'サビ向け（ずっと推奨）：枝分かれした太い雷が毎拍落ちて、端が白く光り 2回 光り返す' },
   { key: 'Strobe', jp: 'ストロボ', icon: '💥', col: '#ffffff', burst: 1.5, every: 1, lead: 0, tip: 'サビ向け（ずっと推奨）：毎拍 端がバンッと白く光って もう一度、横の光の線が内側へ走る' },
   { key: 'Plasma', jp: '放電', icon: '🔌', col: '#7de8ff', burst: 2, every: 1, lead: 0, tip: 'サビ向け（ずっと推奨）：端の光の点のあいだを電気がバチバチ飛び続け、拍の頭で内側の遠くまで飛ぶ' },
@@ -1569,20 +1581,31 @@ const FX = {
     fxLine(c, off, 0, off, h, Math.max(1.5, ew * 0.015), col(0), A * f * 0.7);
     fxLine(c, off * 2.5, 0, off * 2.5, h, Math.max(1.5, ew * 0.015), col(1), A * f * 0.7);
   },
-  Aurora(c, e) {
-    const { ew, h, P, k, f, A, col } = e, seg = 40;
-    const amp = k < 0 ? P : 1 + 0.5 * Math.exp(-k * 3), a = k < 0 ? A * 0.45 * P : A * f * (0.8 + 0.2 * Math.exp(-k * 3));
+  Aurora(c, e) { // ずっと：消えずに出続け、テンポに合わせてカーテンのように左右に揺れる（SideHypeGraphic.Aurora と同じ）
+    const { ew, h, P, k, f, A, col } = e, seg = 40, lp = !!e.loop && k >= 0, bd = e.beat || 0;
+    const bf = bd - Math.floor(bd), bp = lp ? Math.exp(-bf * 5) : 0, surge = lp ? Math.exp(-Math.max(0, e.t) * 2) : 0;
+    let amp, a;
+    if (k < 0) { amp = P; a = A * 0.45 * P; }
+    else if (lp) { amp = 1 + 0.3 * bp + 0.45 * surge; a = A * (0.72 + 0.18 * bp + 0.1 * surge); }
+    else { amp = 1 + 0.5 * Math.exp(-k * 3); a = A * f * (0.8 + 0.2 * Math.exp(-k * 3)); }
+    if (a <= 0.004) return;
+    const flow = lp ? bd * 0.5 * Math.PI : bd * 0.8;
     c.lineCap = 'round';
     for (let b = 0; b < 4; b++) {
-      const cc = col(b * 0.35);
+      const cc = col(b * 0.35), sw = lp ? Math.tanh(2.2 * Math.cos(Math.PI * (bd - 0.07 * b))) / Math.tanh(2.2) : 0;
       let px = 0, py = 0;
       for (let j = 0; j <= seg; j++) {
         const v = 0.05 + 0.9 * j / seg, y = h * v;
-        const x = ew * (0.15 + 0.22 * b) + Math.sin(v * Math.PI * 2 + e.beat * 0.8 + b * 1.7) * ew * 0.12 * amp;
+        let x = ew * (0.15 + 0.22 * b) + Math.sin(v * Math.PI * 2 + flow + b * 1.7) * ew * 0.12 * amp, rip = 0;
+        if (lp) {
+          x += sw * ew * (0.05 + 0.06 * v) * (1 + 0.5 * surge); // 上をつまんだカーテンのように、下ほど大きく揺れる
+          const d = (v - (bf * 1.3 - 0.1)) / 0.1; rip = Math.exp(-d * d) * (1 - bf); // 拍の頭から上→下へ流れる さざ波
+          x += rip * ew * 0.05 * Math.sin(b * 2.1 + 1);
+        }
         if (j > 0) {
-          const fade = Math.sin((v - 0.05) / 0.9 * Math.PI);
-          fxLine(c, px, py, x, y, ew * 0.3, cc, a * 0.18 * fade);
-          fxLine(c, px, py, x, y, ew * 0.08, cc, a * 0.3 * fade);
+          const fade = Math.sin((v - 0.05) / 0.9 * Math.PI), la = a * 0.3 * fade * (1 + 0.8 * rip);
+          fxLine(c, px, py, x, y, ew * 0.3, cc, la * 0.6);
+          fxLine(c, px, py, x, y, ew * 0.08, cc, la);
         }
         px = x; py = y;
       }
@@ -1793,7 +1816,7 @@ function cueLayers(cue, b) {
   const base = { style: cue.style, palette: cue.palette, intensity: cue.intensity, size: cue.size || 1, sizeY: cue.sizeY || cue.size || 1, side: cue.side, linger: lingerOf(cue), loop: isLoop(cue), weight: fadeAt(cue, b), beat: b };
   if (!isLoop(cue)) return [{ ...base, t: b - cue.b, charge: cue.charge }];
   const out = [], ev = everyOf(cue), lg = lingerOf(cue);
-  if (STYLES[cue.style].cont) { // バー・波：1つだけ。t は最後に弾けた拍から、最後の回の後は残る拍数かけて消える
+  if (STYLES[cue.style].cont || STYLES[cue.style].loopOne) { // バー・波・オーロラ：1つだけ。t は最後に弾けた拍から、最後の回の後は残る拍数かけて消える
     const last = lastPulseB(cue), n = Math.floor((Math.min(b, last) - cue.b) / ev + 1e-4);
     const tail = b > last ? clamp(1 - (b - last) / Math.max(0.05, lg), 0, 1) : 1;
     return [{ ...base, weight: base.weight * tail, t: b - (cue.b + n * ev), charge: 0 }];
@@ -1825,7 +1848,7 @@ function drawHypeScreen(c, w, h, layers, opts = {}) {
   c.save(); c.globalCompositeOperation = 'lighter';
   for (const L of layers) {
     const st = STYLES[L.style], fx = FX[st.key]; if (!fx) continue;
-    const D = st.burst, Lg = L.linger > 0 ? L.linger : D, contLoop = !!st.cont && L.loop;
+    const D = st.burst, Lg = L.linger > 0 ? L.linger : D, contLoop = !!(st.cont || st.loopOne) && L.loop;
     if (!contLoop && (L.t > Lg || (L.charge <= 0 && L.t < 0) || L.t < -L.charge)) continue;
     const k = standardTime(L.t, D, Lg) + (L.loop && L.t >= 0 && !st.cont ? st.lead || 0 : 0); // ずっと：動きの山を拍の頭に
     const P = k >= 0 ? 1 : L.charge > 0 ? clamp(1 + k / L.charge, 0, 1) : 1;
@@ -1910,6 +1933,37 @@ $('#stylePick').addEventListener('click', e => {
   document.querySelectorAll('#stylePick button').forEach(x => x.classList.toggle('on', +x.dataset.style === S.defStyle));
   $('#defStyleName').textContent = `${STYLES[S.defStyle].icon} ${STYLES[S.defStyle].jp}`;
 });
+
+// 下の欄：マウスホイール（縦）で横にスクロール。少しずつなめらかに動かす
+{
+  const sp = $('#stylePick');
+  let target = null, raf = 0;
+  const edges = () => {
+    const max = sp.scrollWidth - sp.clientWidth;
+    sp.classList.toggle('fl', sp.scrollLeft > 2);
+    sp.classList.toggle('fr', sp.scrollLeft < max - 2);
+  };
+  const step = () => {
+    const d = target - sp.scrollLeft;
+    if (Math.abs(d) < 0.5) { sp.scrollLeft = target; target = null; raf = 0; return; }
+    sp.scrollLeft += d * 0.25;
+    raf = requestAnimationFrame(step);
+  };
+  sp.addEventListener('wheel', e => {
+    const max = sp.scrollWidth - sp.clientWidth; if (max <= 0) return;
+    // 横ホイール・トラックパッドの横スワイプはそのまま、縦ホイールは横に変える
+    const dy = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : 0; if (!dy) return;
+    e.preventDefault();
+    const px = e.deltaMode === 1 ? dy * 40 : e.deltaMode === 2 ? dy * sp.clientWidth : dy;
+    target = Math.max(0, Math.min(max, (target ?? sp.scrollLeft) + px * 1.2));
+    if (!raf) raf = requestAnimationFrame(step);
+  }, { passive: false });
+  // つまみをドラッグしたときなどは なめらか移動を止めて追従
+  sp.addEventListener('pointerdown', () => { if (raf) cancelAnimationFrame(raf); raf = 0; target = null; });
+  sp.addEventListener('scroll', edges, { passive: true });
+  new ResizeObserver(edges).observe(sp);
+  requestAnimationFrame(edges);
+}
 
 renderStylePick();
 
