@@ -7,7 +7,7 @@
 <style>
 :root{
   --bg:#14141b;--panel:#1d1d27;--panel2:#262633;--line:#363648;--text:#e8e8f0;--dim:#9696ad;
-  --tech:#ff66aa;--power:#ff8a3d;--sync:#b98bff;--song:#7fd6a0;
+  --tech:#ff66aa;--power:#ff8a3d;--sync:#b98bff;--song:#7fd6a0;--hype:#ff6ec7;
 }
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI","Yu Gothic UI",Meiryo,sans-serif}
@@ -106,7 +106,7 @@ button.icon{width:38px;padding:0;font-size:16px}
 .mx .h.Easy{color:#7CF29A}.mx .h.Normal{color:#6CC8FF}.mx .h.Hard{color:#FFB347}.mx .h.Extra{color:#FF5C8A}
 .mx .lab{display:flex;align-items:center}
 .ptag{display:inline-block;font-weight:800;font-size:11px;letter-spacing:.04em;padding:3px 8px;border-radius:6px;color:#1a0a12;white-space:nowrap}
-.ptag.TECH{background:var(--tech)}.ptag.POWER{background:var(--power)}.ptag.SHIFTSYNC{background:var(--sync)}.ptag.SONG{background:var(--song)}
+.ptag.TECH{background:var(--tech)}.ptag.POWER{background:var(--power)}.ptag.SHIFTSYNC{background:var(--sync)}.ptag.SONG{background:var(--song)}.ptag.HYPE{background:var(--hype)}
 .mx .wide{grid-column:span 2}
 .tile{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:2px;text-align:left;min-height:64px;padding:7px 10px 7px 13px;border-radius:9px;border:1px solid #30303f;background:#1f1f2a;color:var(--text);cursor:pointer;overflow:hidden;transition:transform .1s,border-color .1s,opacity .15s,background .1s}
 .tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--st)}
@@ -262,6 +262,13 @@ th{color:var(--dim);font-weight:500;font-size:12px;background:#191922}
     <ul><li>曲名・作曲・歌い手・トップ画像・色・BPM・Offset</li><li>Unity の Drive Chart Sync で SongData に取り込む</li></ul>
     <div class="recent" id="recentSong"></div>
   </a>
+  <a class="card" href="HypeEditor.html" style="--c:var(--hype)" data-key="5">
+    <div class="ttl"><h2>HYPE <b>Editor</b></h2><kbd>5</kbd></div>
+    <canvas id="cvHype"></canvas>
+    <p>曲の盛り上がりで画面の左右の端に出す「溜めて弾ける」演出（<code>SideHypeChart</code>）。ペンライト・照明・衝撃波・光の粒・花火・紙吹雪。難易度に関係なく1曲に1つ（無くてもよい）。</p>
+    <ul><li>弾ける拍と溜めの長さ（連打ノーツと同じ帯）</li><li>色・強さ・現在/未来の画面・左右</li></ul>
+    <div class="recent" id="recentHype"></div>
+  </a>
 </main>
 <section id="board">
   <div class="bhead">
@@ -298,6 +305,7 @@ th{color:var(--dim);font-weight:500;font-size:12px;background:#191922}
       <label><input type="checkbox" class="aopt" data-diff="Extra" checked>Extra</label>
       <span class="dim">/</span>
       <label><input type="checkbox" class="aopt" data-part="SHIFTSYNC" checked>SHIFT/SYNC</label>
+      <label><input type="checkbox" class="aopt" data-part="HYPE" title="両端の演出（曲によっては無しでもよい）">HYPE</label>
       <label><input type="checkbox" class="aopt" data-part="SONG" checked>SONG</label>
     </span>
     <button class="ghost" id="aReload" title="音源フォルダを読み直す">↻ 更新</button>
@@ -331,6 +339,10 @@ recent('ms2026.powerChartEditor.v1', document.getElementById('recentPower'), c =
   try { s = JSON.parse(localStorage.getItem('ms2026.songEditor.v1')); } catch (e) { }
   const g = s && s.song;
   document.getElementById('recentSong').innerHTML = (g && (g.name || g.title) ? `前回 <b>${(g.title || g.name).replace(/[<>&]/g, '')}</b>　譜面 ${[...(g.powerCharts || []), ...(g.techCharts || [])].filter(Boolean).length}/8` : '前回の内容なし') + '<span class="open">開く →</span>';
+  let hy = null;
+  try { hy = JSON.parse(localStorage.getItem('ms2026.hypeEditor.v1')); } catch (e) { }
+  const h = hy && hy.chart;
+  document.getElementById('recentHype').innerHTML = (h ? `前回 <b>${(h.name || '').replace(/[<>&]/g, '')}</b>　演出 ${(h.cues || []).length} 個` : '前回の内容なし') + '<span class="open">開く →</span>';
   document.getElementById('recentSync').innerHTML = (c ? `前回 <b>${(c.name || '').replace(/[<>&]/g, '')}</b>　Time Shift ${(c.timeShiftBeats || []).length} / Sync ${(c.syncCues || []).length}` : '前回の内容なし') + '<span class="open">開く →</span>';
 })();
 document.addEventListener('keydown', e => {
@@ -426,7 +438,30 @@ function drawSong(c, w, h, t) {
   c.fillStyle = on ? 'rgba(185,139,255,.35)' : 'rgba(255,255,255,.05)'; c.strokeStyle = on ? '#b98bff' : 'rgba(255,255,255,.12)';
   c.beginPath(); c.roundRect ? c.roundRect(x0 + 3, y, cw * 4 - 6, ch, 6) : c.rect(x0 + 3, y, cw * 4 - 6, ch); c.fill(); c.stroke();
 }
-const cards = [[document.getElementById('cvTech'), drawTech], [document.getElementById('cvPower'), drawPower], [document.getElementById('cvSync'), drawSync], [document.getElementById('cvSong'), drawSong]];
+function drawHype(c, w, h, t) {
+  c.clearRect(0, 0, w, h);
+  // 左右の端で「溜めて弾ける」を4拍周期で
+  const cyc = 4, p = (t * 1.2) % cyc, charge = 2.5, cols = ['#ff6ec7', '#4df2ff', '#ffd24a', '#b98bff'];
+  for (const side of [0, 1]) {
+    const x0 = side ? w : 0, dir = side ? -1 : 1;
+    for (let i = 0; i < 7; i++) {
+      const y = h * (0.15 + i * 0.12), col = cols[i % 4];
+      let len, a;
+      if (p < charge) { len = 10 + 30 * (p / charge); a = 0.2 + 0.4 * (p / charge) + 0.1 * Math.sin(t * 40 + i); }
+      else { const k = p - charge; len = 40 + 70 * Math.min(1, k * 4) * Math.exp(-k * 1.5); a = Math.exp(-k * 1.8); }
+      const g = c.createLinearGradient(x0, 0, x0 + dir * len, 0);
+      g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+      c.globalAlpha = Math.max(0, Math.min(1, a)); c.fillStyle = g; c.fillRect(Math.min(x0, x0 + dir * len), y - 3, len, 6);
+    }
+    if (p >= charge) { const k = p - charge; c.globalAlpha = Math.exp(-k * 4) * 0.5; c.fillStyle = '#fff'; c.fillRect(side ? w - 26 : 0, 0, 26, h); }
+  }
+  c.globalAlpha = 1;
+  c.font = '700 13px Segoe UI, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = p < charge ? 'rgba(255,255,255,.5)' : '#ff6ec7';
+  c.fillText(p < charge ? `溜め… ${Math.ceil(charge - p)}` : '弾ける！', w / 2, h / 2);
+  c.textAlign = 'left';
+}
+const cards = [[document.getElementById('cvTech'), drawTech], [document.getElementById('cvPower'), drawPower], [document.getElementById('cvSync'), drawSync], [document.getElementById('cvSong'), drawSong], [document.getElementById('cvHype'), drawHype]];
 let ctxs = [];
 function resize() { ctxs = cards.map(([cv]) => setup(cv)); }
 addEventListener('resize', resize); resize();

@@ -153,11 +153,12 @@ window.Tempo = (function () {
 
   /**
    * アセット名の決まり（ボードと同じ）から曲の SongData のアセット名を出す
-   * ShiftSync_曲 → SongData_曲、TechChart_曲_難易度 / PowerChart_曲_難易度 → SongData_曲
+   * ShiftSync_曲 / Hype_曲 → SongData_曲、TechChart_曲_難易度 / PowerChart_曲_難易度 → SongData_曲
    */
   function songAssetByName(part, asset) {
     const a = String(asset || '');
     const m = part === 'SHIFTSYNC' ? a.match(/^ShiftSync_(.+)$/i)
+      : part === 'HYPE' ? a.match(/^Hype_(.+)$/i)
       : part === 'TECH' ? a.match(/^TechChart_(.+)_[^_]+$/i)
       : part === 'POWER' ? a.match(/^PowerChart_(.+)_[^_]+$/i) : null;
     return m ? 'SongData_' + m[1] : null;

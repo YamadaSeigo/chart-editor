@@ -17,9 +17,9 @@
   const ST_JP = Object.fromEntries(STATUS);
   const DIFFS = ['Easy', 'Normal', 'Hard', 'Extra'];
   const CHART_PARTS = ['POWER', 'TECH'];          // 難易度ごとに作る
-  const SONG_PARTS = ['SHIFTSYNC', 'SONG'];       // 曲に1つ
-  const PART_JP = { POWER: 'POWER', TECH: 'TECH', SHIFTSYNC: 'SHIFT/SYNC', SONG: 'SONG' };
-  const EDITOR = { TECH: 'TechChartEditor.html', POWER: 'PowerChartEditor.html', SHIFTSYNC: 'ShiftSyncEditor.html', SONG: 'SongEditor.html' };
+  const SONG_PARTS = ['SHIFTSYNC', 'HYPE', 'SONG'];       // 曲に1つ
+  const PART_JP = { POWER: 'POWER', TECH: 'TECH', SHIFTSYNC: 'SHIFT/SYNC', HYPE: 'HYPE', SONG: 'SONG' };
+  const EDITOR = { TECH: 'TechChartEditor.html', POWER: 'PowerChartEditor.html', SHIFTSYNC: 'ShiftSyncEditor.html', HYPE: 'HypeEditor.html', SONG: 'SongEditor.html' };
   const LIVE_MS = 3 * 60 * 1000; // エディタは1分ごとに知らせるので、3分以内なら「編集中」
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const lc = s => String(s ?? '').toLowerCase();
@@ -117,6 +117,7 @@
   const clean = s => String(s).replace(/[^\w-]+/g, '');
   function assetName(part, song, diff) {
     if (part === 'SHIFTSYNC') return `ShiftSync_${clean(song)}`;
+    if (part === 'HYPE') return `Hype_${clean(song)}`;
     if (part === 'SONG') return `SongData_${clean(song)}`;
     return `${part === 'TECH' ? 'TechChart' : 'PowerChart'}_${clean(song)}_${diff}`;
   }
@@ -125,6 +126,7 @@
   const driveFile = r => r.asset ? DriveCharts.find(charts, r.part, r.asset) : null;
   function driveWhat(f) {
     if (f.part === 'SHIFTSYNC') return f.shifts != null ? `TS ${f.shifts}・SA ${f.cues}` : `${f.notes} 個`;
+    if (f.part === 'HYPE') return `演出 ${f.notes} 個`;
     if (f.part === 'SONG') return f.charts != null ? `譜面 ${f.charts}/8` : `${f.notes} 個`;
     return `${f.notes} ノーツ`;
   }
@@ -162,7 +164,7 @@
       g.mine = g.rows.some(r => me() && r.assignee === me());
       g.due = g.rows.filter(r => r.status !== 'done' && r.due).map(r => String(r.due).slice(0, 10)).sort()[0] || '';
       g.audio = DriveAudio.find(audio, g.song);
-      const want = [...CHART_PARTS.flatMap(p => DIFFS.map(d => [p, d])), ...SONG_PARTS.map(p => [p, ''])];
+      const want = [...CHART_PARTS.flatMap(p => DIFFS.map(d => [p, d])), ...SONG_PARTS.filter(p => p !== 'HYPE').map(p => [p, ''])]; // HYPE（両端の演出）は無くてもよい
       g.missing = want.filter(([p, d]) => !g.rows.some(r => r.part === p && (isSongPart(p) || r.difficulty === d)));
     }
     return [...map.values()];
@@ -211,7 +213,8 @@
     const body = `<div class="sbody"><div class="mx">
         <span></span>${DIFFS.map(d => `<span class="h ${d}">${d}</span>`).join('')}
         ${CHART_PARTS.map(p => `<span class="lab"><span class="ptag ${p}">${p}</span></span>${DIFFS.map(d => tile(g, p, d)).join('')}`).join('')}
-        <span class="lab dim" title="曲に1つ：SHIFT/SYNC＝Time Shift / Sync Action、SONG＝SongData（譜面と SHIFT/SYNC をまとめたもの）">曲全体</span>${tile(g, 'SHIFTSYNC', '', true)}${tile(g, 'SONG', '', true)}
+        <span class="lab dim" title="曲に1つ：SHIFT/SYNC＝Time Shift / Sync Action、HYPE＝両端の演出、SONG＝SongData（譜面と SHIFT/SYNC・HYPE をまとめたもの）">曲全体</span>${tile(g, 'SHIFTSYNC', '', true)}${tile(g, 'SONG', '', true)}
+        <span></span>${tile(g, 'HYPE', '', true)}
       </div></div>`;
     return `<div class="song expanded${g.complete ? ' complete' : ''}">${head}${body}</div>`;
   }
@@ -240,7 +243,7 @@
     renderAudio();
     renderCheck();
     // エディタのカードにも「いま編集中」を出す
-    for (const [part, id] of [['TECH', 'recentTech'], ['POWER', 'recentPower'], ['SHIFTSYNC', 'recentSync'], ['SONG', 'recentSong']]) {
+    for (const [part, id] of [['TECH', 'recentTech'], ['POWER', 'recentPower'], ['SHIFTSYNC', 'recentSync'], ['HYPE', 'recentHype'], ['SONG', 'recentSong']]) {
       const el = $(id); if (!el) continue;
       el.querySelector('.live')?.remove();
       const who = rows.filter(r => r.part === part && isLive(r));
@@ -331,7 +334,7 @@
       ? `<a class="dv${f.notes ? '' : ' zero'}" href="${esc(f.url)}" target="_blank" rel="noopener" title="ドライブで開く（${esc(f.path)}${esc(f.name)}）">☁ ${esc(driveWhat(f))}・${esc(DriveCharts.fmtDate(f.updated))}${f.savedBy ? ' ' + esc(f.savedBy) : ''}</a>`
       : '<span class="dv" title="ドライブにまだありません">☁ 未保存</span>';
     const when = r.updatedAt ? `更新 ${esc(DriveCharts.fmtDate(r.updatedAt))}${r.updatedBy ? ' ' + esc(r.updatedBy) : ''}` : '';
-    const color = { TECH: 'var(--tech)', POWER: 'var(--power)', SHIFTSYNC: 'var(--sync)', SONG: 'var(--song)' }[r.part] || 'var(--line)';
+    const color = { TECH: 'var(--tech)', POWER: 'var(--power)', SHIFTSYNC: 'var(--sync)', HYPE: 'var(--hype)', SONG: 'var(--song)' }[r.part] || 'var(--line)';
     rowDlg.innerHTML = `<div class="dh"><span class="ptag ${esc(r.part)}">${esc(PART_JP[r.part] || r.part)}</span>
         <h3>${esc(r.song)}${r.difficulty && !isSongPart(r.part) ? ` <span class="dim" style="font-size:14px">${esc(r.difficulty)}</span>` : ''}</h3>
         <button class="ghost icon" data-x title="閉じる">✕</button></div>
@@ -492,7 +495,7 @@
     };
     $('aPick').innerHTML = `<span></span>${DIFFS.map(d => `<span class="dim" style="text-align:center">${d}</span>`).join('')}`
       + CHART_PARTS.map(p => `<span><span class="ptag ${p}">${p}</span></span>${DIFFS.map(d => box(p, d, d)).join('')}`).join('')
-      + `<span class="dim">曲全体</span>${box('SHIFTSYNC', '', 'SHIFT/SYNC', true)}${box('SONG', '', 'SONG', true)}`;
+      + `<span class="dim">曲全体</span>${box('SHIFTSYNC', '', 'SHIFT/SYNC', true)}${box('SONG', '', 'SONG', true)}<span></span>${box('HYPE', '', 'HYPE（演出）', true)}`;
     const n = $('aPick').querySelectorAll('input:checked:not(:disabled)').length;
     $('aInfo').textContent = song ? `${n} 件を追加` : '';
     $('aOk').disabled = !song || !n;
@@ -524,7 +527,7 @@
   }
   // アセット名「TechChart_曲名_Hard」「ShiftSync_曲名」「SongData_曲名」から曲名と難易度を推測する（ボードにないファイルを追加するとき）
   function guess(f) {
-    const m = f.asset.match(/^(?:TechChart|PowerChart)_(.+)_(Easy|Normal|Hard|Extra)$/i) || f.asset.match(/^(?:ShiftSync|SongData)_(.+)$/i);
+    const m = f.asset.match(/^(?:TechChart|PowerChart)_(.+)_(Easy|Normal|Hard|Extra)$/i) || f.asset.match(/^(?:ShiftSync|Hype|SongData)_(.+)$/i);
     const base = f.part === 'SONG' && f.title ? f.title : m ? m[1] : f.asset;
     const a = audio.find(x => DriveAudio.norm(DriveAudio.songOf(x.name)) === DriveAudio.norm(m ? m[1] : base));
     const part = f.part || 'TECH';

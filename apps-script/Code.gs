@@ -6,7 +6,8 @@
  * 音源フォルダ（AUDIO_FOLDER_ID）の中の音声ファイルの一覧と中身も返す（ページから音源を直接読み込むため）。
  * ノーツ保存フォルダ（NOTES_FOLDER_ID）に、エディタで作った譜面（.asset）を保存・一覧・読み込みする。
  * Time Shift / Sync Action の拍（ShiftSyncChart の .asset）は専用のフォルダ（SHIFTSYNC_FOLDER_ID）に保存する（パート名は SHIFTSYNC）。
- * 曲（SongData の組み合わせ。どの譜面・SHIFTSYNC を使うかをアセット名で持つ JSON）は SONG_FOLDER_ID に保存する（パート名は SONG）。
+ * 画面の両端の演出（SideHypeChart の .asset）は、ノーツ保存フォルダの中の HYPE フォルダに保存する（パート名は HYPE）。
+ * 曲（SongData の組み合わせ。どの譜面・SHIFTSYNC・HYPE を使うかをアセット名で持つ JSON）は SONG_FOLDER_ID に保存する（パート名は SONG）。
  * いらなくなった譜面はゴミ箱フォルダ（TRASH_FOLDER_ID）へ移す（Google ドライブのゴミ箱ではなく、普通のフォルダ。消えないので戻せる）。
  * 設定方法は BOARD_SETUP.md を参照。
  */
@@ -14,9 +15,10 @@
 const AUDIO_FOLDER_ID = '12SSJ2qgAaitkxpuXNrYUMcT1_6AIrxLT';
 const AUDIO_EXT = /\.(mp3|wav|ogg|m4a|aac|flac|opus|webm)$/i;
 const AUDIO_CHUNK = 6 * 1024 * 1024; // 1回で返す大きさ（base64 にすると約 8MB）
-// ノーツ（.asset）を保存する Google ドライブのフォルダ。中に TECH / POWER のフォルダを作って分けて保存する
+// ノーツ（.asset）を保存する Google ドライブのフォルダ。中に TECH / POWER / HYPE のフォルダを作って分けて保存する
 const NOTES_FOLDER_ID = '10ugDZ9dDHFa9-Q3CwKn8Z6v_aOJqW1xI';
-const PARTS = ['TECH', 'POWER'];
+const HYPE = 'HYPE';
+const PARTS = ['TECH', 'POWER', HYPE];
 // Time Shift / Sync Action（ShiftSyncChart）を保存する Google ドライブのフォルダ。パート名は SHIFTSYNC
 const SHIFTSYNC_FOLDER_ID = '1q7bq6uNX7Kvt0WWNdnjr8Wm3RXxGkgLY';
 const SHIFTSYNC = 'SHIFTSYNC';
@@ -112,6 +114,7 @@ function chartInfo_(text) {
     const shifts = shiftBeatCount_(text), cues = (text.match(/^\s*-\s*beat:/gm) || []).length;
     return { part: SHIFTSYNC, notes: shifts + cues, shifts: shifts, cues: cues };
   }
+  if (/App\.SideHypeChart/.test(text)) return { part: HYPE, notes: (text.match(/^\s*-\s*beat:/gm) || []).length };
   const part = /App\.PowerChart/.test(text) ? 'POWER' : /App\.NotesRecord/.test(text) ? 'TECH' : '';
   const notes = (text.match(part === 'POWER' ? /^\s*-\s*beat:/gm : /^\s*-\s*spawnTime:/gm) || []).length;
   return { part, notes };
@@ -123,8 +126,8 @@ function songInfo_(text) {
   try { o = JSON.parse(text); } catch (e) { return null; }
   if (!o || o.format !== 'ms2026-song') return null;
   const charts = [].concat(o.powerCharts || [], o.techCharts || []).filter(Boolean).length;
-  return { part: SONG, notes: charts + (o.shiftSync ? 1 : 0), charts: charts, title: String(o.title || ''), vocal: String(o.vocal || ''),
-    hasShiftSync: !!o.shiftSync, hasJacket: /^data:image\//.test(o.jacket || '') };
+  return { part: SONG, notes: charts + (o.shiftSync ? 1 : 0) + (o.hype ? 1 : 0), charts: charts, title: String(o.title || ''), vocal: String(o.vocal || ''),
+    hasShiftSync: !!o.shiftSync, hasHype: !!o.hype, hasJacket: /^data:image\//.test(o.jacket || '') };
 }
 /** ShiftSyncChart の timeShiftBeats の数（「  - 45」の行） */
 function shiftBeatCount_(text) {
@@ -156,7 +159,7 @@ function fileInfo_(f, path, known) {
   return {
     id: id, name: f.getName(), asset: f.getName().replace(/\.[^.]+$/, ''), path: path,
     part: info.part || (SAVE_PARTS.indexOf(path.split('/')[0]) >= 0 ? path.split('/')[0] : ''), notes: info.notes,
-    shifts: info.shifts, cues: info.cues, charts: info.charts, title: info.title, vocal: info.vocal, hasShiftSync: info.hasShiftSync, hasJacket: info.hasJacket,
+    shifts: info.shifts, cues: info.cues, charts: info.charts, title: info.title, vocal: info.vocal, hasShiftSync: info.hasShiftSync, hasHype: info.hasHype, hasJacket: info.hasJacket,
     size: f.getSize(), updated: updated.toISOString(), savedBy: f.getDescription() || '', url: f.getUrl(),
   };
 }
@@ -299,7 +302,7 @@ function doPost(e) {
     switch (req.action) {
       case 'add':
       case 'addMany': {
-        // 同じマス（パート × 曲 × 難易度。SHIFTSYNC・SONG は難易度なし）がもうあれば足さない。
+        // 同じマス（パート × 曲 × 難易度。SHIFTSYNC・HYPE・SONG は難易度なし）がもうあれば足さない。
         // 「追加」を続けて押したときや、二人が同時に追加したときに同じ行が2つできないように
         const have = {};
         rows.forEach(r => { have[cellKey_(r)] = true; });
@@ -377,7 +380,7 @@ function doPost(e) {
 function cellKey_(r) {
   const part = String(r.part || '');
   const song = String(r.song || '').toLowerCase().replace(/[\s_\-・.]+/g, '');
-  const diff = (part === SHIFTSYNC || part === SONG) ? '' : String(r.difficulty || '');
+  const diff = (part === SHIFTSYNC || part === HYPE || part === SONG) ? '' : String(r.difficulty || '');
   return part + '|' + song + '|' + diff;
 }
 
