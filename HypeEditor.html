@@ -1220,16 +1220,24 @@ const FX = {
   },
   // バー・波（SideHypeGraphic.Bars / Wave と同じ）。音の帯の強さは hypeBands()
   Bars(c, e) {
-    const { ew, h, A, col, side } = e, [env, kick] = contEnvelope(e), lv = hypeBands(e.beat);
+    const { ew, h, A, col, side } = e, lv = hypeBands(e.beat);
     const rows = BANDS, blocks = 8, m = h * 0.04, rowH = (h - m * 2) / rows, half = rowH * 0.25, cell = ew * 1.25 / blocks, bw = cell * 0.78;
+    let [env, kick] = contEnvelope(e), slide = 0, fade = 1;
+    const litOf = band => Math.ceil(clamp((0.06 + lv[band]) * env * (1 + 0.35 * kick), 0, 1) * blocks - 0.05);
+    // 弾けたあと：長さを残したまま端の外へはけていき、だんだん薄くなって消える（SideHypeGraphic.Bars と同じ）
+    if (!e.loop && e.k >= 0) {
+      const o = 1 - e.f; env = 0.35 + 0.65 * e.f;
+      let maxLit = 0; for (let i = 0; i < rows; i++) maxLit = Math.max(maxLit, litOf(side === 0 ? i : rows - 1 - i));
+      slide = (maxLit * cell + ew * 0.06) * o * o; fade = Math.sqrt(e.f);
+    }
     for (let i = 0; i < rows; i++) {
-      const band = side === 0 ? i : rows - 1 - i;
-      const level = clamp((0.06 + lv[band]) * env * (1 + 0.35 * kick), 0, 1), lit = Math.ceil(level * blocks - 0.05);
+      const band = side === 0 ? i : rows - 1 - i, lit = litOf(band);
       const cy = h - m - (i + 0.5) * rowH, base = col((i % 2) + i * 0.07);
       for (let b = 0; b < lit && b < blocks; b++) {
-        const cc = b === lit - 1 ? base.map(v => v + (255 - v) * 0.35) : base, x0 = b * cell + (cell - bw) * 0.5;
-        c.fillStyle = rgba(cc, A * 0.9); c.fillRect(x0, cy - half, bw, half * 2);
-        glow(c, x0 + bw / 2, cy, bw * 0.9, cc, A * 0.25);
+        const cc = b === lit - 1 ? base.map(v => v + (255 - v) * 0.35) : base, x0 = b * cell + (cell - bw) * 0.5 - slide;
+        if (x0 + bw < 0) continue; // 端の外へ出きったブロック
+        c.fillStyle = rgba(cc, A * 0.9 * fade); c.fillRect(x0, cy - half, bw, half * 2);
+        glow(c, x0 + bw / 2, cy, bw * 0.9, cc, A * 0.25 * fade);
       }
     }
   },
