@@ -197,7 +197,7 @@ td select{min-height:24px;padding:1px 4px;font-size:12px}
   <h2>HYPE Editor</h2>
   <p>曲の盛り上がりの瞬間に、ゲーム画面の左右の端で出す演出（ペンライト・照明・衝撃波・花火・バー・波・ハート・稲妻・オーロラなど 20 種類）を配置し、
     Unity の <code>SideHypeChart</code>（<code>Assets/WorkSpace/Scripts/InGame/SyncShift/SideHypeChart.cs</code>）の .asset として保存します。
-    難易度に関係なく1曲に1つで、SONG Editor（<code>SongData</code>）の「両端の演出」で選びます。<b>選んでいない曲では演出は出ません。</b></p>
+    難易度に関係なく1曲に1つで、SONG Editor（<code>SongData</code>）の「両端の演出」で選びます。<b>選んでいない曲では、ゲームは曲のあいだ両端に「バー」を出します。</b></p>
   <h4>タイムライン</h4>
   <ul>
     <li>演出はすべて1本の行に置きます。空いているところをクリックすると、<b>下の欄</b>で選んだ演出がその拍で<b>弾ける</b>ように置かれます（出し方・溜めなどは右の「クリックで置く演出の設定」）。</li>
@@ -205,7 +205,7 @@ td select{min-height:24px;padding:1px 4px;font-size:12px}
     <li>波形の下の帯に、曲の <b>Time Shift</b>（水色：準備〜入れ替え）と <b>Sync Action</b>（紫：制限時間）を出します。曲の SongData が使っている SHIFT/SYNC をドライブから読みます（名前が「Hype_曲名」なら「ShiftSync_曲名」も探す）。ヘッダーの ⇄ で読み直し、ShiftSyncChart の .asset をドロップしても表示できます。</li>
     <li>出し方は2つ：<b>溜めて弾ける</b>（1回の盛り上がり）と <b>拍に合わせてずっと</b>（通常のにぎやかし。区間のあいだ「何拍ごと」に小さく弾け続ける）。右の「クリックで置く演出の設定」の「出し方」で置くものを選び、置いた後も右のパネルで変えられます。「ずっと」の帯は右端をドラッグで長さ、◆ は弾ける拍です。</li>
     <li>帯の右端（消え終わり）をドラッグすると「残る」長さ（弾けてから消え終わるまで）を変えられます。弾けた直後の動きの速さはそのままで、その後の光の残り・舞い落ちが伸び縮みします。右のパネルで空にすると演出ごとの標準に戻ります。</li>
-    <li>右上の「演出のイメージ」で見た目を確かめられます（再生位置に演出があればその瞬間、なければ選んでいる演出をくり返し）。</li>
+    <li>右上の「演出のイメージ」に、再生位置で出ている演出をゲームのように表示します（何もないところでは何も出ません）。演出ごとの見た目は下の欄のボタンでくり返し見られます。</li>
     <li>帯は POWER の連打と同じ見方です：<b>左端 = 溜めの始まり</b>、<b>◆ = 弾ける拍</b>、その後ろの薄い部分 = 消えるまで。</li>
     <li>帯の左端をドラッグ → 溜めの長さ。帯・◆をドラッグ → 移動（溜めの長さはそのまま）。演出の種類は右のパネルで変えられます。</li>
     <li>上のルーラー・波形をクリック／ドラッグで再生位置を移動。ホイールで横スクロール、Ctrl+ホイールで拡大縮小。</li>
@@ -1489,23 +1489,12 @@ function fitCanvas(cv) {
 const loopBeat = () => performance.now() / 1000 * TM().bpmAt(0) / 60;
 let pvCapText = '', lastTimeText = '';
 function drawPreviews(t) {
-  // 大きいプレビュー：再生位置に演出があればその瞬間、なければ選んでいる演出（なければ「クリックで置く演出」）をくり返し
+  // 大きいプレビュー：再生位置に演出があればその瞬間。なければ何も出さない（ゲームと同じ。演出ごとの見た目は下の欄のボタンで見られる）
   const pv = fitCanvas($('#pv'));
   if (pv) {
     const b = bOfT(t), here = S.cues.filter(cue => b >= startB(cue) && b <= endB(cue));
-    let layers, cap;
-    if (here.length) {
-      layers = here.flatMap(cue => cueLayers(cue, b));
-      cap = `再生位置：${here.map(cue => STYLES[cue.style].jp).join('＋')}`;
-    } else {
-      const sel = selected()[0], src = sel || defCue();
-      // 溜めの始まり〜消え終わり＋少し休み をくり返す
-      const cyc = endB(src) - startB(src) + 1.5, vb = startB(src) + loopBeat() % cyc, tb = vb - src.b;
-      layers = cueLayers(src, vb);
-      const what = isLoop(src) ? (vb <= endB(src) ? `♪ ${r3(everyOf(src))}拍ごと` : '…') : tb < 0 ? `溜め… ${(-tb).toFixed(1)}` : tb <= lingerOf(src) ? '弾ける！' : '…';
-      cap = `${sel ? '選んでいる演出' : 'クリックで置く演出'}：${STYLES[src.style].icon} ${STYLES[src.style].jp}（${what}）`;
-      if (src.screen) cap += `・${SCREENS[src.screen]}`;
-    }
+    const layers = here.flatMap(cue => cueLayers(cue, b));
+    const cap = here.length ? `再生位置：${here.map(cue => STYLES[cue.style].jp).join('＋')}` : '再生位置に演出はありません';
     drawHypeScreen(pv.c, pv.w, pv.h, layers);
     if (cap !== pvCapText) { pvCapText = cap; $('#pvCap').textContent = cap; }
   }
@@ -1632,7 +1621,7 @@ function refreshPanels() {
         <td><span class="chip"><i style="background:${STYLES[c.style].col}"></i>${esc(STYLES[c.style].jp)}${isLoop(c) ? ' ♪' : ''}</span></td>
         <td class="t" title="${isLoop(c) ? `拍に合わせてずっと：${r3(c.length)}拍のあいだ ${r3(everyOf(c))}拍ごと` : '溜め'}">${isLoop(c) ? `ずっと${r3(c.length)}` : `${r3(c.charge)}拍`}</td><td class="t"${c.linger > 0 ? '' : ' style="color:var(--dim)"'}>${r3(lingerOf(c))}拍</td><td class="t">${fmtTime(tOfB(c.b))}</td>
         <td><button class="x" data-del="${c.id}" title="削除">×</button></td></tr>`).join('')}</table>`
-    : '<div class="empty">まだありません。タイムラインの行をクリックするか <kbd>1</kbd>〜<kbd>6</kbd> で追加。何も置かなければゲームでは演出は出ません</div>';
+    : '<div class="empty">まだありません。タイムラインの行をクリックするか <kbd>1</kbd>〜<kbd>9</kbd> で追加。曲に選ばれていて何も置かなければ、ゲームでは演出は出ません</div>';
   refreshInspector();
   refreshWarnings();
 }

@@ -165,7 +165,7 @@ pre{background:#12121a;border:1px solid var(--line);border-radius:8px;padding:10
       <div class="cell" id="ssCell" style="max-width:420px"></div>
     </section>
     <section>
-      <h3>両端の演出 <span class="sub">HYPE Editor でドライブに保存したもの（溜めて弾ける演出。選ばなければ演出なし）</span></h3>
+      <h3>両端の演出 <span class="sub">HYPE Editor でドライブに保存したもの（選ばなければ、曲のあいだ両端にバーを出す）</span></h3>
       <div class="cell" id="hypeCell" style="max-width:420px"></div>
     </section>
     <section id="checks"><h3>チェック</h3><div id="checkBody"></div></section>
@@ -212,7 +212,7 @@ function toJSONObj() {
     format: 'ms2026-song', version: 1, name: S.name, title: nfc(S.title), artist: nfc(S.artist), vocal: nfc(S.vocal), color: S.color,
     bpm: S.bpm, bpmChanges: Tempo.normalize(S.bpmChanges), offset: S.offset, audio: S.audio,
     powerCharts: S.powerCharts.slice(0, 4), techCharts: S.techCharts.slice(0, 4), shiftSync: S.shiftSync,
-    // 両端の演出（SideHypeChart のアセット名）。空なら演出なし
+    // 両端の演出（SideHypeChart のアセット名）。空ならゲームでは両端にバー（SideHypeDirector.defaultBars）
     hype: S.hype,
     // ジャケットは画像そのもの（data URL。PNG か JPEG の base64）。Unity では Texture2D.LoadImage で読める
     jacket: S.jacket,
@@ -497,7 +497,7 @@ function renderChecks() {
   });
   if (!S.shiftSync) out.push(['info', 'Time Shift / Sync Action が選ばれていません（この曲ではどちらも出ません）']);
   else if (!filesOf('SHIFTSYNC').some(f => lc(f.asset) === lc(S.shiftSync))) out.push(['warn', `Time Shift / Sync Action「${S.shiftSync}」がドライブにありません`]);
-  if (!S.hype) out.push(['info', '両端の演出が選ばれていません（この曲では演出は出ません）']);
+  if (!S.hype) out.push(['info', '両端の演出が選ばれていません（この曲では曲のあいだ両端にバーを出します）']);
   else if (!filesOf('HYPE').some(f => lc(f.asset) === lc(S.hype))) out.push(['warn', `両端の演出「${S.hype}」がドライブにありません`]);
   $('#checkBody').innerHTML = out.length ? `<ul>${out.map(([lv, t]) => `<li class="${lv}">${esc(t)}</li>`).join('')}</ul>` : '<div class="ok">✓ 問題は見つかりませんでした</div>';
 }
