@@ -287,6 +287,8 @@ const isLoop = c => c.kind === 1;                   // 拍に合わせてずっ�
 const everyOf = c => Math.max(0.25, c.every > 0 ? c.every : STYLES[c.style].every); // ずっと：何拍ごと
 // 弾けてから消えるまで（0 = 標準。ずっと：1回ごと、標準は次の次の拍の手前まで）
 const lingerOf = c => c.linger > 0 ? c.linger : isLoop(c) ? Math.min(STYLES[c.style].burst, everyOf(c) * 1.5) : STYLES[c.style].burst;
+/** ずっと：入り・終わりのフェードの濃さ 0〜1（SideHype.Cue.FadeAt と同じ）。溜めて弾けるは 1 */
+const fadeAt = (c, b) => !isLoop(c) ? 1 : (c.fadeIn > 0 ? clamp((b - c.b) / c.fadeIn, 0, 1) : 1) * (c.fadeOut > 0 ? clamp((endB(c) - b) / c.fadeOut, 0, 1) : 1);
 const lastPulseB = c => c.b + Math.max(0, Math.ceil(Math.max(0, c.length) / everyOf(c) - 1e-4) - 1) * everyOf(c); // ずっと：最後に弾ける拍
 const loopEndB = c => c.b + Math.max(0.25, c.length);  // ずっと：続ける区間の終わり
 const startB = c => isLoop(c) ? c.b : c.b - c.charge; // 溜めの始まり（ずっと：始まり）
@@ -305,7 +307,8 @@ function makeCue(b, style, o = {}) {
   return { id: nextId++, b: Math.max(0, r6(b)), charge: Math.max(0, r6(o.charge ?? S.defCharge)), style: clamp(style | 0, 0, STYLES.length - 1),
     palette: clamp((o.palette ?? S.defPalette) | 0, 0, PALETTES.length - 1), intensity: clamp(+(o.intensity ?? S.defIntensity) || 0.7, 0.05, 1),
     screen: clamp((o.screen ?? 0) | 0, 0, 2), side: clamp((o.side ?? 0) | 0, 0, 2), linger: Math.max(0, r6(+(o.linger ?? S.defLinger) || 0)),
-    kind: clamp((o.kind ?? S.defKind) | 0, 0, KINDS.length - 1), length: Math.max(0, r6(+(o.length ?? S.defLength) || 0)), every: Math.max(0, r6(+(o.every ?? S.defEvery) || 0)) };
+    kind: clamp((o.kind ?? S.defKind) | 0, 0, KINDS.length - 1), length: Math.max(0, r6(+(o.length ?? S.defLength) || 0)), every: Math.max(0, r6(+(o.every ?? S.defEvery) || 0)),
+    fadeIn: Math.max(0, r6(+(o.fadeIn ?? 0) || 0)), fadeOut: Math.max(0, r6(+(o.fadeOut ?? 0) || 0)) };
 }
 
 // ====== Undo / 自動保存 ======
@@ -337,7 +340,7 @@ function resetHistory() { hist = [snapshot()]; hi = 0; }
 function toJSONObj() {
   return {
     format: 'ms2026-hype-chart', version: 1, name: S.name, bpm: S.bpm, bpmChanges: Tempo.normalize(S.bpmChanges), offset: S.offset,
-    cues: S.cues.map(c => ({ beat: c.b, kind: c.kind, chargeBeats: c.charge, lingerBeats: c.linger, lengthBeats: c.length, everyBeats: c.every, style: c.style, palette: c.palette, intensity: c.intensity, screen: c.screen, side: c.side })),
+    cues: S.cues.map(c => ({ beat: c.b, kind: c.kind, chargeBeats: c.charge, lingerBeats: c.linger, lengthBeats: c.length, everyBeats: c.every, fadeInBeats: c.fadeIn, fadeOutBeats: c.fadeOut, style: c.style, palette: c.palette, intensity: c.intensity, screen: c.screen, side: c.side })),
   };
 }
 function save() {
@@ -354,7 +357,7 @@ function loadChartObj(o) {
   if (o.offset != null && isFinite(+o.offset)) S.offset = +o.offset;
   nextId = 1;
   // 強さ 0 はゲームでは 0.7（SideHype.Cue.Intensity）
-  S.cues = (o.cues || []).map(c => makeCue(+c.beat || 0, +c.style || 0, { charge: Math.max(0, +c.chargeBeats || 0), linger: Math.max(0, +c.lingerBeats || 0), kind: +c.kind || 0, length: Math.max(0, +c.lengthBeats || 0), every: Math.max(0, +c.everyBeats || 0), palette: +c.palette || 0,
+  S.cues = (o.cues || []).map(c => makeCue(+c.beat || 0, +c.style || 0, { charge: Math.max(0, +c.chargeBeats || 0), linger: Math.max(0, +c.lingerBeats || 0), kind: +c.kind || 0, length: Math.max(0, +c.lengthBeats || 0), every: Math.max(0, +c.everyBeats || 0), fadeIn: Math.max(0, +c.fadeInBeats || 0), fadeOut: Math.max(0, +c.fadeOutBeats || 0), palette: +c.palette || 0,
     intensity: +c.intensity > 0 ? +c.intensity : 0.7, screen: +c.screen || 0, side: +c.side || 0 }));
   S.sel.clear(); sortAll(); resetHistory(); syncHeader(); save(); refreshPanels();
   dirty = false; updateSaveUI();
@@ -372,7 +375,7 @@ function toAsset() {
   if (!S.cues.length) out.push('  cues: []');
   else {
     out.push('  cues:');
-    for (const c of S.cues) out.push(`  - beat: ${num(c.b)}`, `    kind: ${c.kind}`, `    chargeBeats: ${num(c.charge)}`, `    lingerBeats: ${num(c.linger)}`, `    lengthBeats: ${num(c.length)}`, `    everyBeats: ${num(c.every)}`, `    style: ${c.style}`, `    palette: ${c.palette}`,
+    for (const c of S.cues) out.push(`  - beat: ${num(c.b)}`, `    kind: ${c.kind}`, `    chargeBeats: ${num(c.charge)}`, `    lingerBeats: ${num(c.linger)}`, `    lengthBeats: ${num(c.length)}`, `    everyBeats: ${num(c.every)}`, `    fadeInBeats: ${num(c.fadeIn)}`, `    fadeOutBeats: ${num(c.fadeOut)}`, `    style: ${c.style}`, `    palette: ${c.palette}`,
       `    intensity: ${num(c.intensity)}`, `    screen: ${c.screen}`, `    side: ${c.side}`);
   }
   return out.join('\n') + '\n';
@@ -388,7 +391,7 @@ function parseAsset(text) {
     if ((m = line.match(/^\s*m_Name:\s*(.*)$/))) { o.name = m[1].trim(); sec = null; }
     else if ((m = line.match(/^  (\w+):(.*)$/))) { sec = m[1]; cur = null; }
     else if (sec === 'cues' && (m = line.match(/^\s*-\s*beat:\s*([-\d.eE+]+)/))) { cur = { beat: +m[1] }; o.cues.push(cur); }
-    else if (sec === 'cues' && cur && (m = line.match(/^\s+(kind|chargeBeats|lingerBeats|lengthBeats|everyBeats|style|palette|intensity|screen|side):\s*([-\d.eE+]+)/))) cur[m[1]] = +m[2];
+    else if (sec === 'cues' && cur && (m = line.match(/^\s+(kind|chargeBeats|lingerBeats|lengthBeats|everyBeats|fadeInBeats|fadeOutBeats|style|palette|intensity|screen|side):\s*([-\d.eE+]+)/))) cur[m[1]] = +m[2];
   }
   return o;
 }
@@ -821,6 +824,21 @@ function drawLoopCue(c, cue, st, sel, xb, xe, top, h, mid, nextStart) {
     c.beginPath(); c.moveTo(x, ty - d); c.lineTo(x + d * 0.8, ty); c.lineTo(x, ty + d); c.lineTo(x - d * 0.8, ty); c.closePath(); c.fill();
   }
   c.restore();
+  // 入り・終わりのフェード（濃さの線。下が 0、上が 1）
+  if (cue.fadeIn > 0 || cue.fadeOut > 0) {
+    const e = endB(cue), b0 = cue.b, yT = top + 3, yB = top + h - 3, X = b => xOf(tOfB(b));
+    const bi = Math.min(e, b0 + cue.fadeIn), bo = Math.max(b0, e - cue.fadeOut);
+    const pts = [[b0, cue.fadeIn > 0 ? 0 : 1]];
+    if (cue.fadeIn > 0) pts.push([bi, fadeAt(cue, bi)]);
+    if (cue.fadeOut > 0 && bo > bi) pts.push([bo, fadeAt(cue, bo)]);
+    pts.push([e, cue.fadeOut > 0 ? 0 : fadeAt(cue, e)]);
+    c.save(); c.beginPath(); c.moveTo(X(b0), yB);
+    for (const [b, w] of pts) c.lineTo(X(b), yB - (yB - yT) * w);
+    c.lineTo(X(e), yB); c.closePath(); c.fillStyle = 'rgba(255,255,255,.07)'; c.fill();
+    c.beginPath(); pts.forEach(([b, w], i) => c[i ? 'lineTo' : 'moveTo'](X(b), yB - (yB - yT) * w));
+    c.strokeStyle = sel ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.55)'; c.setLineDash([4, 3]); c.lineWidth = 1.5; c.stroke();
+    c.restore();
+  }
   c.strokeStyle = sel ? '#fff' : hexA(st.col, 0.85); c.lineWidth = sel ? 2 : 1;
   roundRect(c, xb, top, xL - xb, h, 5); c.stroke(); c.lineWidth = 1;
   c.fillStyle = sel ? '#fff' : st.col; c.fillRect(xL - 4, mid - Math.min(8, h / 2 - 3), 3, Math.min(16, h - 6)); // 長さのつまみ
@@ -1116,7 +1134,7 @@ const FX = {
 /** その拍で出ている演出の層（ずっと：今の回と、まだ消えきっていない前の回。SideHypeDirector と同じ） */
 function cueLayers(cue, b) {
   if (b < startB(cue) || b > endB(cue)) return [];
-  const base = { style: cue.style, palette: cue.palette, intensity: cue.intensity, side: cue.side, linger: lingerOf(cue), loop: isLoop(cue) };
+  const base = { style: cue.style, palette: cue.palette, intensity: cue.intensity, side: cue.side, linger: lingerOf(cue), loop: isLoop(cue), weight: fadeAt(cue, b) };
   if (!isLoop(cue)) return [{ ...base, t: b - cue.b, charge: cue.charge }];
   const out = [], ev = everyOf(cue), lg = lingerOf(cue);
   for (let k = Math.floor((Math.min(b, lastPulseB(cue)) - cue.b) / ev + 1e-4); k >= 0; k--) {
@@ -1151,7 +1169,8 @@ function drawHypeScreen(c, w, h, layers, opts = {}) {
     const k = standardTime(L.t, D, Lg);
     const P = k >= 0 ? 1 : L.charge > 0 ? clamp(1 + k / L.charge, 0, 1) : 1;
     const f = k >= 0 ? Math.pow(1 - clamp(k / D, 0, 1), 1.2) : 0;
-    const A = clamp(L.intensity || 0.7, 0.05, 1) * (opts.mini ? 1 : 0.95);
+    const A = clamp(L.intensity || 0.7, 0.05, 1) * (opts.mini ? 1 : 0.95) * clamp(L.weight ?? 1, 0, 1);
+    if (A <= 0.003) continue;
     const e = { ew, h, P, k, f, A, D, col: u => colorAt(L.palette, u) };
     for (const side of [0, 1]) {
       if ((L.side === 1 && side === 1) || (L.side === 2 && side === 0)) continue;
@@ -1266,6 +1285,8 @@ function refreshInspector() {
     ${kind !== 1 ? num('charge', '溜め（拍）', '0 なら溜めずにいきなり弾ける') : ''}
     ${kind !== 0 ? num('length', '長さ（拍）', '拍に合わせてずっと：何拍のあいだ続けるか（帯の右端をドラッグしても変えられる）') : ''}
     ${kind !== 0 ? num('every', '何拍ごと', '拍に合わせてずっと：何拍ごとに弾けるか。空なら演出ごとの標準', one ? `標準 ${STYLES[one.style].every}` : '標準') : ''}
+    ${kind !== 0 ? num('fadeIn', '入りフェード（拍）', '拍に合わせてずっと：始まってから何拍かけて濃くなるか。0 ならすぐ') : ''}
+    ${kind !== 0 ? num('fadeOut', '終わりフェード（拍）', '拍に合わせてずっと：消え終わる何拍前から薄くしていくか。0 なら最後の回が消えるまでそのまま') : ''}
     ${num('linger', '残る（拍）', '弾けてから消え終わるまでの拍数。空（0）なら標準。弾けた直後の動きはそのままで、その後の残り方が伸び縮みする', one ? `標準 ${r3(lingerOf({ ...one, linger: 0 }))}` : '標準')}
     <span>演出</span><select data-i="style">${st == null ? '<option value="" selected>ばらばら</option>' : ''}${opts(STYLES, st)}</select>
     <span>色</span><select data-i="palette">${common(sel, 'palette') == null ? '<option value="" selected>ばらばら</option>' : ''}${opts(PALETTES, common(sel, 'palette'))}</select>
@@ -1284,6 +1305,7 @@ $('#inspector').addEventListener('change', e => {
   const inp = e.target.closest('[data-i]'); if (!inp) return;
   const k = inp.dataset.i, sel = selected();
   if (k === 'linger') { const v = +inp.value; sel.forEach(n => n.linger = inp.value === '' || !(v > 0) ? 0 : Math.max(0.25, r6(v))); commit(); return; }
+  if (k === 'fadeIn' || k === 'fadeOut') { const v = +inp.value; sel.forEach(n => n[k] = inp.value === '' || !(v > 0) ? 0 : r6(v)); commit(); return; }
   if (k === 'every') { const v = +inp.value; sel.forEach(n => n.every = inp.value === '' || !(v > 0) ? 0 : Math.max(0.25, r6(v))); commit(); return; }
   if (k === 'kind' && inp.value !== '') {
     // ずっとにしたとき長さがなければ「クリックで置く演出」の長さ
