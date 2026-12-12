@@ -17,7 +17,12 @@ header h1{margin:0;font-size:22px;letter-spacing:.02em;font-weight:600}
 header h1 b{background:linear-gradient(90deg,var(--tech),var(--power));-webkit-background-clip:text;background-clip:text;color:transparent}
 header small{color:var(--dim)}
 .lead{padding:0 40px;color:var(--dim);margin:0}
-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;padding:28px 40px 20px;align-content:start}
+/* エディタのカード：上の段に譜面の3つ（TECH・POWER・SHIFT/SYNC）、下の段に曲全体の2つ（SONG・HYPE）を幅をそろえて並べる */
+main{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px;padding:28px 40px 20px;align-content:start}
+main>a.card{grid-column:span 2}
+main>a.card.half{grid-column:span 3}
+@media (max-width:1100px){main{gap:16px;padding:22px 24px 16px}a.card{padding:18px 18px 16px}}
+@media (max-width:860px){main{grid-template-columns:1fr;padding:20px}main>a.card,main>a.card.half{grid-column:auto}}
 a.card{position:relative;display:flex;flex-direction:column;gap:14px;padding:22px 24px 20px;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:inherit;text-decoration:none;overflow:hidden;transition:transform .15s,border-color .15s,box-shadow .15s}
 a.card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--c)}
 a.card:hover,a.card:focus-visible{transform:translateY(-3px);border-color:var(--c);box-shadow:0 12px 30px rgba(0,0,0,.45),0 0 0 1px var(--c) inset;outline:none}
@@ -28,7 +33,7 @@ a.card:hover,a.card:focus-visible{transform:translateY(-3px);border-color:var(--
 .card canvas{width:100%;height:150px;display:block;border-radius:9px;background:#101017}
 .card p{margin:0;color:#c8c8d8;font-size:13px}
 .card ul{margin:0;padding-left:18px;color:var(--dim);font-size:12.5px}
-.recent{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--dim);border-top:1px solid var(--line);padding-top:12px;font-variant-numeric:tabular-nums}
+.recent{margin-top:auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--dim);border-top:1px solid var(--line);padding-top:12px;font-variant-numeric:tabular-nums}
 .recent b{color:var(--text);font-weight:500}
 .open{margin-left:auto;background:var(--c);color:#1a0a12;font-weight:600;border-radius:7px;padding:4px 14px;font-size:13px}
 footer{margin-top:auto;padding:14px 40px 24px;color:#6a6a82;font-size:12px}
@@ -257,14 +262,14 @@ th{color:var(--dim);font-weight:500;font-size:12px;background:#191922}
     <ul><li>Time Shift の拍 / Sync Action の拍と制限時間</li><li>時刻は拍（SongData の BPM で秒に換算）</li></ul>
     <div class="recent" id="recentSync"></div>
   </a>
-  <a class="card" href="SongEditor.html" style="--c:var(--song)" data-key="4">
+  <a class="card half" href="SongEditor.html" style="--c:var(--song)" data-key="4">
     <div class="ttl"><h2>SONG <b>Editor</b></h2><kbd>4</kbd></div>
     <canvas id="cvSong"></canvas>
-    <p>ドライブにある難易度ごとの譜面（POWER / TECH × 4）と SHIFT / SYNC、音源を選んで1曲（<code>SongData</code>）にまとめます。</p>
+    <p>ドライブにある難易度ごとの譜面（POWER / TECH × 4）と SHIFT / SYNC・HYPE、音源を選んで1曲（<code>SongData</code>）にまとめます。</p>
     <ul><li>曲名・作曲・歌い手・トップ画像・色・BPM・Offset</li><li>Unity の Drive Chart Sync で SongData に取り込む</li></ul>
     <div class="recent" id="recentSong"></div>
   </a>
-  <a class="card" href="HypeEditor.html" style="--c:var(--hype)" data-key="5">
+  <a class="card half" href="HypeEditor.html" style="--c:var(--hype)" data-key="5">
     <div class="ttl"><h2>HYPE <b>Editor</b></h2><kbd>5</kbd></div>
     <canvas id="cvHype"></canvas>
     <p>曲の盛り上がりで画面の左右の端に出す「溜めて弾ける」演出（<code>SideHypeChart</code>）。ペンライト・照明・衝撃波・光の粒・花火・紙吹雪。難易度に関係なく1曲に1つ（無くてもよい）。</p>
@@ -307,8 +312,8 @@ th{color:var(--dim);font-weight:500;font-size:12px;background:#191922}
       <label><input type="checkbox" class="aopt" data-diff="Extra" checked>Extra</label>
       <span class="dim">/</span>
       <label><input type="checkbox" class="aopt" data-part="SHIFTSYNC" checked>SHIFT/SYNC</label>
-      <label><input type="checkbox" class="aopt" data-part="HYPE" title="両端の演出（曲によっては無しでもよい）">HYPE</label>
       <label><input type="checkbox" class="aopt" data-part="SONG" checked>SONG</label>
+      <label><input type="checkbox" class="aopt" data-part="HYPE" title="両端の演出（曲によっては無しでもよい）">HYPE</label>
     </span>
     <button class="ghost" id="aReload" title="音源フォルダを読み直す">↻ 更新</button>
     <button class="primary" id="aAddAll">未登録をすべてボードに追加</button>
@@ -435,10 +440,15 @@ function drawSong(c, w, h, t) {
       if (on) { c.fillStyle = '#fff'; c.fillText('✓', x0 + i * cw + cw / 2 - 4, y + ch / 2); }
     });
   });
-  const y = 18 + 2 * (ch + 10), on = k >= 8;
-  c.fillStyle = '#b98bff'; c.fillText('SHIFT/SYNC', 12, y + ch / 2);
-  c.fillStyle = on ? 'rgba(185,139,255,.35)' : 'rgba(255,255,255,.05)'; c.strokeStyle = on ? '#b98bff' : 'rgba(255,255,255,.12)';
-  c.beginPath(); c.roundRect ? c.roundRect(x0 + 3, y, cw * 4 - 6, ch, 6) : c.rect(x0 + 3, y, cw * 4 - 6, ch); c.fill(); c.stroke();
+  // 曲全体：SHIFT/SYNC と HYPE（ボードと同じく横に並べる）
+  const y = 18 + 2 * (ch + 10);
+  c.fillStyle = '#9696ad'; c.fillText('曲全体', 12, y + ch / 2);
+  [['SHIFT/SYNC', '185,139,255', '#b98bff'], ['HYPE', '255,110,199', '#ff6ec7']].forEach(([label, rgb, col], i) => {
+    const on = k >= 8, bx = x0 + 3 + i * cw * 2, bw = cw * 2 - 6;
+    c.fillStyle = on ? `rgba(${rgb},.35)` : 'rgba(255,255,255,.05)'; c.strokeStyle = on ? col : 'rgba(255,255,255,.12)';
+    c.beginPath(); c.roundRect ? c.roundRect(bx, y, bw, ch, 6) : c.rect(bx, y, bw, ch); c.fill(); c.stroke();
+    c.fillStyle = on ? '#fff' : col; c.textAlign = 'center'; c.fillText(on ? `✓ ${label}` : label, bx + bw / 2, y + ch / 2); c.textAlign = 'left';
+  });
 }
 function drawHype(c, w, h, t) {
   c.clearRect(0, 0, w, h);

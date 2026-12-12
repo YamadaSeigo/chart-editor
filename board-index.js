@@ -213,7 +213,7 @@
     const body = `<div class="sbody"><div class="mx">
         <span></span>${DIFFS.map(d => `<span class="h ${d}">${d}</span>`).join('')}
         ${CHART_PARTS.map(p => `<span class="lab"><span class="ptag ${p}">${p}</span></span>${DIFFS.map(d => tile(g, p, d)).join('')}`).join('')}
-        <span class="lab dim" title="曲に1つ：SHIFT/SYNC＝Time Shift / Sync Action、HYPE＝両端の演出、SONG＝SongData（譜面と SHIFT/SYNC・HYPE をまとめたもの）">曲全体</span><div class="whole">${tile(g, 'SHIFTSYNC', '', true)}${tile(g, 'HYPE', '', true)}${tile(g, 'SONG', '', true)}</div>
+        <span class="lab dim" title="曲に1つ：SHIFT/SYNC＝Time Shift / Sync Action、HYPE＝両端の演出、SONG＝SongData（譜面と SHIFT/SYNC・HYPE をまとめたもの）">曲全体</span><div class="whole">${tile(g, 'SHIFTSYNC', '', true)}${tile(g, 'SONG', '', true)}${tile(g, 'HYPE', '', true)}</div>
       </div></div>`;
     return `<div class="song expanded${g.complete ? ' complete' : ''}">${head}${body}</div>`;
   }
@@ -494,7 +494,7 @@
     };
     $('aPick').innerHTML = `<span></span>${DIFFS.map(d => `<span class="dim" style="text-align:center">${d}</span>`).join('')}`
       + CHART_PARTS.map(p => `<span><span class="ptag ${p}">${p}</span></span>${DIFFS.map(d => box(p, d, d)).join('')}`).join('')
-      + `<span class="dim">曲全体</span><div class="whole">${box('SHIFTSYNC', '', 'SHIFT/SYNC', true)}${box('HYPE', '', 'HYPE', true)}${box('SONG', '', 'SONG', true)}</div>`;
+      + `<span class="dim">曲全体</span><div class="whole">${box('SHIFTSYNC', '', 'SHIFT/SYNC', true)}${box('SONG', '', 'SONG', true)}${box('HYPE', '', 'HYPE', true)}</div>`;
     const n = $('aPick').querySelectorAll('input:checked:not(:disabled)').length;
     $('aInfo').textContent = song ? `${n} 件を追加` : '';
     $('aOk').disabled = !song || !n;
