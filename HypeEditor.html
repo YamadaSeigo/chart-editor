@@ -301,7 +301,7 @@ const STYLES = [
   { key: 'Fireflies', jp: '蛍', icon: '🪲', col: '#d9ff73', burst: 4, every: 2, lead: 0, loopOne: true, tip: '夜・バラード向き（ずっと推奨）：あたたかい光の粒が ふわふわ漂って、それぞれのリズムで ぼうっと光る。拍の頭で少しそろって明るく' },
   { key: 'Lanterns', jp: 'ランタン', icon: '🏮', col: '#ffad5c', burst: 4, every: 2, lead: 0, loopOne: true, tip: '夜・バラード向き（ずっと推奨）：灯りのランタンが ゆらゆら揺れながら ゆっくり夜空へ昇る。花火の夜に合う' },
   { key: 'Reflection', jp: '水面', icon: '🌙', col: '#ffe9b0', burst: 4, every: 2, lead: 0, loopOne: true, tip: '夜・バラード向き（ずっと推奨）：光の線が波打ち、途切れたり太くなったりしながら横へ流れる（抽象的な水面）。波の山できらめき、弾ける回に波紋が線をゆがませ 光が走る' },
-  { key: 'Sway', jp: 'ゆらめき灯', icon: '🕯️', col: '#ffc98a', burst: 4, every: 2, lead: 0, loopOne: true, tip: 'バラードでノれる（ずっと推奨）：大きさ・遠さばらばらの光の玉が 拍に合わせて弧をえがいて揺れる。小節ごとに 揺れの伝わる向きが変わり、拍ごとに いくつかがきらっ' },
+  { key: 'Sway', jp: 'ゆらめき灯', icon: '🕯️', col: '#ffc98a', burst: 4, every: 2, lead: 0, loopOne: true, tip: 'バラードでノれる（ずっと推奨）：街灯の腕に吊られた灯りが 拍に合わせて ゆらりと揺れ（手前から順に）、光のすじと地面の光だまりも動く。拍の頭で ふっと明るく、光の中をほこりが舞う' },
   { key: 'Heartbeat', jp: '鼓動', icon: '💓', col: '#ff8fb1', burst: 4, every: 2, lead: 0, loopOne: true, tip: 'バラードでノれる（ずっと推奨）：端のハートがドクン・ドクンとふくらみ、光の輪（点々・破線・二重線）が広がって 光のつぶがこぼれる。小節の頭は ひときわ大きく' },
   { key: 'Ribbons', jp: '光のリボン', icon: '🎀', col: '#c9a6ff', burst: 4, every: 2, lead: 0, loopOne: true, tip: 'バラードでノれる（ずっと推奨）：ねじれながら波打つ光の帯が3本。表と裏で色が変わり、拍でうねりが大きくなる。小節ごとに重なり方が変わる' },
   { key: 'Bounce', jp: '弾む光', icon: '🔵', col: '#8fe3ff', burst: 4, every: 2, lead: 0, loopOne: true, tip: 'バラードでノれる（ずっと推奨）：光の玉が拍に合わせて内側へ ぽんっと跳ねては戻る。跳ね方は小節ごとに変わる（交互／ウェーブ／いっしょ／ばらばら）' },
@@ -1938,25 +1938,31 @@ const FX = {
     }
   },
   // ---- バラードでも少しノれる（ずっと向き：テンポに合わせて よく動く。SideHypeGraphic と同じ） ----
-  Sway(c, e) { // ゆらめき灯：大きさ・遠さばらばらの光の玉が拍に合わせて弧をえがいて揺れる（小節ごとに伝わる向きが変わる）
+  Sway(c, e) { // ゆらめき灯（街灯）：街灯の腕に吊られた灯りが拍に合わせてゆらりと揺れ、光のすじと地面の光だまりも動く。拍の頭でふっと明るく、光の中をほこりが舞う
     const { ew, h, A, col } = e, [lv] = nightLevel(e), a = A * lv; if (a <= 0.004) return;
-    const bd = e.beat || 0, bf = bd - Math.floor(bd), tt = nowSec(), lw = Math.max(1, ew * 0.007), on = 0.72 + 0.28 * Math.exp(-bf * 4);
-    const bi = Math.floor(bd) & 1023, bar = barOf(bd), barPos = bd / 4 - Math.floor(bd / 4);
-    const d0 = hash(bar - 1, 240) < 0.5 ? 0 : 1, d1 = hash(bar, 240) < 0.5 ? 0 : 1, dirM = d0 + (d1 - d0) * smooth01(barPos * 4), hue = (bar & 1023) * 0.06;
-    for (let j = 0; j < 28; j++) {
-      const depth = 0.25 + 0.75 * hash(j, 241), v = hash(j, 242), ph = 6.28 * hash(j, 248);
-      const y0 = h * (0.04 + 0.92 * v) + Math.sin(tt * (0.3 + 0.3 * hash(j, 249)) + ph) * h * 0.012, bx = ew * (0.08 + 0.62 * hash(j, 243)), r = ew * (0.016 + 0.05 * depth * depth);
-      const swA = ew * (0.05 + 0.11 * depth) * (0.8 + 0.4 * hash(j, 244)), delay = (v + (1 - 2 * v) * dirM) * 0.5 + 0.08 * hash(j, 245), counter = hash(j, 246) < 0.2 ? -1 : 1;
-      const cc = lighten(col((((v * 0.7 + 0.15 * hash(j, 247) + hue) % 1) + 1) % 1), 0.15), oa = a * (0.3 + 0.7 * depth) * on;
-      let x = 0, y = 0;
-      for (let d = 4; d >= 0; d--) {
-        const s = counter * Math.tanh(2 * Math.cos(Math.PI * (bd - d * 0.045 - delay))) / Math.tanh(2);
-        x = bx + s * swA; y = y0 - (1 - s * s) * h * 0.014 * depth;
-        if (d > 0) discE(c, x, y, r * (0.75 - d * 0.08), cc, oa * (0.16 - d * 0.03));
+    const bd = e.beat || 0, bf = bd - Math.floor(bd), tt = nowSec(), on = 0.75 + 0.25 * Math.exp(-bf * 4), bar = barOf(bd), ground = h * 0.97, POLE = [191, 204, 242], WARM = [255, 158, 71];
+    for (let i = 3; i >= 0; i--) {
+      const depth = 1 - i * 0.17, bx = ew * (0.05 + 0.27 * i), lw = Math.max(1, ew * 0.01 * depth), top = ground - h * (0.62 + 0.18 * depth), armL = ew * 0.13 * depth;
+      const warm = mix(WARM, col((((i * 0.23 + (bar & 1023) * 0.05) % 1) + 1) % 1), 0.3), la = a * (0.45 + 0.55 * depth);
+      fxLine(c, bx, ground, bx, top, lw, POLE, la * 0.1);
+      let ox = bx, oy = top;
+      for (let s = 1; s <= 6; s++) { const u = s / 6, x = bx + armL * u, y = top - h * 0.035 * depth * Math.sin(u * Math.PI * 0.85); fxLine(c, ox, oy, x, y, lw * 0.85, POLE, la * 0.1); ox = x; oy = y; }
+      const s0 = Math.tanh(2 * Math.cos(Math.PI * (bd - 0.1 * i))) / Math.tanh(2), th = 0.3 * s0, cl = h * 0.045 * depth;
+      const hx = ox + Math.sin(th) * cl, hy = oy + Math.cos(th) * cl;
+      fxLine(c, ox, oy, hx, hy, lw * 0.5, POLE, la * 0.12);
+      const sw = ew * 0.035 * depth, ct = Math.cos(th), st = Math.sin(th), R = (qx, qy) => [hx + qx * ct + qy * st, hy - qx * st + qy * ct];
+      fxFill(c, [R(-sw * 0.35, 0), R(sw * 0.35, 0), R(sw, sw * 0.55), R(-sw, sw * 0.55)], lighten(warm, 0.2), la * 0.5);
+      const bxl = hx + st * sw * 0.6, byl = hy + ct * sw * 0.6, fl = on * (0.92 + 0.08 * Math.sin(tt * 11 + i * 2));
+      softBeam(c, bxl, byl, Math.PI - th, (ground - byl + h * 0.02) / Math.max(0.3, ct), 0.08, 0.14, warm, la * 0.17 * fl);
+      const gx = bxl + Math.tan(th) * (ground - byl);
+      for (let q = 0; q < 3; q++) glow(c, gx + (q - 1) * ew * 0.07 * depth, ground, ew * (0.09 + 0.03 * (1 - Math.abs(q - 1))) * depth, warm, la * 0.14 * fl);
+      glow(c, bxl, byl, ew * 0.22 * depth, warm, la * 0.3 * fl);
+      glow(c, bxl, byl, ew * 0.07 * depth, lighten(warm, 0.6), la * 0.9 * fl);
+      for (let m = 0; m < 5; m++) {
+        const u = (((tt * (0.04 + 0.03 * hash(i * 9 + m, 270)) + hash(i * 9 + m, 271)) % 1) + 1) % 1, my = byl + (ground - byl) * (0.15 + 0.8 * u);
+        const mx = bxl + Math.tan(th) * (my - byl) + Math.sin(tt * 0.7 + m * 2) * ew * 0.04 * depth * (my - byl) / (ground - byl + 1);
+        discE(c, mx, my, lw * 0.8, lighten(warm, 0.5), la * 0.35 * Math.sin(u * Math.PI) * (0.5 + 0.5 * Math.sin(tt * 3 + m)));
       }
-      if (depth > 0.6) { glow(c, x, y, r * 2.4, cc, oa * 0.2); discE(c, x, y, r, cc, oa * 0.16); discE(c, x, y, r * 0.72, cc, oa * 0.12); fxRing(c, x, y, r, lw, lighten(cc, 0.35), oa * 0.55); discE(c, x - r * 0.3, y - r * 0.3, r * 0.22, [255, 255, 255], oa * 0.35); }
-      else { glow(c, x, y, r * 2.2, cc, oa * 0.3); discE(c, x, y, r * 0.55, lighten(cc, 0.3), oa * 0.5); }
-      if (hash(bi * 31 + j, 250) < 0.18) { const fl = Math.exp(-bf * 5); fxSparkle(c, x, y, r * 2.4, lighten(cc, 0.6), a * fl * depth, lw); fxRing(c, x, y, r * (1 + 1.4 * (1 - fl)), lw, cc, a * 0.35 * fl); }
     }
   },
   Heartbeat(c, e) { // 鼓動：端のハートがドクン・ドクンとふくらみ、光の輪（点々・破線・二重線）が広がって光のつぶがこぼれる。小節の頭は大きく
