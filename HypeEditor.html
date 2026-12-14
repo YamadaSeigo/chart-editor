@@ -98,6 +98,11 @@ dialog td{white-space:normal;padding:2px 10px 2px 0}
 .form .rng{display:flex;align-items:center;gap:8px}
 .form .rng input{flex:1}
 .form .rng b{min-width:34px;text-align:right;color:var(--text);font-weight:500}
+.form .chk{display:flex;align-items:center;gap:6px;cursor:pointer}
+.cslots{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.cslot{display:inline-flex;align-items:center;gap:2px}
+.cslots input[type=color]{width:34px;height:24px;padding:0;border:1px solid var(--line,#444);border-radius:5px;background:none;cursor:pointer}
+.cslots .cadd{width:26px;height:24px;padding:0;border-radius:5px;cursor:pointer}
 #stylebar{display:flex;align-items:stretch;gap:10px;padding:6px 14px 6px;background:var(--panel);border-top:1px solid var(--line)}
 #stylebar .sbh{flex:none;width:74px;font-size:12px;font-weight:600;line-height:1.35;color:var(--dim);display:flex;flex-direction:column;justify-content:center}
 #stylebar .sbh span{display:block;margin-top:4px;color:var(--text);font-weight:600}
@@ -209,7 +214,7 @@ td select{min-height:24px;padding:1px 4px;font-size:12px}
 <div id="drop">ここにドロップ（音源 or .asset / .json）</div>
 <dialog id="helpDlg">
   <h2>HYPE Editor</h2>
-  <p>曲の盛り上がりの瞬間に、ゲーム画面の左右の端で出す演出（ペンライト・照明・衝撃波・花火・バー・波・ハート・稲妻・オーロラ・雷鳴・ストロボ・プリズム・光の羽・星空・ランタン・鼓動など 36 種類）を配置し、
+  <p>曲の盛り上がりの瞬間に、ゲーム画面の左右の端で出す演出（ペンライト・照明・衝撃波・花火・バー・波・ハート・稲妻・オーロラ・雷鳴・ストロボ・プリズム・光の羽・星空・ランタン・鼓動・スモークなど 38 種類）を配置し、
     Unity の <code>SideHypeChart</code>（<code>Assets/WorkSpace/Scripts/InGame/SyncShift/SideHypeChart.cs</code>）の .asset として保存します。
     難易度に関係なく1曲に1つで、SONG Editor（<code>SongData</code>）の「両端の演出」で選びます。<b>選んでいない曲では、ゲームは曲のあいだ両端に「バー」を出します。</b></p>
   <h4>タイムライン</h4>
@@ -305,12 +310,21 @@ const STYLES = [
   { key: 'Heartbeat', jp: '鼓動', icon: '💓', col: '#ff8fb1', burst: 4, every: 2, lead: 0, loopOne: true, tip: 'バラードでノれる（ずっと推奨）：端のハートがドクン・ドクンとふくらみ、光の輪（点々・破線・二重線）が広がって 光のつぶがこぼれる。小節の頭は ひときわ大きく' },
   { key: 'Ribbons', jp: '光のリボン', icon: '🎀', col: '#c9a6ff', burst: 4, every: 2, lead: 0, loopOne: true, tip: 'バラードでノれる（ずっと推奨）：ねじれながら波打つ光の帯が3本。表と裏で色が変わり、拍でうねりが大きくなる。小節ごとに重なり方が変わる' },
   { key: 'Bounce', jp: '弾む光', icon: '🔵', col: '#8fe3ff', burst: 4, every: 2, lead: 0, loopOne: true, tip: 'バラードでノれる（ずっと推奨）：光の玉が拍に合わせて内側へ ぽんっと跳ねては戻る。跳ね方は小節ごとに変わる（交互／ウェーブ／いっしょ／ばらばら）' },
+  { key: 'Haze', jp: 'スモーク', icon: '🌫️', col: '#c8d2ff', burst: 4, every: 2, lead: 0, loopOne: true, tip: 'ライブ会場の煙・全体（ずっと推奨）：立ちこめる煙が 端のあたり一面で ゆっくりうねって流れ、照明の色に染まる。拍で少し明るく、小節ごとに光の帯が煙の中を通り抜ける' },
+  { key: 'LowFog', jp: '足元スモーク', icon: '☁️', col: '#e0e6ff', burst: 4, every: 2, lead: 0, loopOne: true, tip: 'ライブ会場の煙・足元（ずっと推奨）：ドライアイスのような低い煙が 下にたまって 横へころがるように流れる。弾ける回に 端から新しい煙が もわっと吹き出す' },
 ];
 const PALETTES = [
   { jp: '曲の色', css: 'linear-gradient(90deg,#888,#ccc)' }, { jp: '虹色', css: 'linear-gradient(90deg,#f55,#fd5,#5f8,#5af,#c6f)' },
   { jp: 'ピンク・水色', css: 'linear-gradient(90deg,#ff5ad9,#4df2ff)' }, { jp: '暖色', css: 'linear-gradient(90deg,#ff8c26,#ffd94d,#ff5980)' },
   { jp: '寒色', css: 'linear-gradient(90deg,#4080ff,#4df2ff,#ad66ff)' }, { jp: '白', css: '#fff5e6' },
+  { jp: 'カスタム（自分で決めた色）', css: 'linear-gradient(90deg,#ff50c8,#50dcff,#ffdc5a)' },
 ];
+/** 色「カスタム」の最初の色（SideHype.Palette.Custom）。1〜4 色 */
+const CUSTOM_DEF = [[255, 80, 200], [80, 220, 255], [255, 220, 90]];
+const hexOf = c => '#' + c.map(v => (clamp(Math.round(v), 0, 255)).toString(16).padStart(2, '0')).join('');
+const rgbOf = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) || 0);
+/** 色の流れ：拍 b のときに色の並びをどれだけ進めるか（SideHype.ColorShift と同じ） */
+const colorShift = (b, flow, snap) => { if (!(flow > 0)) return 0; let v = b / 4 * flow; if (snap) v = Math.floor(v + 1e-6); return v - Math.floor(v / 12) * 12; };
 const SCREENS = ['両方', '現在だけ', '未来だけ'], SIDES = ['両方', '左だけ', '右だけ'];
 // 出し方（SideHype.Kind）。every は「ずっと」で何拍ごとに弾けるかの標準（SideHype.LoopEveryBeats）
 const KINDS = ['溜めて弾ける', '拍に合わせてずっと'];
@@ -318,7 +332,7 @@ const KINDS = ['溜めて弾ける', '拍に合わせてずっと'];
 // ====== 状態 ======
 const S = {
   cues: [], name: 'HypeChart', bpm: 120, bpmChanges: [], offset: 0, snap: 1,
-  defStyle: 0, defKind: 0, defCharge: 4, defLength: 8, defEvery: 0, defLinger: 0, defPalette: 0, defIntensity: 0.8, defSize: 1, defSizeY: 1,
+  defStyle: 0, defKind: 0, defCharge: 4, defLength: 8, defEvery: 0, defLinger: 0, defPalette: 0, defColors: null, defColorFlow: 0, defColorSnap: false, defIntensity: 0.8, defSize: 1, defSizeY: 1,
   time: 0, playing: false, sel: new Set(), pps: 40, viewStart: -1, volume: 0.7, metronome: false, cueSound: true,
 };
 let nextId = 1, drag = null, dirty = false, saveHandle = null;
@@ -360,7 +374,9 @@ function makeCue(b, style, o = {}) {
     palette: clamp((o.palette ?? S.defPalette) | 0, 0, PALETTES.length - 1), intensity: clamp(+(o.intensity ?? S.defIntensity) || 0.7, 0.05, 1), size: clamp(+(o.size ?? S.defSize) || 1, 0.3, 2), sizeY: clamp(+(o.sizeY ?? o.size ?? S.defSizeY) || 1, 0.3, 2),
     screen: clamp((o.screen ?? 0) | 0, 0, 2), side: clamp((o.side ?? 0) | 0, 0, 2), linger: Math.max(0, r6(+(o.linger ?? S.defLinger) || 0)),
     kind: clamp((o.kind ?? S.defKind) | 0, 0, KINDS.length - 1), length: Math.max(0, r6(+(o.length ?? S.defLength) || 0)), every: Math.max(0, r6(+(o.every ?? S.defEvery) || 0)),
-    fadeIn: Math.max(0, r6(+(o.fadeIn ?? 0) || 0)), fadeOut: Math.max(0, r6(+(o.fadeOut ?? 0) || 0)) };
+    fadeIn: Math.max(0, r6(+(o.fadeIn ?? 0) || 0)), fadeOut: Math.max(0, r6(+(o.fadeOut ?? 0) || 0)),
+    colors: (Array.isArray(o.colors) && o.colors.length ? o.colors : S.defColors && S.defColors.length ? S.defColors : CUSTOM_DEF).slice(0, 4).map(c => [0, 1, 2].map(i => clamp(Math.round(+c[i] || 0), 0, 255))),
+    colorFlow: clamp(+(o.colorFlow ?? S.defColorFlow) || 0, 0, 8), colorSnap: !!(o.colorSnap ?? S.defColorSnap) };
 }
 
 // ====== Undo / 自動保存 ======
@@ -392,13 +408,13 @@ function resetHistory() { hist = [snapshot()]; hi = 0; }
 function toJSONObj() {
   return {
     format: 'ms2026-hype-chart', version: 1, name: S.name, bpm: S.bpm, bpmChanges: Tempo.normalize(S.bpmChanges), offset: S.offset,
-    cues: S.cues.map(c => ({ beat: c.b, kind: c.kind, chargeBeats: c.charge, lingerBeats: c.linger, lengthBeats: c.length, everyBeats: c.every, fadeInBeats: c.fadeIn, fadeOutBeats: c.fadeOut, style: c.style, palette: c.palette, intensity: c.intensity, size: c.size, sizeY: c.sizeY, screen: c.screen, side: c.side })),
+    cues: S.cues.map(c => ({ beat: c.b, kind: c.kind, chargeBeats: c.charge, lingerBeats: c.linger, lengthBeats: c.length, everyBeats: c.every, fadeInBeats: c.fadeIn, fadeOutBeats: c.fadeOut, style: c.style, palette: c.palette, colors: c.colors, colorFlow: c.colorFlow, colorSnap: c.colorSnap, intensity: c.intensity, size: c.size, sizeY: c.sizeY, screen: c.screen, side: c.side })),
   };
 }
 function save() {
   try {
     localStorage.setItem(LS_KEY, JSON.stringify({ chart: toJSONObj(), ui: {
-      snap: S.snap, defStyle: S.defStyle, defKind: S.defKind, defCharge: S.defCharge, defLength: S.defLength, defEvery: S.defEvery, defLinger: S.defLinger, defPalette: S.defPalette, defIntensity: S.defIntensity, defSize: S.defSize, defSizeY: S.defSizeY,
+      snap: S.snap, defStyle: S.defStyle, defKind: S.defKind, defCharge: S.defCharge, defLength: S.defLength, defEvery: S.defEvery, defLinger: S.defLinger, defPalette: S.defPalette, defColors: S.defColors, defColorFlow: S.defColorFlow, defColorSnap: S.defColorSnap, defIntensity: S.defIntensity, defSize: S.defSize, defSizeY: S.defSizeY,
       pps: S.pps, viewStart: S.viewStart, time: S.time, ref: REF, volume: S.volume, metronome: S.metronome, cueSound: S.cueSound } }));
   } catch (e) { /* ストレージが使えない環境では何もしない */ }
 }
@@ -409,7 +425,7 @@ function loadChartObj(o) {
   if (o.offset != null && isFinite(+o.offset)) S.offset = +o.offset;
   nextId = 1;
   // 色の濃さ 0 はゲームでは 0.7（SideHype.Cue.Intensity）、大きさ 0（前の譜面）は 1
-  S.cues = (o.cues || []).map(c => makeCue(+c.beat || 0, +c.style || 0, { charge: Math.max(0, +c.chargeBeats || 0), linger: Math.max(0, +c.lingerBeats || 0), kind: +c.kind || 0, length: Math.max(0, +c.lengthBeats || 0), every: Math.max(0, +c.everyBeats || 0), fadeIn: Math.max(0, +c.fadeInBeats || 0), fadeOut: Math.max(0, +c.fadeOutBeats || 0), palette: +c.palette || 0,
+  S.cues = (o.cues || []).map(c => makeCue(+c.beat || 0, +c.style || 0, { charge: Math.max(0, +c.chargeBeats || 0), linger: Math.max(0, +c.lingerBeats || 0), kind: +c.kind || 0, length: Math.max(0, +c.lengthBeats || 0), every: Math.max(0, +c.everyBeats || 0), fadeIn: Math.max(0, +c.fadeInBeats || 0), fadeOut: Math.max(0, +c.fadeOutBeats || 0), palette: +c.palette || 0, colors: Array.isArray(c.colors) ? c.colors : undefined, colorFlow: +c.colorFlow || 0, colorSnap: !!+c.colorSnap,
     intensity: +c.intensity > 0 ? +c.intensity : 0.7, size: +c.size > 0 ? +c.size : 1, sizeY: +c.sizeY > 0 ? +c.sizeY : +c.size > 0 ? +c.size : 1, screen: +c.screen || 0, side: +c.side || 0 }));
   S.sel.clear(); sortAll(); resetHistory(); syncHeader(); save(); refreshPanels();
   dirty = false; updateSaveUI();
@@ -428,6 +444,8 @@ function toAsset() {
   else {
     out.push('  cues:');
     for (const c of S.cues) out.push(`  - beat: ${num(c.b)}`, `    kind: ${c.kind}`, `    chargeBeats: ${num(c.charge)}`, `    lingerBeats: ${num(c.linger)}`, `    lengthBeats: ${num(c.length)}`, `    everyBeats: ${num(c.every)}`, `    fadeInBeats: ${num(c.fadeIn)}`, `    fadeOutBeats: ${num(c.fadeOut)}`, `    style: ${c.style}`, `    palette: ${c.palette}`,
+      ...(c.palette === 6 && c.colors && c.colors.length ? ['    colors:', ...c.colors.map(k => `    - {r: ${num(k[0] / 255)}, g: ${num(k[1] / 255)}, b: ${num(k[2] / 255)}, a: 1}`)] : ['    colors: []']),
+      `    colorFlow: ${num(c.colorFlow || 0)}`, `    colorSnap: ${c.colorSnap ? 1 : 0}`,
       `    intensity: ${num(c.intensity)}`, `    size: ${num(c.size)}`, `    sizeY: ${num(c.sizeY)}`, `    screen: ${c.screen}`, `    side: ${c.side}`);
   }
   return out.join('\n') + '\n';
@@ -443,7 +461,8 @@ function parseAsset(text) {
     if ((m = line.match(/^\s*m_Name:\s*(.*)$/))) { o.name = m[1].trim(); sec = null; }
     else if ((m = line.match(/^  (\w+):(.*)$/))) { sec = m[1]; cur = null; }
     else if (sec === 'cues' && (m = line.match(/^\s*-\s*beat:\s*([-\d.eE+]+)/))) { cur = { beat: +m[1] }; o.cues.push(cur); }
-    else if (sec === 'cues' && cur && (m = line.match(/^\s+(kind|chargeBeats|lingerBeats|lengthBeats|everyBeats|fadeInBeats|fadeOutBeats|style|palette|intensity|size|sizeY|screen|side):\s*([-\d.eE+]+)/))) cur[m[1]] = +m[2];
+    else if (sec === 'cues' && cur && (m = line.match(/^\s+-\s*\{\s*r:\s*([-\d.eE+]+),\s*g:\s*([-\d.eE+]+),\s*b:\s*([-\d.eE+]+)/))) (cur.colors = cur.colors || []).push([+m[1] * 255, +m[2] * 255, +m[3] * 255]);
+    else if (sec === 'cues' && cur && (m = line.match(/^\s+(kind|chargeBeats|lingerBeats|lengthBeats|everyBeats|fadeInBeats|fadeOutBeats|style|palette|colorFlow|colorSnap|intensity|size|sizeY|screen|side):\s*([-\d.eE+]+)/))) cur[m[1]] = +m[2];
   }
   return o;
 }
@@ -1078,8 +1097,12 @@ cv.addEventListener('wheel', e => {
 
 // ====== 演出のイメージ（ゲームの SideHypeGraphic を簡単にしたもの） ======
 // 色（SideHype.ColorAt と同じ並び）。曲の色はエディタでは分からないので白〜水色で見せる
-function colorAt(p, u) {
+function colorAt(p, u, cols) {
   const f = u - Math.floor(u), L = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  if (p === 6) { // カスタム：決めた色を順になめらかにめぐる
+    const n = Math.min(4, cols ? cols.length : 0); if (!n) return [255, 245, 230]; if (n === 1) return cols[0];
+    const g = (u / n - Math.floor(u / n)) * n, i = Math.min(n - 1, Math.floor(g)); return L(cols[i], cols[(i + 1) % n], g - i);
+  }
   const PINK = [255, 89, 217], CYAN = [77, 242, 255], OR = [255, 140, 38], GOLD = [255, 217, 77], ROSE = [255, 89, 128];
   const BLUE = [64, 128, 255], PUR = [173, 102, 255], WW = [255, 245, 230];
   const cyc = (a, b, c) => { const g = (u / 3 - Math.floor(u / 3)) * 3; return g < 1 ? L(a, b, g) : g < 2 ? L(b, c, g - 1) : L(c, a, g - 2); };
@@ -1192,6 +1215,8 @@ const smooth01 = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 const barOf = b => Math.floor(b / 4);
 /** 弾む光：小節ごとの跳ね方（0 交互／1 上から順に／2 全部いっしょ／3 ばらばら）での、玉 j の跳ねる拍のずれ（SideHypeGraphic.BounceOffset） */
 function bounceOffset(bar, j, n) { switch (Math.floor(hash(bar & 1023, 260) * 4)) { case 0: return (j % 2) * 0.5; case 1: return j / n; case 2: return 0; default: return hash(bar & 1023, 263 + j) < 0.5 ? 0 : 0.5; } }
+/** 煙を照らす明るさと、光の帯の強さ（SideHypeGraphic.SmokeLight）：拍の頭で少し明るく、小節ごとに光の帯が上から下へ通る */
+const smokeLight = (e, y, h) => { const bd = e.beat || 0, bf = bd - Math.floor(bd), ys = (bd / 4 - Math.floor(bd / 4)) * h * 1.4 - h * 0.2, d = (y - ys) / (h * 0.16), sw = Math.exp(-d * d); return [0.7 + 0.3 * Math.exp(-bf * 3) + 0.6 * sw, sw]; };
 /** 秒（夜の演出をテンポに関係なく ゆっくり動かすため。SideHypeGraphic.Now） */
 const nowSec = () => performance.now() / 1000;
 /** 夜の演出の濃さと、弾ける回の光り（SideHypeGraphic.NightLevel） */
@@ -2041,6 +2066,42 @@ const FX = {
       discE(c, x - r * 0.3 * sx, y - r * 0.3 * sy, r * 0.25, [255, 255, 255], a * 0.75);
     }
   },
+  // ---- ライブ会場の煙（ずっと向き：時間でゆっくり流れ、拍と照明で光り方が変わる。SideHypeGraphic と同じ） ----
+  Haze(c, e) { // スモーク（全体）：立ちこめる煙が端のあたり一面でゆっくりうねって上へ流れ、照明の色に染まる。小節ごとに光の帯が通り抜ける
+    const { ew, h, A, col } = e, [lv] = nightLevel(e), a = A * lv; if (a <= 0.004) return;
+    const tt = nowSec();
+    for (let j = 0; j < 42; j++) {
+      const per = 14 + 10 * hash(j, 280), u = (((tt / per + hash(j, 281)) % 1) + 1) % 1;
+      const x0 = ew * (-0.1 + 1.2 * hash(j, 282)), y0 = h * (0.15 + hash(j, 283));
+      const x = x0 + Math.sin(tt * (0.15 + 0.1 * hash(j, 284)) + j) * ew * 0.12 + u * ew * 0.15 * (hash(j, 285) - 0.3);
+      const y = y0 - u * h * 0.35 + Math.sin(tt * 0.2 + j * 1.7) * h * 0.03, rad = ew * (0.3 + 0.35 * hash(j, 286)) * (0.7 + 0.6 * u);
+      const [lit, sweep] = smokeLight(e, y, h), cc = lighten(col((((hash(j, 287) * 0.35 + tt * 0.02 + y / h * 0.25) % 1) + 1) % 1), 0.35 + 0.3 * sweep);
+      const pa = a * 0.045 * Math.sin(u * Math.PI) * lit * clamp(1.25 - x / (ew * 1.25), 0, 1);
+      glow(c, x, y, rad, cc, pa); glow(c, x + rad * 0.3, y - rad * 0.2, rad * 0.75, cc, pa * 0.5);
+    }
+  },
+  LowFog(c, e) { // スモーク（足元）：低い煙が下にたまって横へころがるように流れる。拍で少しふくらみ、弾ける回に端から新しい煙が吹き出す
+    const { ew, h, A, col } = e, [lv, pulse] = nightLevel(e), a = A * lv; if (a <= 0.004) return;
+    const tt = nowSec(), bd = e.beat || 0, bf = bd - Math.floor(bd), swell = 1 + 0.08 * Math.exp(-bf * 3), cb = lighten(col(((tt * 0.02) % 1 + 1) % 1), 0.5);
+    for (let s = 0; s < 8; s++) { // 下にたまった うすい層（端ほど濃い）
+      const x0 = ew * 1.3 * s / 8, k0 = 1 - (s + 0.5) / 8, g = c.createLinearGradient(0, h * 0.8, 0, h);
+      g.addColorStop(0, rgba(cb, 0)); g.addColorStop(1, rgba(cb, a * 0.14 * k0 * k0)); c.fillStyle = g; c.fillRect(x0, h * 0.8, ew * 1.3 / 8 + 0.5, h * 0.2);
+    }
+    for (let j = 0; j < 34; j++) {
+      const sp = (0.015 + 0.03 * hash(j, 290)) * (hash(j, 291) < 0.3 ? -1 : 1), x = ((((hash(j, 292) + tt * sp) % 1) + 1) % 1) * ew * 1.6 - ew * 0.2;
+      const y = h * (0.86 + 0.13 * hash(j, 293)) + Math.sin(tt * (0.4 + 0.3 * hash(j, 294)) + j) * h * 0.012, rad = ew * (0.1 + 0.16 * hash(j, 295)) * swell * (0.85 + 0.15 * Math.sin(tt * 0.5 + j * 2));
+      const [lit, sweep] = smokeLight(e, y, h), cc = lighten(col((((hash(j, 296) * 0.3 + tt * 0.02) % 1) + 1) % 1), 0.45 + 0.3 * sweep);
+      const pa = a * 0.11 * lit * clamp(1.3 - x / (ew * 1.3), 0, 1) * clamp((x + ew * 0.2) / (ew * 0.2), 0, 1);
+      glow(c, x, y, rad, cc, pa); glow(c, x - rad * 0.3, y - rad * 0.2, rad * 0.55, cc, pa * 0.7);
+    }
+    if (pulse > 0.01) {
+      const sd = pulseSeed(e), age = 1 - pulse, by = h * (0.88 + 0.06 * hash(sd, 297));
+      for (let q = 0; q < 8; q++) {
+        const k = sd * 9 + q, go = easeOut(age * 1.8 * (0.6 + 0.6 * hash(k, 298)));
+        glow(c, ew * 0.9 * go * (0.5 + 0.5 * hash(k, 299)), by + (hash(k, 300) - 0.6) * h * 0.08 * go, ew * (0.06 + 0.18 * go) * (0.7 + 0.5 * hash(k, 301)), cb, a * 0.16 * pulse);
+      }
+    }
+  },
 };
 /** バー・波の大きさ env と、弾けた拍の伸び kick（SideHypeGraphic.ContinuousEnvelope と同じ） */
 function contEnvelope(e) {
@@ -2077,7 +2138,7 @@ function hypeBands(b) {
 /** その拍で出ている演出の層（ずっと：今の回と、まだ消えきっていない前の回。SideHypeDirector と同じ） */
 function cueLayers(cue, b) {
   if (b < startB(cue) || b > endB(cue)) return [];
-  const base = { style: cue.style, palette: cue.palette, intensity: cue.intensity, size: cue.size || 1, sizeY: cue.sizeY || cue.size || 1, side: cue.side, linger: lingerOf(cue), loop: isLoop(cue), weight: fadeAt(cue, b), beat: b };
+  const base = { style: cue.style, palette: cue.palette, colors: cue.colors, colorFlow: cue.colorFlow || 0, colorSnap: !!cue.colorSnap, intensity: cue.intensity, size: cue.size || 1, sizeY: cue.sizeY || cue.size || 1, side: cue.side, linger: lingerOf(cue), loop: isLoop(cue), weight: fadeAt(cue, b), beat: b };
   if (!isLoop(cue)) return [{ ...base, t: b - cue.b, charge: cue.charge }];
   const out = [], ev = everyOf(cue), lg = lingerOf(cue);
   if (STYLES[cue.style].cont || STYLES[cue.style].loopOne) { // バー・波・オーロラ：1つだけ。t は最後に弾けた拍から、最後の回の後は残る拍数かけて消える
@@ -2119,7 +2180,7 @@ function drawHypeScreen(c, w, h, layers, opts = {}) {
     const f = k >= 0 ? Math.pow(1 - clamp(k / D, 0, 1), 1.2) : 0;
     const A = clamp(L.intensity || 0.7, 0.05, 1) * (opts.mini ? 1 : 0.95) * clamp(L.weight ?? 1, 0, 1);
     if (A <= 0.003) continue;
-    const e = { ew, h, P, k, f, A, D, col: u => colorAt(L.palette, u), loop: L.loop, t: L.t, beat: L.beat ?? 0 };
+    const e = { ew, h, P, k, f, A, D, col: u => colorAt(L.palette, u + colorShift(L.beat ?? 0, L.colorFlow, L.colorSnap), L.colors), loop: L.loop, t: L.t, beat: L.beat ?? 0 };
     for (const side of [0, 1]) {
       if ((L.side === 1 && side === 1) || (L.side === 2 && side === 0)) continue;
       c.save();
@@ -2132,7 +2193,7 @@ function drawHypeScreen(c, w, h, layers, opts = {}) {
       c.restore();
       if (k >= 0 && !contLoop) { // 弾けた瞬間の光（バー・波のずっとは光らせない）
         const fl = Math.exp(-(L.loop ? L.t : k) * 6) * 0.45 * A * (L.loop ? 0.3 : 1), g = c.createLinearGradient(0, 0, ew * 0.7, 0);
-        g.addColorStop(0, rgba(colorAt(L.palette, 0.2), fl)); g.addColorStop(1, rgba([0, 0, 0], 0));
+        g.addColorStop(0, rgba(colorAt(L.palette, 0.2 + colorShift(L.beat ?? 0, L.colorFlow, L.colorSnap), L.colors), fl)); g.addColorStop(1, rgba([0, 0, 0], 0));
         c.fillStyle = g; c.fillRect(0, 0, ew * 0.7, h);
       }
       c.restore();
@@ -2183,7 +2244,7 @@ function drawPreviews(t) {
 }
 /** 「クリックで置く演出」の設定で作った演出（プレビュー用） */
 function defCue() {
-  return { b: 0, style: S.defStyle, kind: S.defKind, palette: S.defPalette, intensity: S.defIntensity, size: S.defSize, sizeY: S.defSizeY, side: 0, screen: 0,
+  return { b: 0, style: S.defStyle, kind: S.defKind, palette: S.defPalette, colors: S.defColors || CUSTOM_DEF, colorFlow: S.defColorFlow, colorSnap: S.defColorSnap, intensity: S.defIntensity, size: S.defSize, sizeY: S.defSizeY, side: 0, screen: 0,
     charge: S.defCharge, length: S.defLength, every: S.defEvery, linger: S.defLinger };
 }
 function renderStylePick() {
@@ -2260,6 +2321,20 @@ function scrollToItem(n) {
 const opts = (list, v) => list.map((s, i) => `<option value="${i}"${i === v ? ' selected' : ''}>${esc(typeof s === 'string' ? s : s.icon ? `${s.icon} ${s.jp}` : s.jp)}</option>`).join('');
 /** 選んでいる演出の値（複数選んでいて値がばらばらなら null） */
 function common(sel, k) { const v = sel[0][k]; return sel.every(n => n[k] === v) ? v : null; }
+/** 自分で決めた色の欄（1〜4 色。× で消す、＋ で足す）。pre = 'c'（選んだ演出）/ 'd'（クリックで置く演出） */
+function colorSlots(cols, pre) {
+  cols = cols && cols.length ? cols : CUSTOM_DEF;
+  return `<span class="cslots">${cols.map((k, i) => `<span class="cslot"><input type="color" data-${pre}col="${i}" value="${hexOf(k)}" title="${i + 1} 色め">${cols.length > 1 ? `<button class="x" data-${pre}coldel="${i}" title="この色を消す">×</button>` : ''}</span>`).join('')}${cols.length < 4 ? `<button class="cadd" data-${pre}coladd="1" title="色を足す（4 色まで）">＋</button>` : ''}</span>`;
+}
+const flowLabel = v => v == null ? '—' : v > 0 ? `${r3(v)}色/小節` : 'なし';
+/** 決めた色の欄の操作（i 番目を色 hex に・消す・足す）。list を直して返す */
+function editColors(list, ds, value) {
+  list = (list && list.length ? list : CUSTOM_DEF).map(c => c.slice());
+  if (ds.ccol != null || ds.dcol != null) list[+(ds.ccol ?? ds.dcol)] = rgbOf(value);
+  else if (ds.ccoldel != null || ds.dcoldel != null) list.splice(+(ds.ccoldel ?? ds.dcoldel), 1);
+  else if (list.length < 4) list.push(list.length ? list[list.length - 1].map((v, i) => [v, 255 - v, (v + 128) % 256][i % 3]) : [255, 255, 255]);
+  return list;
+}
 function refreshInspector() {
   const sel = selected(), el = $('#inspector');
   $('#selCnt').textContent = sel.length > 1 ? `${sel.length} 個` : '';
@@ -2277,6 +2352,9 @@ function refreshInspector() {
     ${num('linger', '残る（拍）', '弾けてから消え終わるまでの拍数。空（0）なら標準。弾けた直後の動きはそのままで、その後の残り方が伸び縮みする', one ? `標準 ${r3(lingerOf({ ...one, linger: 0 }))}` : '標準')}
     <span>演出</span><select data-i="style">${st == null ? '<option value="" selected>ばらばら</option>' : ''}${opts(STYLES, st)}</select>
     <span>色</span><select data-i="palette">${common(sel, 'palette') == null ? '<option value="" selected>ばらばら</option>' : ''}${opts(PALETTES, common(sel, 'palette'))}</select>
+    ${common(sel, 'palette') === 6 ? `<span>決めた色</span>${colorSlots(sel[0].colors, 'c')}` : ''}
+    <span>色の流れ</span><span class="rng"><input type="range" min="0" max="8" step="0.25" data-i="colorFlow" value="${common(sel, 'colorFlow') ?? 0}" title="曲の拍に合わせて色が移り変わる速さ（1 小節で何色ぶん進むか）。0 なら変わらない"><b>${flowLabel(common(sel, 'colorFlow'))}</b></span>
+    <span></span><label class="chk" title="オンなら 色の流れを なめらかに変えずに、色の切り替わりでパッと変える"><input type="checkbox" data-i="colorSnap"${common(sel, 'colorSnap') ? ' checked' : ''}> 拍でパッと切り替え</label>
     <span>大きさ（横）</span><span class="rng"><input type="range" min="0.3" max="2" step="0.05" data-i="size" value="${size ?? 1}" title="画面の内側への大きさ。1 が標準"><b>${size == null ? '—' : '×' + Number(size).toFixed(2)}</b></span>
     <span>大きさ（縦）</span><span class="rng"><input type="range" min="0.3" max="2" step="0.05" data-i="sizeY" value="${sizeY ?? 1}" title="縦の大きさ。1 が標準"><b>${sizeY == null ? '—' : '×' + Number(sizeY).toFixed(2)}</b></span>
     <span>色の濃さ</span><span class="rng"><input type="range" min="0.05" max="1" step="0.05" data-i="intensity" value="${inten ?? 0.7}"><b>${inten == null ? '—' : Math.round(inten * 100)}</b></span>
@@ -2285,7 +2363,10 @@ function refreshInspector() {
   </div>${st != null ? `<p class="hint" style="margin:8px 0 0">${kind === 1 ? `拍に合わせてずっと：区間のあいだ ${one ? r3(everyOf(one)) : STYLES[st].every} 拍ごとに小さく弾け続けます（溜めなし）。` : esc(STYLES[st].tip) + `（弾けてから約 ${STYLES[st].burst} 拍で消える）`}</p>` : ''}`;
 }
 $('#inspector').addEventListener('input', e => {
+  const cc = e.target.closest('input[type=color][data-ccol]');
+  if (cc) { const sel = selected(), list = editColors(sel[0].colors, cc.dataset, cc.value); sel.forEach(n => n.colors = list.map(c => c.slice())); return; }
   const inp = e.target.closest('input[type=range][data-i]'); if (!inp) return;
+  if (inp.dataset.i === 'colorFlow') { const v = clamp(+inp.value || 0, 0, 8); selected().forEach(n => n.colorFlow = v); inp.nextElementSibling.textContent = flowLabel(v); return; }
   if (inp.dataset.i === 'size' || inp.dataset.i === 'sizeY') {
     const v = clamp(+inp.value || 1, 0.3, 2), key = inp.dataset.i;
     selected().forEach(n => n[key] = r3(v));
@@ -2296,9 +2377,18 @@ $('#inspector').addEventListener('input', e => {
   selected().forEach(n => n.intensity = r3(v));
   inp.nextElementSibling.textContent = Math.round(v * 100);
 });
+$('#inspector').addEventListener('click', e => {
+  const b = e.target.closest('[data-ccoldel],[data-ccoladd]'); if (!b) return;
+  const sel = selected(), list = editColors(sel[0].colors, b.dataset);
+  sel.forEach(n => n.colors = list.map(c => c.slice())); commit('色を変えました'); refreshInspector();
+});
 $('#inspector').addEventListener('change', e => {
+  if (e.target.matches('input[type=color][data-ccol]')) { commit('色を変えました'); return; }
   const inp = e.target.closest('[data-i]'); if (!inp) return;
   const k = inp.dataset.i, sel = selected();
+  if (k === 'colorSnap') { sel.forEach(n => n.colorSnap = inp.checked); commit(); return; }
+  if (k === 'colorFlow') { commit('色の流れを変えました'); return; }
+  if (k === 'palette' && inp.value !== '') { sel.forEach(n => { n.palette = +inp.value | 0; if (n.palette === 6 && !(n.colors && n.colors.length)) n.colors = CUSTOM_DEF.map(c => c.slice()); }); commit(); refreshInspector(); return; }
   if (k === 'linger') { const v = +inp.value; sel.forEach(n => n.linger = inp.value === '' || !(v > 0) ? 0 : Math.max(0.25, r6(v))); commit(); return; }
   if (k === 'fadeIn' || k === 'fadeOut') { const v = +inp.value; sel.forEach(n => n[k] = inp.value === '' || !(v > 0) ? 0 : r6(v)); commit(); return; }
   if (k === 'every') { const v = +inp.value; sel.forEach(n => n.every = inp.value === '' || !(v > 0) ? 0 : Math.max(0.25, r6(v))); commit(); return; }
@@ -2378,6 +2468,9 @@ function syncHeader() {
     : `<span>溜め（拍）</span><input type="number" id="defCharge" step="${1 / S.snap}" min="0" value="${S.defCharge}">`}
     <span>残る（拍）</span><input type="number" id="defLinger" step="${1 / S.snap}" min="0" value="${S.defLinger || ''}" placeholder="標準（演出ごと）" title="空なら演出ごとの標準">
     <span>色</span><select id="defPalette">${opts(PALETTES, S.defPalette)}</select>
+    ${S.defPalette === 6 ? `<span>決めた色</span>${colorSlots(S.defColors, 'd')}` : ''}
+    <span>色の流れ</span><span class="rng"><input type="range" id="defColorFlow" min="0" max="8" step="0.25" value="${S.defColorFlow || 0}" title="曲の拍に合わせて色が移り変わる速さ（1 小節で何色ぶん進むか）。0 なら変わらない"><b>${flowLabel(S.defColorFlow || 0)}</b></span>
+    <span></span><label class="chk"><input type="checkbox" id="defColorSnap"${S.defColorSnap ? ' checked' : ''}> 拍でパッと切り替え</label>
     <span>大きさ（横）</span><span class="rng"><input type="range" id="defSize" min="0.3" max="2" step="0.05" value="${S.defSize}"><b>×${Number(S.defSize).toFixed(2)}</b></span>
     <span>大きさ（縦）</span><span class="rng"><input type="range" id="defSizeY" min="0.3" max="2" step="0.05" value="${S.defSizeY}"><b>×${Number(S.defSizeY).toFixed(2)}</b></span>
     <span>色の濃さ</span><span class="rng"><input type="range" id="defIntensity" min="0.05" max="1" step="0.05" value="${S.defIntensity}"><b>${Math.round(S.defIntensity * 100)}</b></span>`;
@@ -2386,6 +2479,12 @@ $('#defaults').addEventListener('input', e => {
   if (e.target.id === 'defSizeY') { S.defSizeY = clamp(+e.target.value || 1, 0.3, 2); e.target.nextElementSibling.textContent = '×' + S.defSizeY.toFixed(2); save(); }
   if (e.target.id === 'defSize') { S.defSize = clamp(+e.target.value || 1, 0.3, 2); e.target.nextElementSibling.textContent = '×' + S.defSize.toFixed(2); save(); }
   if (e.target.id === 'defIntensity') { S.defIntensity = clamp(+e.target.value || 0.7, 0.05, 1); e.target.nextElementSibling.textContent = Math.round(S.defIntensity * 100); save(); }
+  if (e.target.id === 'defColorFlow') { S.defColorFlow = clamp(+e.target.value || 0, 0, 8); e.target.nextElementSibling.textContent = flowLabel(S.defColorFlow); save(); }
+  if (e.target.matches('input[type=color][data-dcol]')) { S.defColors = editColors(S.defColors, e.target.dataset, e.target.value); save(); }
+});
+$('#defaults').addEventListener('click', e => {
+  const b = e.target.closest('[data-dcoldel],[data-dcoladd]'); if (!b) return;
+  S.defColors = editColors(S.defColors, b.dataset); save(); syncHeader();
 });
 $('#defaults').addEventListener('change', e => {
   if (e.target.id === 'defCharge') { const v = +e.target.value; if (isFinite(v) && v >= 0) S.defCharge = r6(v); }
@@ -2393,7 +2492,8 @@ $('#defaults').addEventListener('change', e => {
   else if (e.target.id === 'defLength') { const v = +e.target.value; if (v > 0) S.defLength = Math.max(0.25, r6(v)); }
   else if (e.target.id === 'defEvery') { const v = +e.target.value; S.defEvery = e.target.value === '' || !(v > 0) ? 0 : Math.max(0.25, r6(v)); }
   else if (e.target.id === 'defLinger') { const v = +e.target.value; S.defLinger = e.target.value === '' || !(v > 0) ? 0 : Math.max(0.25, r6(v)); }
-  else if (e.target.id === 'defPalette') S.defPalette = +e.target.value | 0;
+  else if (e.target.id === 'defPalette') { S.defPalette = +e.target.value | 0; save(); syncHeader(); return; }
+  else if (e.target.id === 'defColorSnap') S.defColorSnap = e.target.checked;
   save();
 });
 $('#name').addEventListener('change', e => {
@@ -2590,7 +2690,8 @@ function toast(msg, ms = 2200) {
   try { d = JSON.parse(localStorage.getItem(LS_KEY)); } catch (e) { }
   if (d && d.ui) {
     const u = d.ui;
-    for (const k of ['snap', 'defStyle', 'defKind', 'defCharge', 'defLength', 'defEvery', 'defLinger', 'defPalette', 'defIntensity', 'defSize', 'defSizeY', 'pps', 'viewStart', 'time', 'volume']) if (isFinite(+u[k]) && u[k] != null) S[k] = +u[k];
+    for (const k of ['snap', 'defStyle', 'defKind', 'defCharge', 'defLength', 'defEvery', 'defLinger', 'defPalette', 'defColorFlow', 'defIntensity', 'defSize', 'defSizeY', 'pps', 'viewStart', 'time', 'volume']) if (isFinite(+u[k]) && u[k] != null) S[k] = +u[k];
+    if (Array.isArray(u.defColors) && u.defColors.length) S.defColors = u.defColors.slice(0, 4); S.defColorSnap = !!u.defColorSnap;
     S.metronome = !!u.metronome; S.cueSound = u.cueSound !== false;
   }
   if (d && d.ui && d.ui.ref && Array.isArray(d.ui.ref.shifts)) REF = d.ui.ref;
