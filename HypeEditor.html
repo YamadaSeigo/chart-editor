@@ -56,6 +56,9 @@ aside section{padding:12px 14px;border-bottom:1px solid var(--line)}
 aside h3{margin:0 0 8px;font-size:13.5px;display:flex;align-items:center;gap:8px}
 aside h3 .dot{width:10px;height:10px;border-radius:3px}
 aside h3 .cnt{color:var(--dim);font-weight:400;font-size:12px}
+.cliprow{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.cliprow button{font-size:12px;padding:3px 9px}
+.cliprow button:disabled{opacity:.4;cursor:default}
 aside h3 button{margin-left:auto;min-height:24px;font-size:12px;padding:0 9px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th{color:var(--dim);font-weight:500;font-size:11px;text-align:left;padding:2px 4px}
@@ -200,6 +203,13 @@ td select{min-height:24px;padding:1px 4px;font-size:12px}
       </section>
       <section>
         <h3>選んでいる演出<span class="cnt" id="selCnt"></span></h3>
+        <div class="cliprow" id="clipRow">
+          <button data-clip="copy" title="選んでいる演出をコピー（Ctrl+C）">コピー</button>
+          <button data-clip="cut" title="選んでいる演出を切り取り（Ctrl+X）">切り取り</button>
+          <button data-clip="paste" title="コピーした演出を再生位置（スナップ）に貼り付け。間隔はそのまま（Ctrl+V）">貼り付け</button>
+          <button data-clip="dup" title="選んでいる演出を すぐうしろ（消え終わりの後の拍）に複製（Ctrl+D）">複製</button>
+          <button data-clip="look" title="コピーした演出の見た目（演出・色・色の流れ・濃さ・大きさ・画面・左右）だけを 選んでいる演出に貼り付け。タイミングはそのまま（Ctrl+Shift+V）">見た目だけ貼り付け</button>
+        </div>
         <div id="inspector"></div>
       </section>
       <section>
@@ -237,6 +247,11 @@ td select{min-height:24px;padding:1px 4px;font-size:12px}
     <tr><td><kbd>Delete</kbd></td><td>選択を削除</td></tr>
     <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>選択を1スナップ動かす（選択がなければ再生位置）</td></tr>
     <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>元に戻す / やり直し</td></tr>
+    <tr><td><kbd>Ctrl+C</kbd> / <kbd>Ctrl+X</kbd></td><td>選択をコピー / 切り取り（別の譜面を開いても貼り付けられる）</td></tr>
+    <tr><td><kbd>Ctrl+V</kbd></td><td>コピーした演出を再生位置（スナップ）に貼り付け（間隔はそのまま）</td></tr>
+    <tr><td><kbd>Ctrl+Shift+V</kbd></td><td>コピーした演出の見た目（演出・色・大きさなど）だけを選択に貼り付け</td></tr>
+    <tr><td><kbd>Ctrl+D</kbd></td><td>選択をすぐうしろに複製</td></tr>
+    <tr><td><kbd>Ctrl+A</kbd></td><td>すべて選択</td></tr>
     <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+Shift+S</kbd> / <kbd>Ctrl+O</kbd></td><td>保存 / 名前を付けて保存 / 開く</td></tr>
   </table>
   <h4>保存</h4>
@@ -2345,6 +2360,55 @@ function removeItems(ids) {
   ids.forEach(id => S.sel.delete(id));
   commit(`${set.size} 個を削除しました`);
 }
+// ====== コピー・切り取り・貼り付け・複製 ======
+// コピーした演出はこのブラウザに残るので、別の譜面を開いても貼り付けられる
+const CLIP_KEY = 'hypeEditorClip';
+const CUE_PROPS = ['charge', 'style', 'palette', 'colors', 'colorFlow', 'colorSnap', 'intensity', 'size', 'sizeY', 'screen', 'side', 'linger', 'kind', 'length', 'every', 'fadeIn', 'fadeOut'];
+const LOOK_PROPS = ['style', 'palette', 'colors', 'colorFlow', 'colorSnap', 'intensity', 'size', 'sizeY', 'screen', 'side'];
+var clip = null; // var：読み込みの途中で refreshInspector から先に読まれても大丈夫なように
+try { const v = JSON.parse(localStorage.getItem(CLIP_KEY)); if (Array.isArray(v) && v.length) clip = v; } catch (e) { }
+const cloneVal = v => Array.isArray(v) ? v.map(c => Array.isArray(c) ? c.slice() : c) : v;
+const cloneCue = n => { const o = { b: n.b }; CUE_PROPS.forEach(k => { if (n[k] !== undefined) o[k] = cloneVal(n[k]); }); return o; };
+function copySel(cut) {
+  const sel = selected(); if (!sel.length) { toast(`${cut ? '切り取る' : 'コピーする'}演出を選んでください`); return; }
+  clip = sel.map(cloneCue);
+  try { localStorage.setItem(CLIP_KEY, JSON.stringify(clip)); } catch (e) { }
+  if (cut) { S.cues = S.cues.filter(n => !S.sel.has(n.id)); S.sel.clear(); commit(`${sel.length} 個を切り取りました`); }
+  else { refreshInspector(); toast(`${sel.length} 個をコピーしました`); }
+}
+/** list（cloneCue の形）を shift 拍ずらして置き、置いたものを選ぶ */
+function placeCopies(list, shift, msg) {
+  const made = list.map(o => { const n = makeCue(o.b + shift, o.style, o); S.cues.push(n); return n; });
+  S.sel = new Set(made.map(n => n.id)); commit(msg);
+  if (made.length) scrollToItem(made.reduce((m, n) => n.b < m.b ? n : m));
+  return made;
+}
+function pasteClip() {
+  if (!clip || !clip.length) { toast('コピーした演出がありません'); return; }
+  const at = snapB(bOfT(curTime())), b0 = Math.min(...clip.map(o => o.b));
+  placeCopies(clip, at - b0, `${clip.length} 個を再生位置（${fmtBeat(at)}）に貼り付けました`);
+}
+function duplicateSel() {
+  const sel = selected(); if (!sel.length) { toast('複製する演出を選んでください'); return; }
+  const span = Math.max(...sel.map(endB)) - Math.min(...sel.map(startB)), shift = Math.max(1, Math.ceil(span - 1e-6));
+  placeCopies(sel.map(cloneCue), shift, `${sel.length} 個を ${shift} 拍うしろに複製しました`);
+}
+function pasteLook() {
+  if (!clip || !clip.length) { toast('コピーした演出がありません'); return; }
+  const sel = selected(); if (!sel.length) { toast('見た目を貼り付ける演出を選んでください'); return; }
+  const src = clip[0];
+  sel.forEach(n => LOOK_PROPS.forEach(k => { if (src[k] !== undefined) n[k] = cloneVal(src[k]); }));
+  commit(`${sel.length} 個に見た目（演出・色・大きさなど）を貼り付けました`);
+}
+const CLIP_ACTS = { copy: () => copySel(false), cut: () => copySel(true), paste: pasteClip, dup: duplicateSel, look: pasteLook };
+$('#clipRow').addEventListener('click', e => { const b = e.target.closest('button[data-clip]'); if (b && !b.disabled) CLIP_ACTS[b.dataset.clip](); });
+function refreshClipRow() {
+  const has = S.sel.size > 0, cl = !!(clip && clip.length);
+  document.querySelectorAll('#clipRow button').forEach(b => {
+    const k = b.dataset.clip; b.disabled = k === 'paste' ? !cl : k === 'look' ? !(cl && has) : !has;
+  });
+  const pb = document.querySelector('#clipRow [data-clip="paste"]'); if (pb) pb.textContent = cl ? `貼り付け（${clip.length}）` : '貼り付け';
+}
 function nudge(dir) {
   const sel = selected();
   if (!sel.length) { seek(tOfB(snapB(bOfT(curTime()) + dir / S.snap))); return; }
@@ -2378,6 +2442,7 @@ function editColors(list, ds, value) {
 function refreshInspector() {
   const sel = selected(), el = $('#inspector');
   $('#selCnt').textContent = sel.length > 1 ? `${sel.length} 個` : '';
+  refreshClipRow();
   if (!sel.length) { el.innerHTML = '<div class="empty">タイムラインの演出をクリックすると、ここで溜め・色・色の濃さ・大きさ・画面・左右を変えられます</div>'; return; }
   const one = sel.length === 1 ? sel[0] : null, st = common(sel, 'style'), inten = common(sel, 'intensity'), size = common(sel, 'size'), sizeY = common(sel, 'sizeY'), kind = common(sel, 'kind');
   const num = (k, label, title, ph = 'ばらばら') => `<span>${label}</span><input type="number" step="${1 / S.snap}" min="0" data-i="${k}" value="${common(sel, k) === null ? '' : common(sel, k) || (ph === 'ばらばら' ? 0 : '')}" placeholder="${common(sel, k) === null ? 'ばらばら' : ph}" title="${title}">`;
@@ -2595,6 +2660,10 @@ document.addEventListener('keydown', e => {
   else if (ctrl && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
   else if (ctrl && k === 'y') { e.preventDefault(); redo(); }
   else if (ctrl && k === 'a') { e.preventDefault(); S.sel = new Set(all().map(n => n.id)); refreshPanels(); }
+  else if (ctrl && (k === 'c' || k === 'C') && !e.shiftKey) { e.preventDefault(); copySel(false); }
+  else if (ctrl && (k === 'x' || k === 'X')) { e.preventDefault(); copySel(true); }
+  else if (ctrl && (k === 'v' || k === 'V')) { e.preventDefault(); e.shiftKey ? pasteLook() : pasteClip(); }
+  else if (ctrl && (k === 'd' || k === 'D')) { e.preventDefault(); duplicateSel(); }
   else if (ctrl) return;
   else if (k === ' ') { e.preventDefault(); togglePlay(); }
   else if (/^[1-9]$/.test(k) && +k <= STYLES.length) { const st = +k - 1; addCue(snapB(bOfT(curTime())), st, `${STYLES[st].jp} を追加しました`); }
