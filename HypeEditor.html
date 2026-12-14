@@ -1240,6 +1240,8 @@ function mistDrops(c, e, n, y0, y1, tt, a, salt) {
   }
 }
 /** 煙を照らす明るさと、光の帯の強さ（SideHypeGraphic.SmokeLight）：拍の頭で少し明るく、小節ごとに光の帯が上から下へ通る */
+/** 霧の端からのかかり方（SideHypeGraphic.Inward）：端がいちばん濃く、内側へなめらかに薄くなって端の幅の 1.2 倍で 0 */
+const inward = (x, ew) => Math.pow(clamp(1 - x / (ew * 1.2), 0, 1), 1.6);
 const smokeLight = (e, y, h) => { const bd = e.beat || 0, bf = bd - Math.floor(bd), ys = (bd / 4 - Math.floor(bd / 4)) * h * 1.4 - h * 0.2, d = (y - ys) / (h * 0.16), sw = Math.exp(-d * d); return [0.7 + 0.3 * Math.exp(-bf * 3) + 0.6 * sw, sw]; };
 /** 秒（夜の演出をテンポに関係なく ゆっくり動かすため。SideHypeGraphic.Now） */
 const nowSec = () => performance.now() / 1000;
@@ -2100,17 +2102,17 @@ const FX = {
   Haze(c, e) { // スモーク（全体）：透明感のあるミスト。うすい霧のベールが何枚も重なってただよい、ゆっくり横に流れながら形を変えて上へのぼる。光の帯が通るとそこだけ白く光り、細かな水の粒がきらっと光る
     const { ew, h, A } = e, [lv] = nightLevel(e), a = A * lv; if (a <= 0.004) return;
     const tt = nowSec(), cAll = smokeColor(e, ((tt * 0.015) % 1 + 1) % 1, 0.45, 0);
-    { const g = c.createLinearGradient(0, 0, ew * 1.25, 0); g.addColorStop(0, rgba(cAll, a * 0.07)); g.addColorStop(1, rgba(cAll, 0)); c.fillStyle = g; c.fillRect(0, 0, ew * 1.25, h); } // 全体にかかったミスト
+    for (const [w, k] of [[0.45, 0.09], [1.6, 0.04]]) { const g = c.createLinearGradient(0, 0, ew * w, 0); g.addColorStop(0, rgba(cAll, a * k)); g.addColorStop(1, rgba(cAll, 0)); c.fillStyle = g; c.fillRect(0, 0, ew * w, h); } // 全体にかかったミスト（端ほど濃く）
     for (let q = 0; q < 6; q++) {
-      const gy = h * ((((hash(q, 350) - tt * 0.012 * (0.5 + hash(q, 351))) % 1) + 1) % 1) * 1.2 - h * 0.1, gx = ew * (0.2 + 0.5 * hash(q, 352)) + Math.sin(tt * 0.1 + q * 1.9) * ew * 0.12, [lit, sw] = smokeLight(e, gy, h);
-      glow(c, gx, gy, ew * (0.7 + 0.3 * hash(q, 353)), smokeColor(e, hash(q, 354) * 0.4, 0.45, sw), a * 0.06 * (0.6 + 0.4 * lit));
+      const gy = h * ((((hash(q, 350) - tt * 0.012 * (0.5 + hash(q, 351))) % 1) + 1) % 1) * 1.2 - h * 0.1, gx = ew * (0.02 + 0.33 * hash(q, 352)) + Math.sin(tt * 0.1 + q * 1.9) * ew * 0.08, [lit, sw] = smokeLight(e, gy, h);
+      glow(c, gx, gy, ew * (0.7 + 0.3 * hash(q, 353)), smokeColor(e, hash(q, 354) * 0.4, 0.45, sw), a * 0.07 * (0.6 + 0.4 * lit) * inward(gx, ew));
     }
     for (let j = 0; j < 14; j++) {
       const per = 14 + 10 * hash(j, 280), u = ((((tt / per + j / 14 + 0.05 * hash(j, 281)) % 1) + 1) % 1);
-      const x = ew * (0.1 + 0.7 * hash(j, 282)) + ew * 0.25 * (u - 0.5) * (hash(j, 283) < 0.5 ? 1 : -0.6) + Math.sin(tt * 0.13 + j) * ew * 0.06, y = h * (0.15 + 0.95 * hash(j, 284)) - u * h * 0.18;
+      const x = ew * (0.02 + 0.75 * Math.pow(hash(j, 282), 1.6)) + ew * 0.2 * (u - 0.5) * (hash(j, 283) < 0.5 ? 1 : -0.6) + Math.sin(tt * 0.13 + j) * ew * 0.06, y = h * (0.15 + 0.95 * hash(j, 284)) - u * h * 0.18;
       const rx = ew * (0.4 + 0.25 * hash(j, 285)) * (0.8 + 0.4 * u), ry = rx * (0.38 + 0.15 * hash(j, 286));
       const life = smooth01(clamp(u * 4, 0, 1)) * smooth01(clamp((1 - u) * 3, 0, 1)), [lit, sweep] = smokeLight(e, y, h), cc = smokeColor(e, hash(j, 287) * 0.4 + y / h * 0.2, 0.45, sweep);
-      mistE(c, x, y, rx, ry, (hash(j, 288) - 0.5) * 0.35 + Math.sin(tt * 0.1 + j) * 0.06, cc, a * 0.05 * life * (0.6 + 0.4 * lit) * clamp(1.3 - x / (ew * 1.3), 0, 1), tt * 0.2 * (0.5 + hash(j, 289)) + j * 1.7);
+      mistE(c, x, y, rx, ry, (hash(j, 288) - 0.5) * 0.35 + Math.sin(tt * 0.1 + j) * 0.06, cc, a * 0.06 * life * (0.6 + 0.4 * lit) * inward(Math.max(0, x), ew), tt * 0.2 * (0.5 + hash(j, 289)) + j * 1.7);
     }
     mistDrops(c, e, 36, h * 0.05, h, tt, a, 330);
   },
@@ -2118,18 +2120,18 @@ const FX = {
     const { ew, h, A } = e, [lv, pulse] = nightLevel(e), a = A * lv; if (a <= 0.004) return;
     const tt = nowSec(), cb = smokeColor(e, ((tt * 0.02) % 1 + 1) % 1, 0.45, 0);
     for (let s = 0; s < 8; s++) {
-      const x0 = ew * 1.3 * s / 8, k0 = 1 - (s + 0.5) / 8, g = c.createLinearGradient(0, h * 0.55, 0, h);
+      const x0 = ew * 1.3 * s / 8, k0 = (1 - (s + 0.5) / 8) ** 2, g = c.createLinearGradient(0, h * 0.55, 0, h);
       g.addColorStop(0, rgba(cb, 0)); g.addColorStop(0.6, rgba(cb, a * 0.04 * k0)); g.addColorStop(1, rgba(cb, a * 0.11 * k0)); c.fillStyle = g; c.fillRect(x0, h * 0.55, ew * 1.3 / 8 + 0.5, h * 0.45);
     }
     for (let q = 0; q < 4; q++) { // 下にかかった大きなぼんやりした光
       const gx = ((((hash(q, 355) + tt * 0.01 * (hash(q, 356) - 0.4)) % 1) + 1) % 1) * ew * 1.4 - ew * 0.1, gy = h * (0.9 + 0.06 * hash(q, 357)), [lit, sw] = smokeLight(e, gy, h);
-      glow(c, gx, gy, ew * (0.45 + 0.2 * hash(q, 358)), smokeColor(e, hash(q, 359) * 0.4, 0.45, sw), a * 0.07 * (0.6 + 0.4 * lit) * clamp(1.4 - gx / (ew * 1.4), 0, 1));
+      glow(c, gx, gy, ew * (0.45 + 0.2 * hash(q, 358)), smokeColor(e, hash(q, 359) * 0.4, 0.45, sw), a * 0.08 * (0.6 + 0.4 * lit) * inward(Math.max(0, gx), ew));
     }
     for (let j = 0; j < 12; j++) {
       const sp = (0.015 + 0.02 * hash(j, 290)) * (hash(j, 291) < 0.3 ? -1 : 1), x = ((((hash(j, 292) + tt * sp) % 1) + 1) % 1) * ew * 1.7 - ew * 0.3;
       const y = h * (0.84 + 0.15 * hash(j, 293)) + Math.sin(tt * (0.3 + 0.2 * hash(j, 294)) + j) * h * 0.01, rx = ew * (0.35 + 0.2 * hash(j, 295)), ry = rx * (0.22 + 0.1 * hash(j, 296));
       const [lit, sweep] = smokeLight(e, y, h), cc = smokeColor(e, hash(j, 297) * 0.35 + tt * 0.01, 0.45, sweep);
-      mistE(c, x, y, rx, ry, Math.sin(tt * 0.15 + j) * 0.05, cc, a * 0.06 * (0.6 + 0.4 * lit) * clamp(1.35 - x / (ew * 1.35), 0, 1) * clamp((x + ew * 0.3) / (ew * 0.25), 0, 1), tt * 0.25 * (0.5 + hash(j, 298)) + j * 2.3);
+      mistE(c, x, y, rx, ry, Math.sin(tt * 0.15 + j) * 0.05, cc, a * 0.06 * (0.6 + 0.4 * lit) * inward(Math.max(0, x), ew) * clamp((x + ew * 0.3) / (ew * 0.15), 0, 1), tt * 0.25 * (0.5 + hash(j, 298)) + j * 2.3);
     }
     mistDrops(c, e, 22, h * 0.72, h, tt, a, 340);
     if (pulse > 0.01) {
