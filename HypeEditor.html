@@ -300,7 +300,7 @@ const STYLES = [
   { key: 'Hearts', bottom: true, jp: 'ハート', icon: '💗', col: '#ff7aa8', burst: 3, every: 2, lead: 0.15, tip: '溜め：下の方でハートが拍に合わせてドキドキ → 大きさばらばらのハートが ぽんっと出て、かたむいて ゆらゆら昇る' },
   { key: 'Stars', jp: '星', icon: '⭐', col: '#ffe066', burst: 2.5, every: 2, lead: 0.15, tip: '溜め：星がふくらみ、きらめきが吸い寄せられる → たくさんの星が向き・大きさ・形ばらばらに飛び散り、またたいて消える' },
   { key: 'Lightning', jp: '稲妻', icon: '⚡', col: '#a8c8ff', burst: 1.5, every: 2, lead: 0, tip: '溜め：端で火花がちらつく → 稲妻が走って光る' },
-  { key: 'Ripples', jp: '波紋', icon: '🔵', col: '#6fd8ff', burst: 2.5, every: 1, lead: 0.1, tip: '溜め：輪が端に吸い込まれる → 輪が次々に広がる' },
+  { key: 'Ripples', jp: '波紋', icon: '🔵', col: '#6fd8ff', burst: 2.5, every: 1, lead: 0.1, tip: '溜め：波の線が端に吸い込まれる → 端と平行な波の線が うねりながら次々に内側へ進む' },
   { key: 'Lasers', bottom: true, jp: 'レーザー', icon: '🔺', col: '#ff5a7a', burst: 2, every: 2, lead: 0.15, tip: '溜め：細い光が下の角から走査する → 何本ものレーザーが開いて揺れる' },
   { key: 'Meteors', jp: '流れ星', icon: '🌠', col: '#c8b8ff', burst: 3, every: 2, lead: 0.1, tip: '溜め：上の方で星がまたたく → 速さ・角度・長さばらばらの流れ星が次々に降り、きらきらが残る' },
   { key: 'Bubbles', bottom: true, jp: '泡', icon: '🫧', col: '#8ff0ff', burst: 4, every: 2, lead: 0.1, tip: '溜め：下に小さな泡がたまる → 大きさばらばらの泡が ゆれながら昇り、ぱちんと はじける' },
@@ -313,10 +313,10 @@ const STYLES = [
   { key: 'Strobe', jp: 'ストロボ', icon: '💥', col: '#ffffff', burst: 1.5, every: 1, lead: 0, tip: 'サビ向け（ずっと推奨）：毎拍 端がバンッと白く光って もう一度、横の光の線が内側へ走る' },
   { key: 'Plasma', jp: '放電', icon: '🔌', col: '#7de8ff', burst: 2, every: 1, lead: 0, tip: 'サビ向け（ずっと推奨）：端の つやつやの玉のあいだを、マンガのような太いギザギザの電気がバチバチ飛び、拍の頭で玉が弾んで内側の遠くまで飛ぶ（先に星の火花）' },
   { key: 'SpeedLines', jp: '集中線', icon: '💨', col: '#ffd27d', burst: 2, every: 1, lead: 0, tip: 'サビ向け（ずっと推奨）：端から真ん中のほうへ光の線が次々に走り、拍の頭で太く長くなる' },
-  { key: 'Prism', jp: 'プリズム', icon: '🌈', col: '#ffb3f0', burst: 2, every: 1, lead: 0, tip: '幻想的（ずっと推奨）：毎拍 端がふわっと光り、白い光が虹色に分かれて扇のように広がる。光の中をきらめきが漂う' },
+  { key: 'Prism', jp: 'プリズム', icon: '🌈', col: '#ffb3f0', burst: 2, every: 1, lead: 0, tip: '幻想的（ずっと推奨）：毎拍 端全体に白い光が差し、虹の7色の帯に分かれて 端と平行に内側へ広がる。光の中をきらめきが漂う' },
   { key: 'Stardust', jp: '星屑', icon: '🌟', col: '#d6c8ff', burst: 2, every: 1, lead: 0, tip: 'ポップ（ずっと推奨）：毎拍 カラフルな星・丸いつぶ・きらめきが ぽんっと はじけ出て、くるくる回りながら内側へ流れる。大きな星は点々のしっぽ' },
-  { key: 'Wings', jp: '光の羽', icon: '🪽', col: '#bfe8ff', burst: 2, every: 1, lead: 0, tip: '幻想的（ずっと推奨）：毎拍 端から光の羽が上下にふわっと開き、羽の先がきらめきになってほどける' },
-  { key: 'Halo', jp: '後光', icon: '😇', col: '#fff0b3', burst: 2, every: 1, lead: 0, tip: '幻想的（ずっと推奨）：毎拍 ゆっくり回る光の筋と、やわらかく広がる光の輪、舞うきらめき' },
+  { key: 'Wings', jp: '光の羽', icon: '🪽', col: '#bfe8ff', burst: 2, every: 1, lead: 0, tip: '幻想的（ずっと推奨）：毎拍 端に沿ってたたまれた羽が 端全体から内側へ扇のように開き、羽の先がきらめきになってほどける' },
+  { key: 'Halo', jp: '後光', icon: '😇', col: '#fff0b3', burst: 2, every: 1, lead: 0, tip: '幻想的（ずっと推奨）：毎拍 端全体が光り、扇のように差す光の筋と、端と平行に広がる光の線、昇るきらめき' },
   { key: 'Starry', jp: '星空', icon: '🌃', col: '#9db4ff', burst: 4, every: 2, lead: 0, loopOne: true, tip: '夜・バラード向き（ずっと推奨）：またたく星と ゆっくり回る夜空、ときどき流れ星。弾ける回に星座の線がそっとつながる。テンポが遅くても ゆっくり動き続ける' },
   { key: 'Fireflies', jp: '蛍', icon: '🪲', col: '#d9ff73', burst: 4, every: 2, lead: 0, loopOne: true, tip: '夜・バラード向き（ずっと推奨）：あたたかい光の粒が ふわふわ漂って、それぞれのリズムで ぼうっと光る。拍の頭で少しそろって明るく' },
   { key: 'Lanterns', jp: 'ランタン', icon: '🏮', col: '#ffad5c', burst: 4, every: 2, lead: 0, loopOne: true, tip: '夜・バラード向き（ずっと推奨）：灯りのランタンが ゆらゆら揺れながら ゆっくり夜空へ昇る。花火の夜に合う' },
@@ -1180,6 +1180,44 @@ function fxRect(c, x, y, hw, hh, ang, col, a) {
 function fxFill(c, pts, col, a) { if (a <= 0.004) return; c.fillStyle = rgba(col, a); c.beginPath(); pts.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y)); c.closePath(); c.fill(); }
 /** こぶしの形（SideHypeGraphic.FistPts） */
 const fistPts = (x, y, rw, rh) => { const o = []; for (let j = 0; j < 24; j++) { const t = j / 24 * Math.PI * 2, cc = Math.cos(t), ss = Math.sin(t); o.push([x + rw * Math.sign(cc) * Math.pow(Math.abs(cc), 0.62), y + rh * Math.sign(ss) * Math.pow(Math.abs(ss), 0.62)]); } return o; };
+/** 端に沿った縦の光の線（SideHypeGraphic.EdgeLine）：上下の端でそっと消え、うねり・傾き・やわらかい光・うしろの光の帯つき */
+const FADE_CURVE = [1, 0.55, 0.22, 0.05, 0];
+function edgeLine(c, h, x, amp, wav, ph, lean, w, gw, trail, col, a) {
+  if (a <= 0.004) return;
+  const n = 20; let x0 = 0, y0 = 0, a0 = 0;
+  for (let i = 0; i <= n; i++) {
+    const v = i / n, y = h * v, x1 = x + lean * (v - 0.5) + amp * Math.sin(wav * v * 6.2832 + ph), a1 = a * Math.pow(Math.sin(Math.PI * v), 0.6);
+    if (i > 0 && (a0 > 0.003 || a1 > 0.003)) {
+      const am = (a0 + a1) * 0.5;
+      if (trail > 0) {
+        const xm = (x0 + x1) * 0.5, g = c.createLinearGradient(xm - trail, 0, xm, 0);
+        FADE_CURVE.forEach((fc, j) => g.addColorStop(1 - j * 0.25, rgba(col, am * 0.3 * fc)));
+        c.fillStyle = g; c.beginPath(); c.moveTo(x0 - trail, y0); c.lineTo(x1 - trail, y); c.lineTo(x1, y); c.lineTo(x0, y0); c.closePath(); c.fill();
+      }
+      if (gw > 0) { fxLine(c, x0, y0, x1, y, gw, col, am * 0.07); fxLine(c, x0, y0, x1, y, gw * 0.45, col, am * 0.1); }
+      fxLine(c, x0, y0, x1, y, w, col, a0, a1);
+    }
+    x0 = x1; y0 = y; a0 = a1;
+  }
+}
+/** 羽1枚（SideHypeGraphic.Feather）：うすい光の面 ＋ 斜めの羽枝 ＋ 光をまとった軸。先の位置を返す */
+function feather(c, cx, cy, ang, bend, len, wid, cc, a, lw) {
+  let x0 = cx, y0 = cy; const L1 = [[cx, cy]], R1 = [[cx, cy]], seg = [];
+  for (let s = 1; s <= 8; s++) {
+    const v = s / 8, an = ang + bend * v, x1 = cx + len * v * Math.cos(an), y1 = cy - len * v * Math.sin(an);
+    const dl = Math.hypot(x1 - x0, y1 - y0) + 1e-4, nx = -(y1 - y0) / dl, ny = (x1 - x0) / dl, ux = (x1 - x0) / dl, uy = (y1 - y0) / dl;
+    const hw = wid * Math.sin(Math.PI * Math.min(1, v * 0.9 + 0.05));
+    L1.push([x1 + nx * hw, y1 + ny * hw]); R1.push([x1 - nx * hw, y1 - ny * hw]); seg.push([x0, y0, x1, y1, v, nx, ny, ux, uy, hw, s]);
+    x0 = x1; y0 = y1;
+  }
+  fxFill(c, L1.concat(R1.reverse()), cc, a * 0.16);
+  for (const [xa, ya, xb, yb, v, nx, ny, ux, uy, hw, s] of seg) {
+    if (s > 1 && s < 8) for (const sg of [-1, 1]) fxLine(c, xb, yb, xb + sg * nx * hw * 0.95 - ux * hw * 0.8, yb + sg * ny * hw * 0.95 - uy * hw * 0.8, lw * 0.4, cc, a * 0.45 * (1 - 0.4 * v), 0);
+    fxLine(c, xa, ya, xb, yb, lw * 5, cc, a * 0.07 * (1 - 0.5 * v));
+    fxLine(c, xa, ya, xb, yb, lw * (1.1 - 0.7 * v), cc, a * (1 - 0.55 * (v - 0.125)), a * (1 - 0.55 * v));
+  }
+  return [x0, y0];
+}
 /** 十字のきらめき（SideHypeGraphic.Sparkle） */
 function fxSparkle(c, x, y, r, col, a, w) {
   if (a <= 0.004) return;
@@ -1572,15 +1610,19 @@ const FX = {
       fxPoly(c, pts, Math.max(2, ew * 0.03), cc.map(v => v + (255 - v) * 0.5), a, false);
     }
   },
-  Ripples(c, e) {
-    const { ew, h, P, k, A, col, D } = e, cy = h * 0.5;
+  Ripples(c, e) { // 波紋：端と平行な波の線が、うねりながら次々に内側へ進む（SideHypeGraphic と同じ）
+    const { ew, h, P, k, A, col, D } = e, lw = Math.max(1.5, ew * 0.02);
     if (k < 0) {
-      for (let j = 0; j < 3; j++) fxRing(c, 0, cy, ew * 1.2 * (1 - ((P * 2 + j / 3) % 1)), Math.max(1.5, ew * 0.03), col(j * 0.3), A * 0.5 * P);
+      for (let j = 0; j < 3; j++) { const u = (P * 2 + j / 3) % 1; edgeLine(c, h, ew * 1.1 * (1 - u), ew * 0.03 * (1 - u), 2, k * 3 + j * 2, 0, lw * 0.8, ew * 0.08, 0, col(j * 0.3), A * 0.55 * P * Math.sin(Math.PI * u)); }
+      fxEdge(c, ew * 0.2 * P, h, col(0), A * 0.25 * P);
       return;
     }
+    fxEdge(c, ew * 0.35, h, lighten(col(0), 0.4), A * 0.4 * Math.exp(-k * 4));
     for (let j = 0; j < 4; j++) {
-      const q = (k - j * 0.25) / D; if (q < 0 || q > 1) continue;
-      fxRing(c, 0, cy, ew * (0.1 + 1.6 * easeOut(q * 1.2)), Math.max(1.5, ew * 0.04 * (1 - q * 0.5)), col(j * 0.3), A * Math.pow(1 - q, 1.5));
+      const q = (k - j * 0.22) / D; if (q < 0 || q > 1) continue;
+      const ee = easeOut(q * 1.15), x = ew * (0.04 + 1.5 * ee), fade = Math.pow(1 - q, 1.4), wv = 1.5 + j * 0.5, ph = k * 4 + j * 1.7, cc = col(j * 0.3);
+      edgeLine(c, h, x, ew * (0.02 + 0.05 * ee), wv, ph, 0, lw * (1.2 - 0.6 * q), ew * 0.12, ew * 0.25 * (0.4 + ee), cc, A * fade);
+      edgeLine(c, h, x * 0.82, ew * (0.015 + 0.04 * ee), wv, ph + 0.8, 0, lw * 0.5, 0, 0, lighten(cc, 0.4), A * 0.45 * fade);
     }
   },
   Lasers(c, e) {
@@ -1818,24 +1860,20 @@ const FX = {
     fxEdge(c, ew * (0.4 + 0.6 * kick), h, lighten(col(0), 0.5), a * 0.35 * (0.4 + 0.6 * kick));
   },
   // ---- 幻想的なフラッシュ（ずっと向き：1拍ごとに やわらかく光る。SideHypeGraphic と同じ） ----
-  Prism(c, e) { // プリズム：端がふわっと光り、白い光が虹色に分かれて扇のように広がる
+  Prism(c, e) { // プリズム：端全体に白い光が差し、虹の7色の帯に分かれて 端と平行に内側へ広がる
     const { ew, h, P, k, f, A, col } = e, lw = Math.max(1, ew * 0.012);
     if (k < 0) {
-      for (let i = 0; i < 7; i++) { const y = h * (0.5 + (i - 3) * 0.05 * (1.6 - P)); fxLine(c, 0, y, ew * (0.2 + 0.5 * P), y + Math.sin(k * 6 + i) * h * 0.01, lw, mix(hueRGB(i / 7), col(0), 0.3), A * 0.5 * P, 0); }
+      for (let i = 0; i < 7; i++) edgeLine(c, h, ew * (0.04 + 0.06 * i * (1.3 - P)), ew * 0.01, 1, k * 5 + i, 0, lw, 0, 0, mix(hueRGB(i / 7), [255, 255, 255], 0.5 * P), A * 0.45 * P);
       fxEdge(c, ew * 0.3 * P, h, [255, 255, 255], A * 0.15 * P);
       return;
     }
     const a = A * clamp(softFlash(k), 0, 1) * (0.5 + 0.5 * f), keep = A * 0.35 * f, sd = pulseSeed(e);
-    fxEdge(c, ew * 1.1, h, lighten(col(0), 0.7), a * 0.45);
-    for (let p = 0; p < 2; p++) {
-      const q0 = sd * 3 + p, y0 = h * (0.2 + 0.6 * hash(q0, 110)), ang0 = Math.PI * 0.5 + (hash(q0, 111) - 0.5) * 0.5;
-      const spread = 0.03 + 0.24 * easeOut(k * 2.5), len = ew * (1.4 + 0.6 * hash(q0, 112));
-      softBeam(c, 0, y0, ang0, ew * 0.35, 0.02, 0.05, [255, 255, 255], a + keep * 0.5);
-      const bx = ew * 0.3 * Math.sin(ang0), by = y0 - ew * 0.3 * Math.cos(ang0);
-      for (let i = 0; i < 7; i++) softBeam(c, bx, by, ang0 + (i - 3) * spread / 3, len, 0.012 + spread * 0.08, 0.03, mix(hueRGB(i / 7 + 0.02 * p), col(i / 7), 0.25), a * 0.7 + keep * 0.6);
-    }
+    const sp = easeOut(k * 2.2), lean = ew * (hash(sd, 110) - 0.5) * 0.8, bw = ew * (0.04 + 0.14 * sp);
+    fxEdge(c, ew * 1.1, h, lighten(col(0), 0.7), a * 0.4);
+    edgeLine(c, h, ew * 0.02, 0, 1, 0, 0, lw * 2.5, ew * 0.2, ew * 0.05, [255, 255, 255], a + keep * 0.5);
+    for (let i = 0; i < 7; i++) { const u = i / 6; edgeLine(c, h, ew * 0.05 + bw * 1.05 * (i + 1), ew * 0.012 * sp, 1.2, k * 2 + u * 2, lean * u * sp, lw * 0.8, ew * 0.06, bw, mix(hueRGB(i / 7), col(u), 0.25), (a * 0.7 + keep * 0.6) * (1 - 0.25 * u)); }
     for (let j = 0; j < 16; j++) {
-      const q = sd * 19 + j, x = ew * (0.2 + 1.1 * hash(q, 113)), y = h * hash(q, 114) - h * 0.03 * k, tw = 0.5 + 0.5 * Math.sin(k * (8 + 8 * hash(q, 115)) + 6.28 * hash(q, 116));
+      const q = sd * 19 + j, x = ew * (0.1 + 1.2 * hash(q, 113)), y = h * hash(q, 114) - h * 0.03 * k, tw = 0.5 + 0.5 * Math.sin(k * (8 + 8 * hash(q, 115)) + 6.28 * hash(q, 116));
       fxSparkle(c, x, y, ew * (0.02 + 0.03 * hash(q, 117)), hueRGB(hash(q, 118)), (a * 0.6 + keep) * tw, lw);
     }
   },
@@ -1873,47 +1911,47 @@ const FX = {
       } else fxSparkle(c, x, y, ew * (0.02 + 0.03 * hs) * pop * tw, lighten(cc, 0.4), aa, lw);
     }
   },
-  Wings(c, e) { // 光の羽：端から光の羽が上下に開いて光り、先がきらめきになってほどける
-    const { ew, h, P, k, f, A, col } = e, lw = Math.max(1.2, ew * 0.014), sd = pulseSeed(e);
-    const cy = h * (0.42 + 0.16 * hash(sd, 140)), cx = -ew * 0.05, open = k < 0 ? 0.15 * P : easeOut(k * 3);
-    const a = k < 0 ? A * 0.35 * P : A * (0.4 + 0.6 * clamp(softFlash(k), 0, 1)) * f;
+  Wings(c, e) { // 光の羽：端に沿ってたたまれた羽が 真ん中から上下の端へ順に 内側へ扇のように開き、先がきらめきになってほどける
+    const { ew, h, P, k, f, A, col } = e, lw = Math.max(1.2, ew * 0.012), sd = pulseSeed(e);
+    const a = k < 0 ? A * 0.4 * P : A * (0.4 + 0.6 * clamp(softFlash(k), 0, 1)) * f;
     if (a <= 0.004) return;
-    if (k >= 0) glow(c, ew * 0.1, cy, ew * 0.9 * Math.exp(-k * 4), lighten(col(0), 0.6), A * 0.6);
-    for (const up of [-1, 1]) for (let i = 0; i < 9; i++) {
-      const u = i / 8, ang = (0.12 + 0.95 * u * open) * up, bend = 0.35 * up, len = ew * (1.25 - 0.45 * u) * (0.6 + 0.4 * open) * (up > 0 ? 1 : 0.85), cc = lighten(col(u * 0.6), 0.35);
-      let x0 = cx, y0 = cy; const L1 = [[cx, cy]], R1 = [[cx, cy]], seg = [];
-      for (let s = 1; s <= 8; s++) {
-        const v = s / 8, an = ang + bend * v, x1 = cx + len * v * Math.cos(an), y1 = cy - len * v * Math.sin(an);
-        const dl = Math.hypot(x1 - x0, y1 - y0) + 1e-4, nx = -(y1 - y0) / dl, ny = (x1 - x0) / dl, hw = ew * 0.05 * Math.sin(Math.PI * Math.min(1, v)) * (1 - 0.35 * u);
-        L1.push([x1 + nx * hw, y1 + ny * hw]); R1.push([x1 - nx * hw, y1 - ny * hw]); seg.push([x0, y0, x1, y1, v]);
-        x0 = x1; y0 = y1;
-      }
-      fxFill(c, L1.concat(R1.reverse()), cc, a * 0.18); // 羽の形：真ん中がふくらんで先がとがる、うすい光の面
-      for (const [xa, ya, xb, yb, v] of seg) { fxLine(c, xa, ya, xb, yb, lw * 5, cc, a * 0.07 * (1 - 0.5 * v)); fxLine(c, xa, ya, xb, yb, lw * (1.1 - 0.7 * v), cc, a * (1 - 0.55 * (v - 0.125)), a * (1 - 0.55 * v)); }
-      glow(c, x0, y0, ew * 0.025, cc, a * 0.4);
+    const cw = lighten(col(0), 0.5);
+    edgeLine(c, h, ew * 0.01, 0, 1, 0, 0, lw * 1.5, ew * 0.15, 0, cw, a * 0.8);
+    if (k >= 0) fxEdge(c, ew * 0.6, h, cw, A * 0.35 * Math.exp(-k * 4));
+    const n = 13;
+    for (let i = 0; i < n; i++) {
+      const v = (i + 0.5) / n, rel = v * 2 - 1, ar = Math.abs(rel), sg = rel < 0 ? 1 : -1;
+      const op = k < 0 ? 0.12 * P : easeOut((k - 0.24 * ar) * 2.5);
+      const ang = sg * 1.35 + (-rel * 0.85 - sg * 1.35) * op, bend = 0.3 * sg * (0.3 + ar);
+      const len = ew * (1.15 - 0.4 * ar) * (0.55 + 0.45 * op) * (0.9 + 0.2 * hash(sd * 7 + i, 144)), cc = lighten(col(v * 0.6), 0.3);
+      const [tx, ty] = feather(c, 0, h * (0.04 + 0.92 * v), ang, bend, len, ew * 0.045 * (1 - 0.3 * ar), cc, a, lw);
+      glow(c, tx, ty, ew * 0.025, cc, a * 0.4);
       if (k > 0.3) for (let m = 0; m < 2; m++) {
-        const q = sd * 31 + i * 5 + m + (up > 0 ? 100 : 0), dt = k - 0.3, an2 = ang + bend + (hash(q, 141) - 0.5) * 0.8, dd = ew * (0.1 + 0.35 * hash(q, 142)) * easeOut(dt * 1.5);
-        fxSparkle(c, x0 + Math.cos(an2) * dd, y0 - Math.sin(an2) * dd + h * 0.02 * dt, ew * (0.015 + 0.02 * hash(q, 143)), cc, a * 0.8, lw * 0.7);
+        const q = sd * 31 + i * 5 + m, dt = k - 0.3, an2 = ang + bend + (hash(q, 141) - 0.5) * 0.8, dd = ew * (0.1 + 0.35 * hash(q, 142)) * easeOut(dt * 1.5);
+        fxSparkle(c, tx + Math.cos(an2) * dd, ty - Math.sin(an2) * dd + h * 0.02 * dt, ew * (0.015 + 0.02 * hash(q, 143)), cc, a * 0.8, lw * 0.7);
       }
     }
   },
-  Halo(c, e) { // 後光：ゆっくり回る光の筋と、やわらかく広がる光の輪、舞うきらめき
-    const { ew, h, P, k, f, A, col } = e, sd = pulseSeed(e), cx = ew * 0.08, cy = h * (0.35 + 0.3 * hash(sd, 150)), lw = Math.max(1, ew * 0.012), cl = lighten(col(0), 0.55);
-    if (k < 0) { glow(c, cx, cy, ew * (0.2 + 0.5 * P), cl, A * 0.5 * P); fxRing(c, cx, cy, ew * (0.9 - 0.7 * P), lw, cl, A * 0.5 * P); return; }
+  Halo(c, e) { // 後光：端全体が光り、扇のように差す光の筋が ゆっくり上下に流れ、端と平行な光の線が広がる。きらめきが昇る
+    const { ew, h, P, k, f, A, col } = e, sd = pulseSeed(e), lw = Math.max(1, ew * 0.012), cl = lighten(col(0), 0.55);
+    if (k < 0) { fxEdge(c, ew * (0.1 + 0.3 * P), h, cl, A * 0.35 * P); edgeLine(c, h, ew * (0.9 - 0.85 * P), 0, 1, 0, 0, lw, ew * 0.1, 0, cl, A * 0.5 * P); return; }
     const fl = clamp(softFlash(k), 0, 1), a = A * (0.35 + 0.65 * fl) * f;
     if (a <= 0.004) return;
-    const rot = (e.beat || 0) * 0.12, rays = 18;
-    for (let i = 0; i < rays; i++) beam(c, cx, cy, rot + i * 6.283 / rays, ew * (i % 2 === 0 ? 1.6 : 1) * (0.7 + 0.3 * fl), 0.035, col(i / rays), a * 0.35);
+    const drift = (e.beat || 0) * 0.05, rays = 22;
+    for (let i = 0; i < rays; i++) {
+      const v = ((i / rays + drift) % 1 + 1) % 1, env = Math.sin(Math.PI * v), len = ew * (i % 2 === 0 ? 1.5 : 0.95) * (0.7 + 0.3 * fl) * (0.85 + 0.3 * hash(i, 155));
+      softBeam(c, 0, h * v, Math.PI * 0.5 + (v - 0.5) * 0.7, len, 0.02, 0.04, lighten(col(v), 0.3), a * 0.4 * env);
+    }
     for (let r = 0; r < 3; r++) {
       const rt = k - r * 0.12; if (rt < 0) continue;
-      const rad = ew * (0.15 + 1.1 * easeOut(rt * 1.6)), ra = a * (1 - easeOut(rt * 1.2)) * (r === 0 ? 1 : 0.6);
-      fxRing(c, cx, cy, rad, lw * (2 - r * 0.5), lighten(col(r * 0.3), 0.4), ra);
-      glow(c, cx, cy, rad * 1.1, col(r * 0.3), ra * 0.15);
+      const x = ew * (0.08 + 1.1 * easeOut(rt * 1.6)), ra = a * (1 - easeOut(rt * 1.2)) * (r === 0 ? 1 : 0.6);
+      edgeLine(c, h, x, 0, 1, 0, 0, lw * (2 - r * 0.5), ew * 0.15, x * 0.6, lighten(col(r * 0.3), 0.4), ra);
     }
-    glow(c, cx, cy, ew * (0.35 + 0.3 * fl), cl, a);
-    for (let j = 0; j < 10; j++) {
-      const q = sd * 23 + j, an = hash(q, 151) * 6.283, d = ew * (0.3 + hash(q, 152)) * (0.3 + 0.7 * easeOut(k * 1.5));
-      fxSparkle(c, cx + Math.cos(an) * d, cy + Math.sin(an) * d, ew * (0.015 + 0.025 * hash(q, 153)), cl, a * (0.5 + 0.5 * Math.sin(k * 10 + j)), lw * 0.8);
+    fxEdge(c, ew * (0.3 + 0.25 * fl), h, cl, a * 0.7);
+    edgeLine(c, h, ew * 0.015, 0, 1, 0, 0, lw * 2, ew * 0.25, 0, [255, 255, 255], a * 0.8);
+    for (let j = 0; j < 14; j++) {
+      const q = sd * 23 + j, x = ew * (0.05 + 1.2 * hash(q, 151)) * (0.3 + 0.7 * easeOut(k * 1.5)), y = h * (0.05 + 0.9 * hash(q, 152)) - h * 0.04 * k;
+      fxSparkle(c, x, y, ew * (0.015 + 0.025 * hash(q, 153)), cl, a * (0.5 + 0.5 * Math.sin(k * 10 + j)), lw * 0.8);
     }
   },
   // ---- 夜のバラード向け（ずっと向き：テンポが遅くても 時間で ゆっくり動き続ける。SideHypeGraphic と同じ） ----
