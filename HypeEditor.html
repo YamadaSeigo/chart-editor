@@ -224,7 +224,7 @@ td select{min-height:24px;padding:1px 4px;font-size:12px}
 <div id="drop">ここにドロップ（音源 or .asset / .json）</div>
 <dialog id="helpDlg">
   <h2>HYPE Editor</h2>
-  <p>曲の盛り上がりの瞬間に、ゲーム画面の左右の端で出す演出（ペンライト・照明・衝撃波・花火・バー・波・ハート・稲妻・オーロラ・雷鳴・ストロボ・プリズム・光の羽・星空・ランタン・鼓動・スモーク・ペンライト（横振り）・魚・炎・爆発・火花など 43 種類）を配置し、
+  <p>曲の盛り上がりの瞬間に、ゲーム画面の左右の端で出す演出（ペンライト・照明・衝撃波・花火・バー・波・ハート・稲妻・オーロラ・雷鳴・ストロボ・プリズム・光の羽・星空・ランタン・鼓動・スモーク・ペンライト（横振り）・魚・炎・爆発・火花・フラッシュ・鎖・花畑・噴水など 47 種類）を配置し、
     Unity の <code>SideHypeChart</code>（<code>Assets/WorkSpace/Scripts/InGame/SyncShift/SideHypeChart.cs</code>）の .asset として保存します。
     難易度に関係なく1曲に1つで、SONG Editor（<code>SongData</code>）の「両端の演出」で選びます。<b>選んでいない曲では、ゲームは曲のあいだ両端に「バー」を出します。</b></p>
   <h4>タイムライン</h4>
@@ -329,9 +329,13 @@ const STYLES = [
   { key: 'LowFog', jp: '足元スモーク', icon: '☁️', col: '#e0e6ff', burst: 4, every: 2, lead: 0, loopOne: true, tip: 'ライブ会場の煙・足元（ずっと推奨）：透明感のある低いミスト。うすい霧の層が下に重なって ゆっくり横へ流れながらゆらぐ。光の帯でそこだけ白く光り、弾ける回に 端から新しい霧が すうっと広がる' },
   { key: 'PenlightSway', jp: 'ペンライト（横振り）', icon: '🔦', col: '#ff9ee0', burst: 3, every: 2, lead: 0.2, tip: 'バラード向け（ずっと推奨）：ペンライトと同じ見た目で、腕ごと左右へゆったり大きく振る。拍の頭で端まで行って なめらかに反対へ、手ごとに少しずつ遅れてウェーブのように' },
   { key: 'Fish', jp: '魚', icon: '🐟', col: '#7fd4ff', burst: 3, every: 2, lead: 0, loopOne: true, tip: '溜めて弾ける：水の中で魚の影がぐるぐる回り、あぶくが上がる → 魚が次々に水面から飛び出して 弧を描き、しずくを散らして水に戻る（水しぶき）。ずっと：魚の群れが 1匹ずつ でたらめな道すじで 体をくねらせて泳ぎ、拍ごとに すいっと進む' },
-  { key: 'Blaze', bottom: true, jp: '炎', icon: '🔥', col: '#ff7a2e', burst: 4, every: 1, lead: 0, loopOne: true, tip: '溜めて弾ける：下で炎がくすぶって だんだん大きくなる → 端が ゴォッと大炎上（端ほど高い炎の壁が立ち上がり、火の粉が舞う）。ずっと：炎が メラメラ燃え続け、拍の頭で ぼっと強まる。火の粉が絶えず昇る' },
+  { key: 'Blaze', bottom: true, noFlash: true, jp: '炎', icon: '🔥', col: '#ff7a2e', burst: 4, every: 1, lead: 0, loopOne: true, tip: '溜めて弾ける：下で炎がくすぶって だんだん大きくなる → 端が ゴォッと大炎上（端ほど高い炎の壁が立ち上がり、火の粉が舞う）。ずっと：炎が メラメラ燃え続け、拍の頭で ぼっと強まる。火の粉が絶えず昇る' },
   { key: 'Explosion', jp: '爆発', icon: '💥', col: '#ffb340', burst: 3, every: 1, lead: 0, loopOne: true, tip: '溜めて弾ける：真ん中に力が集まり（火の粉が吸い込まれ、芯が速く脈打つ） → 大爆発（閃光・火の玉・衝撃の輪・破片・煙。3つ続く）。ずっと：あちこちで 半拍ごとに 爆発が続く（拍の頭は大きい）' },
   { key: 'FireSparks', jp: '火花', icon: '🎇', col: '#ffd060', burst: 2.5, every: 1, lead: 0, loopOne: true, tip: '溜めて弾ける：端のあちこちで 火花がパチパチはぜて増える → 端の4か所から 火花が いっせいに飛び散り、尾を引いて弧を描いて落ちる。ずっと：溶接のように 火花が絶えず噴き出し、拍の頭で どっと増える' },
+  { key: 'Flash', jp: 'フラッシュ', icon: '⚪', col: '#ffffff', burst: 1.5, every: 1, lead: 0, tip: '線や粒の無い いちばん単純な光。溜めて弾ける：端が じわっと明るくなる → 端全体が パッと白く光って すっと消える。ずっと：毎拍 パッと光る' },
+  { key: 'Chain', jp: '鎖', icon: '⛓️', col: '#c8d8e8', burst: 2.5, every: 2, lead: 0, tip: '端に ×の形に張った2本の鎖。溜めて弾ける：鎖が ぴんと張って ぶるぶる震え（だんだん強く）、ちぎれる所の輪が 引きのばされて 赤く熱を持ち 火花がこぼれる → ちぎれて 光と火花がはじけ、輪が ばらばらに くるくる回りながら 飛び散って落ちる。ずっと：2拍ごとに ちぎれて飛ぶ' },
+  { key: 'Flowers', bottom: true, noFlash: true, jp: '花畑', icon: '🌷', col: '#ff9ccf', burst: 4, every: 2, lead: 0, loopOne: true, tip: '端の下で たくさんの花が 茎の上で咲いて 横にゆらゆら揺れる。ずっと：拍に合わせて 右・左と 波のように揺れ、たまに花びらが1枚 風に舞う。溜めて弾ける：風が強まって 花が だんだん大きく速く揺れる → 一気に 花びらが全部ちぎれて 風で舞い上がり、ひらひら裏返りながら 内側へ飛んでいく（風の線が走る）' },
+  { key: 'Fountain', bottom: true, noFlash: true, jp: '噴水', icon: '⛲', col: '#8cd9ff', burst: 3, every: 2, lead: 0, loopOne: true, tip: '端の下の水面から 水が噴き上がって 弧を描いて落ちる（水の筋・水の粒・落ちた所のしぶき）。ずっと：3本の噴水が 拍ごとに 順番に高く噴き上がる（音楽に合わせて踊る噴水）。溜めて弾ける：水が ちょろちょろ出て だんだん高くなる → 一気に高く噴き上がって てっぺんで しぶきが ぱっと広がり、ゆっくりおさまる' },
 ];
 const PALETTES = [
   { jp: '曲の色', css: 'linear-gradient(90deg,#888,#ccc)' }, { jp: '虹色', css: 'linear-gradient(90deg,#f55,#fd5,#5f8,#5af,#c6f)' },
@@ -1277,9 +1281,9 @@ function splashE(c, x, wy, tt, size, col, a, seed, lw) {
   for (let j = 0; j < 9; j++) { const q = seed * 17 + j, vx = (hash(q, 330) - 0.5) * size * 3, vy = size * (2.2 + 1.6 * hash(q, 331)), dx = x + vx * tt, dy = wy - vy * tt + size * 5 * tt * tt; if (dy > wy + 2) continue; discE(c, dx, dy, size * (0.05 + 0.04 * hash(q, 332)), lighten(col, 0.5), a * fade); }
   const rr = size * (0.3 + 1.4 * easeOut(tt * 1.5)); fxEllipse(c, x, wy, rr, rr * 0.22, lw, lighten(col, 0.4), a * fade * 0.8);
 }
-function waterLine(c, ew, h, wy, col, a, ph, lw) {
+function waterLine(c, ew, h, wy, col, a, ph, lw, body = true) {
   if (a <= 0.004) return;
-  fxEdgeY(c, ew * 1.4, wy, h, col, a * 0.12);
+  if (body) fxEdgeY(c, ew * 1.4, wy, h, col, a * 0.12);
   let x0 = 0, y0 = wy;
   for (let i = 0; i <= 20; i++) { const v = i / 20, x = ew * 1.4 * v, y = wy + Math.sin(v * 14 + ph) * h * 0.004 + Math.sin(v * 31 - ph * 1.3) * h * 0.002; if (i > 0) { const fa = a * (1 - v * 0.8); fxLine(c, x0, y0, x, y, ew * 0.05, col, fa * 0.1); fxLine(c, x0, y0, x, y, lw, lighten(col, 0.5), fa); } x0 = x; y0 = y; }
 }
@@ -1326,6 +1330,54 @@ function sparkE(c, x0, y0, an, sp, g, age, life, a, lw, col) {
   const u = age / life, ca = Math.cos(an), sa = Math.sin(an), x = x0 + ca * sp * age, y = y0 + sa * sp * age + 0.5 * g * age * age;
   const ta = Math.max(0, age - life * 0.12), tx = x0 + ca * sp * ta, ty = y0 + sa * sp * ta + 0.5 * g * ta * ta, aa = a * Math.pow(1 - u, 0.7);
   fxLine(c, tx, ty, x, y, lw * (1.3 - 0.6 * u), heatRGB(0.95 - 0.6 * u, col, 0.1), 0, aa); discE(c, x, y, lw * (0.9 - 0.4 * u), heatRGB(1 - 0.3 * u, col, 0.05), aa);
+}
+/** 鎖の輪1つ（SideHypeGraphic.LinkE）：sq は輪の見える幅（0 に近いと横から見た細い板） */
+function linkE(c, x, y, ang, len, wid, sq, col, a, lw) {
+  if (a <= 0.004) return;
+  const ca = Math.cos(ang), sa = Math.sin(ang), s = len * 0.5 - wid * 0.5, rr = wid * 0.5;
+  glow(c, x, y, len * 0.6, col, a * 0.12);
+  if (sq < 0.22) {
+    const hl = len * 0.5;
+    fxLine(c, x - ca * hl, y - sa * hl, x + ca * hl, y + sa * hl, lw * 1.7, col, a * 0.9);
+    fxLine(c, x - ca * hl * 0.8, y - sa * hl * 0.8, x + ca * hl * 0.8, y + sa * hl * 0.8, lw * 0.6, [255, 255, 255], a * 0.6);
+    return;
+  }
+  for (let pass = 0; pass < 2; pass++) {
+    const sh = pass === 0 ? 1 : 0.7, A1 = [], A2 = [];
+    for (let j = 0; j < 8; j++) {
+      const t = -Math.PI * 0.5 + Math.PI * j / 7; let lx = s * sh + Math.cos(t) * rr * sh, ly = Math.sin(t) * rr * sh * sq;
+      A1.push([x + lx * ca - ly * sa, y + lx * sa + ly * ca]);
+      lx = -s * sh - Math.cos(t) * rr * sh; ly = -ly;
+      A2.push([x + lx * ca - ly * sa, y + lx * sa + ly * ca]);
+    }
+    const pts = A1.concat(A2);
+    if (pass === 0) fxPoly(c, pts, lw * 1.6, col, a * 0.9, true); else fxPoly(c, pts, lw * 0.5, [255, 255, 255], a * 0.45, true);
+  }
+}
+/** 噴水1本（SideHypeGraphic.JetE）：弧を描く水の筋 ＋ 水の粒 ＋ 落ちた所のしぶき */
+function jetE(c, ew, h, nx, by, hh, wc, a, lw, seed, tt) {
+  if (a <= 0.004 || hh <= 2) return;
+  const wl = lighten(wc, 0.5);
+  fxLine(c, nx, by, nx, by - hh * 0.85, ew * 0.07, wc, a * 0.06);
+  for (let s = 0; s < 7; s++) {
+    const sp = (s - 2) * ew * 0.09 * (1 + 0.15 * Math.sin(tt * 3 + s + seed)), hs = hh * (1 - 0.06 * Math.abs(s - 2));
+    let x0 = nx, y0 = by;
+    for (let j = 1; j <= 14; j++) {
+      const u = j / 14, x = nx + sp * u, y = by - hs * 4 * u * (1 - u), sa = a * (s === 2 ? 0.5 : 0.3) * (1 - 0.75 * u) * (0.8 + 0.2 * Math.sin(u * 20 - tt * 12 + s));
+      fxLine(c, x0, y0, x, y, lw * (s === 2 ? 1.8 : 1.1) * (1 - 0.4 * u), j < 4 ? lighten(wc, 0.4) : wc, sa);
+      x0 = x; y0 = y;
+    }
+  }
+  const rate = 1.1 / Math.sqrt(0.3 + hh / h);
+  for (let m = 0; m < 30; m++) {
+    const q = seed * 37 + m, u = ((tt * rate * (0.85 + 0.3 * hash(q, 440)) + hash(q, 441)) % 1 + 1) % 1;
+    const spread = ew * (0.08 + 0.32 * hash(q, 442)) * (hash(q, 443) < 0.3 ? -1 : 1), hm = hh * (0.75 + 0.25 * hash(q, 444));
+    const x = nx + spread * u, y = by - hm * 4 * u * (1 - u), u0 = Math.max(0, u - 0.045), x0 = nx + spread * u0, y0 = by - hm * 4 * u0 * (1 - u0);
+    const pa = a * (0.45 + 0.45 * hash(q, 445)) * (u < 0.1 ? u / 0.1 : 1);
+    fxLine(c, x0, y0, x, y, lw * 0.9, wc, 0, pa); discE(c, x, y, lw * (0.7 + 0.6 * hash(q, 446)), wl, pa);
+    if (u > 0.9) { const su = (u - 0.9) / 0.1; for (let d = 0; d < 2; d++) discE(c, x + (d - 0.5) * ew * 0.03 * su, by - h * 0.02 * Math.sin(Math.PI * su), lw * 0.6, wl, pa * (1 - su)); }
+  }
+  fxEllipse(c, nx, by, ew * (0.05 + 0.02 * Math.sin(tt * 9 + seed)), ew * 0.012, lw * 0.8, wl, a * 0.5);
 }
 /** 十字のきらめき（SideHypeGraphic.Sparkle） */
 function fxSparkle(c, x, y, r, col, a, w) {
@@ -1469,8 +1521,6 @@ const FX = {
     else if (k < 0) { H = h * (0.04 + 0.16 * P * P); a = A * (0.3 + 0.6 * P); sparkN = 4 + 8 * P; }
     else { H = (h * 0.2 + (h * 0.85 - h * 0.2) * easeOut(k * 4)) * (0.35 + 0.65 * f); a = A * Math.sqrt(f); sparkN = 26; }
     if (a <= 0.004) return;
-    fxEdgeY(c, ew * 0.9, h - H * 1.3, h, heatRGB(0.3, col, 0.08), a * 0.22);
-    if (!e.loop && k >= 0) fxEdge(c, ew * 1.4, h, heatRGB(0.5, col, 0.08), A * 0.45 * Math.exp(-k * 4));
     for (let i = 0; i < 10; i++) {
       const u = i / 9, x = ew * 1.2 * Math.pow(u, 1.3) + (hash(i, 350) - 0.5) * ew * 0.05;
       const flick = 0.7 + 0.3 * noise1(tt * (3 + 2 * hash(i, 351)) + i * 3.1, i + 400) + 0.1 * Math.sin(tt * 13 + i * 2.3);
@@ -1538,6 +1588,117 @@ const FX = {
       const qe = sd * 5 + em, ey = h * (0.12 + 0.76 * (em + hash(qe, 388) * 0.6) / 4);
       glow(c, 0, ey, ew * 0.25, heatRGB(0.9, col), A * Math.exp(-k * 5));
       for (let j = 0; j < 22; j++) { const q = qe * 37 + j; sparkE(c, ew * 0.01, ey, -1.2 + 1.8 * hash(q, 391), ew * (1.4 + 2.2 * hash(q, 392)), h * 1.6, k - 0.25 * hash(q, 389) * hash(q, 390), (0.6 + 0.8 * hash(q, 393)) * D / 2.5, A, lw, col); }
+    }
+  },
+  Flash(c, e) { // フラッシュ：いちばん単純な光。溜め＝端がじわっと明るく → 弾ける（ずっとでは毎拍）＝端全体がパッと白く光ってすっと消える
+    const { ew, h, P, k, A, col } = e;
+    if (k < 0) { fxEdge(c, ew * (0.3 + 0.7 * P), h, col(0.2), A * 0.3 * P * P); return; }
+    const fa = A * Math.exp(-k * 5);
+    fxEdge(c, ew * 1.6, h, mix(col(0.2), [255, 255, 255], 0.5), fa * 0.6);
+    fxEdge(c, ew * 0.6, h, [255, 255, 255], fa * 0.7);
+  },
+  Chain(c, e) { // 鎖：×の形に張った鎖が 溜めで張って震え、ちぎれる所が赤く熱を持つ → ちぎれて 輪がばらばらに飛び散る
+    const { ew, h, P, k, f, A, col, D } = e, lw = Math.max(1.2, ew * 0.011), ll = ew * 0.13, lwid = ll * 0.52, pitch = ll * 0.74, tt = nowSec(), sd = pulseSeed(e);
+    for (let ch = 0; ch < 2; ch++) {
+      const x0 = ch === 0 ? ew * 0.06 : ew * 0.78, x1 = ch === 0 ? ew * 0.78 : ew * 0.06, y0 = -h * 0.02, y1 = h * 1.02;
+      const dx = x1 - x0, dy = y1 - y0, lc = Math.hypot(dx, dy), ux = dx / lc, uy = dy / lc, ang = Math.atan2(dy, dx);
+      const n = Math.ceil(lc / pitch), nb = Math.floor((ch === 0 ? 0.42 : 0.62) * n), bx = x0 + dx * (nb / n), by = y0 + dy * (nb / n);
+      const cc = mix(col(ch * 0.5), [255, 255, 255], 0.45);
+      if (k < 0) {
+        const shake = P * P;
+        for (let i = 0; i < n; i++) {
+          const s = (i + 0.5) / n, near = Math.exp(-Math.abs(i + 0.5 - nb) * 0.4);
+          const j = Math.sin(tt * 43 + i * 1.7 + ch * 2) * ew * 0.014 * shake * (0.3 + near), gap = (i >= nb ? 1 : -1) * ew * 0.025 * shake * near;
+          linkE(c, x0 + dx * s - uy * j + ux * gap, y0 + dy * s + ux * j + uy * gap, ang, ll, lwid, (i & 1) ? 0 : 1, mix(cc, heatRGB(0.7, col), near * shake), A * (0.35 + 0.5 * P), lw);
+        }
+        glow(c, bx, by, ew * (0.05 + 0.15 * P) * (0.8 + 0.4 * Math.sin(tt * 25 + ch)), heatRGB(0.8, col), A * shake * 0.8);
+        if (P > 0.5) for (let j = 0; j < 6; j++) {
+          const life = 0.35, ph = tt / life + hash(j + ch * 10, 400), q = (j + ch * 10) * 53 + (Math.floor(ph) & 1023);
+          sparkE(c, bx, by, 6.283 * hash(q, 401), ew * (0.4 + 0.6 * hash(q, 402)), h * 1.5, (ph - Math.floor(ph)) * life, life, A * (P - 0.5) * 2, lw * 0.8, col);
+        }
+        continue;
+      }
+      const ek = easeOut(k * 3);
+      glow(c, bx, by, ew * 0.45, [255, 255, 255], A * Math.exp(-k * 7));
+      fxRing(c, bx, by, ew * (0.05 + 0.6 * ek), Math.max(0.8, lw * 2 * (1 - ek)), heatRGB(0.85, col), A * (1 - ek));
+      for (let j = 0; j < 18; j++) { const q = sd * 29 + ch * 19 + j; sparkE(c, bx, by, 6.283 * hash(q, 403), ew * (1 + 1.8 * hash(q, 404)), h * 1.4, k, (0.5 + 0.5 * hash(q, 405)) * D / 2.5, A, lw * 0.9, col); }
+      for (let i = 0; i < n; i++) {
+        const q = sd * 97 + ch * 41 + i, di = i - nb, s = (i + 0.5) / n, side = di >= 0 ? 1 : -1, near = Math.exp(-Math.abs(di + 0.5) * 0.18);
+        const spd = ew * (0.6 + 2.2 * near) * (0.6 + 0.8 * hash(q, 406));
+        const vx = ux * side * spd * 0.8 + spd * (0.9 * hash(q, 407) - 0.25), vy = uy * side * spd * 0.8 + (hash(q, 408) - 0.6) * spd;
+        const spin = (hash(q, 409) - 0.5) * 14 * (0.4 + near), tumble = (i & 1) * 1.5708 + (hash(q, 410) - 0.5) * 12 * k;
+        linkE(c, x0 + dx * s + vx * k, y0 + dy * s + vy * k + 0.8 * h * k * k, ang + spin * k, ll, lwid, Math.abs(Math.cos(tumble)), mix(cc, heatRGB(0.8, col), near * Math.exp(-k * 2)), A * f, lw);
+      }
+    }
+  },
+  Flowers(c, e) { // 花畑：たくさんの花が横にゆらゆら揺れる（ずっと＝拍に合わせて）。溜め＝風が強まる → 一気に花びらがちぎれて舞い飛ぶ
+    const { ew, h, P, k, f, A, col } = e, lw = Math.max(1, ew * 0.008), tt = nowSec(), b = e.beat || 0, burst = !e.loop && k >= 0;
+    const a = e.loop ? A : k < 0 ? A * (0.35 + 0.65 * P) : A * clamp(f * 1.6, 0, 1);
+    if (a <= 0.004 && !burst) return;
+    const stemC = mix([89, 217, 115], col(0.6), 0.2), N = 14, sd = pulseSeed(e);
+    for (let i = 0; i < N; i++) {
+      const u = i / (N - 1), bx = ew * 1.15 * Math.pow(u, 1.25) + (hash(i, 420) - 0.5) * ew * 0.06;
+      const sh = h * (0.13 + 0.2 * hash(i, 421)) * (1 - 0.35 * u), fr = ew * (0.065 + 0.035 * hash(i, 422)) * (1 - 0.3 * u);
+      let th;
+      if (e.loop) th = (0.16 + 0.05 * Math.exp(-Math.max(0, e.t || 0) * 3)) * Math.sin((b - u * 0.6) * Math.PI) + 0.03 * Math.sin(tt * 2.3 + i);
+      else if (k < 0) th = (0.1 + 0.35 * P * P) * Math.sin(tt * (3 + 7 * P) - u * 2 + hash(i, 423)) + 0.12 * P * P;
+      else th = 0.45 * Math.exp(-k * 2.5) * Math.cos(k * 9 + i * 0.3);
+      let hx = bx, hy = h * 1.02;
+      for (let j = 1; j <= 6; j++) {
+        const s = j / 6, x = bx + sh * th * s * s, y = h * 1.02 - sh * s * (1 - 0.15 * th * th);
+        fxLine(c, hx, hy, x, y, lw * (1.3 - 0.4 * s), stemC, a * 0.7);
+        if (j === 3) petalE(c, x, y, fr * 0.9, fr * 0.35, (i & 1) === 0 ? -0.6 + th : Math.PI + 0.6 + th, 1, stemC, a * 0.6, lw * 0.7);
+        hx = x; hy = y;
+      }
+      const cc = col(hash(i, 424)), np = hash(i, 425) < 0.5 ? 5 : 6, hr = hash(i, 426) * 6.28 + th * 1.5;
+      for (let p = 0; p < np; p++) {
+        const rot = hr + 6.2832 * p / np;
+        if (!burst) { petalE(c, hx, hy, fr, fr * 0.6, rot, 1, cc, a, lw); continue; }
+        const q = sd * 131 + i * 7 + p, t = k - 0.12 * u - 0.05 * hash(q, 427);
+        if (t < 0) { petalE(c, hx, hy, fr, fr * 0.6, rot, 1, cc, A, lw); continue; }
+        const vx = ew * (0.9 + 1.3 * hash(q, 428)), vy = -h * (0.25 + 0.35 * hash(q, 429)), et = easeOut(t * 0.9) * 1.6;
+        const x = hx + Math.cos(rot) * fr * 0.5 + vx * et + Math.sin(t * 5 + q) * ew * 0.06, y = hy + Math.sin(rot) * fr * 0.5 + vy * et + h * 0.06 * t * t;
+        petalE(c, x, y, fr * 0.9, fr * 0.55, rot + t * (hash(q, 430) - 0.5) * 10, Math.cos(t * (5 + 4 * hash(q, 431)) + q), cc, A * f, lw);
+      }
+      glow(c, hx, hy, fr * 0.7, [255, 217, 89], a * 0.3); discE(c, hx, hy, fr * 0.22, [255, 217, 102], a);
+    }
+    if (e.loop) for (let j = 0; j < 4; j++) {
+      const life = 3, ph = tt / life + hash(j, 432), q = j * 71 + (Math.floor(ph) & 1023), uu = ph - Math.floor(ph);
+      const x = ew * (0.1 + 0.8 * hash(q, 433)) + ew * 0.9 * uu + Math.sin(uu * 9) * ew * 0.05, y = h * (0.85 - 0.5 * uu * hash(q, 434)) + Math.sin(uu * 6 + j) * h * 0.03 - h * 0.15 * uu;
+      petalE(c, x, y, ew * 0.06, ew * 0.035, uu * 8 + j, Math.cos(uu * 11 + j), col(hash(q, 435)), A * Math.sin(Math.PI * uu), lw);
+    }
+    if (burst) for (let j = 0; j < 6; j++) {
+      const q = sd * 17 + j, t = k - 0.08 * j; if (t < 0 || t > 1.2) continue;
+      const y = h * (0.45 + 0.45 * hash(q, 436)), head = ew * 1.6 * easeOut(t * 1.2), len = ew * (0.4 + 0.3 * hash(q, 437)), x0 = Math.max(0, head - len);
+      fxLine(c, x0, y - (x0 / ew) * h * 0.08, head, y - (head / ew) * h * 0.08, lw * 0.8, lighten(col(0.3), 0.6), 0, A * 0.5 * (1 - t / 1.2));
+    }
+  },
+  Fountain(c, e) { // 噴水：端の下から水が噴き上がって弧を描いて落ちる。ずっと＝3本が拍ごとに順番に高く噴く。溜め＝だんだん高く → 一気に高く噴き上がる
+    const { ew, h, P, k, f, A, col } = e, lw = Math.max(1, ew * 0.009), tt = nowSec(), by = h * 0.97, wc = mix(col(0.5), [140, 217, 255], 0.55), nxs = [ew * 0.12, ew * 0.48, ew * 0.85];
+    if (e.loop) {
+      const b = e.beat || 0; waterLine(c, ew, h, by, wc, A * 0.5, tt * 2, lw, false);
+      for (let j = 0; j < 3; j++) jetE(c, ew, h, nxs[j], by, h * (0.3 + 0.04 * Math.sin(tt * 2 + j) + 0.45 * Math.exp(-(((b - j) % 3 + 3) % 3) * 1.6)) * (1 - 0.2 * j), wc, A, lw, j, tt);
+      return;
+    }
+    if (k < 0) {
+      waterLine(c, ew, h, by, wc, A * (0.25 + 0.35 * P), tt * 2, lw, false);
+      for (let j = 0; j < 3; j++) jetE(c, ew, h, nxs[j], by, h * (0.03 + 0.17 * P * P) * (1 - 0.25 * j) * (0.85 + 0.15 * Math.sin(tt * 11 + j * 2)), wc, A * (0.35 + 0.55 * P), lw, j, tt);
+      return;
+    }
+    waterLine(c, ew, h, by, wc, A * (0.3 + 0.3 * f), tt * 2, lw, false);
+    const sd = pulseSeed(e);
+    for (let j = 0; j < 3; j++) {
+      const t = k - 0.08 * j, hh = h * (0.12 + 0.75 * easeOut(Math.max(0, t) * 3.5) * Math.pow(f, 0.7)) * (1 - 0.2 * j);
+      jetE(c, ew, h, nxs[j], by, hh, wc, A * (0.5 + 0.5 * f), lw, j + 10, tt);
+      if (t < 0 || t > 1.4) continue;
+      const ax = nxs[j], ay = by - h * (0.12 + 0.75 * easeOut(Math.min(t, 0.29) * 3.5)) * (1 - 0.2 * j);
+      for (let m = 0; m < 16; m++) {
+        const q = sd * 53 + j * 17 + m, an = -Math.PI * (0.05 + 0.9 * hash(q, 447)), sp = ew * (0.5 + 0.9 * hash(q, 448)), tm = t - 0.15;
+        if (tm < 0) break;
+        const x = ax + Math.cos(an) * sp * tm, y = ay + Math.sin(an) * sp * tm * 1.3 + h * 0.5 * tm * tm, pa = A * (1 - tm / 1.25);
+        fxLine(c, x - Math.cos(an) * lw * 3, y - (Math.sin(an) * sp * 1.3 + h * tm) * 0.02, x, y, lw * 0.9, wc, 0, pa);
+        discE(c, x, y, lw * 0.9, lighten(wc, 0.5), pa);
+      }
     }
   },
   Penlight(c, e) { // 横から手が出てきて、ペンライトを握って振る（SideHypeGraphic.Penlight と同じ）
@@ -2578,7 +2739,7 @@ function drawHypeScreen(c, w, h, layers, opts = {}) {
       c.save(); c.translate(0, ay); c.scale(sc, scY); c.translate(0, -ay);
       fx(c, e);
       c.restore();
-      if (k >= 0 && !contLoop) { // 弾けた瞬間の光（バー・波のずっとは光らせない）
+      if (k >= 0 && !contLoop && !st.noFlash) { // 弾けた瞬間の光（炎・花畑・噴水は 四角い帯が見えるので光らせない）（バー・波のずっとは光らせない）
         const fl = Math.exp(-(L.loop ? L.t : k) * 6) * 0.45 * A * (L.loop ? 0.3 : 1), g = c.createLinearGradient(0, 0, ew * 0.7, 0);
         g.addColorStop(0, rgba(colorAt(L.palette, 0.2 + colorShift(L.beat ?? 0, L.colorFlow, L.colorSnap), L.colors), fl)); g.addColorStop(1, rgba([0, 0, 0], 0));
         c.fillStyle = g; c.fillRect(0, 0, ew * 0.7, h);
