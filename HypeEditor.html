@@ -297,33 +297,33 @@ const STYLES = [
   { key: 'Confetti', bottom: true, jp: '紙吹雪', icon: '🎊', col: '#7dffb0', burst: 4.5, every: 4, lead: 0.15, tip: '溜め：角に光が集まる → 紙吹雪が打ち上がり、ひらひらゆれて裏返りながら舞い落ちる（大きさ・飛び方はばらばら）' },
   { key: 'Bars', jp: 'バー', icon: '📶', col: '#ff8ad8', burst: 2, every: 1, lead: 0, cont: true, tip: '鳴っている音に合わせて、端から光るブロックのバーが伸び縮み（前の両端のバー）。溜め：だんだん伸びる → 弾けると一気に伸びる' },
   { key: 'Wave', jp: '波', icon: '🌊', col: '#4df2ff', burst: 2, every: 1, lead: 0, cont: true, tip: '鳴っている音に合わせて、端に沿った光の波がうねる。溜め：だんだん大きく → 弾けると一気にうねる' },
-  { key: 'Hearts', bottom: true, jp: 'ハート', icon: '💗', col: '#ff7aa8', burst: 3, every: 2, lead: 0.15, tip: '溜め：下の方でハートが拍に合わせてドキドキ → 大きさばらばらのハートが ぽんっと出て、かたむいて ゆらゆら昇る' },
+  { key: 'Hearts', bottom: true, jp: 'ハート', icon: '💗', col: '#ff7aa8', burst: 3, every: 2, lead: 0.15, tip: '溜め：散らばったハートが くるくる回りながら1か所へ集まり、真ん中のハートがドキドキ → ぽんっと はじけて あちこちへ散り、ゆらゆら昇る' },
   { key: 'Stars', jp: '星', icon: '⭐', col: '#ffe066', burst: 2.5, every: 2, lead: 0.15, tip: '溜め：星がふくらみ、きらめきが吸い寄せられる → たくさんの星が向き・大きさ・形ばらばらに飛び散り、またたいて消える' },
   { key: 'Lightning', jp: '稲妻', icon: '⚡', col: '#a8c8ff', burst: 1.5, every: 2, lead: 0, tip: '溜め：端で火花がちらつく → 稲妻が走って光る' },
   { key: 'Ripples', jp: '波紋', icon: '🔵', col: '#6fd8ff', burst: 2.5, every: 1, lead: 0.1, tip: '溜め：波の線が端に吸い込まれる → 端と平行な波の線が うねりながら次々に内側へ進む' },
   { key: 'Lasers', bottom: true, jp: 'レーザー', icon: '🔺', col: '#ff5a7a', burst: 2, every: 2, lead: 0.15, tip: '溜め：細い光が下の角から走査する → 何本ものレーザーが開いて揺れる' },
   { key: 'Meteors', jp: '流れ星', icon: '🌠', col: '#c8b8ff', burst: 3, every: 2, lead: 0.1, tip: '溜め：上の方で星がまたたく → 速さ・角度・長さばらばらの流れ星が次々に降り、きらきらが残る' },
   { key: 'Bubbles', bottom: true, jp: '泡', icon: '🫧', col: '#8ff0ff', burst: 4, every: 2, lead: 0.1, tip: '溜め：下に小さな泡がたまる → 大きさばらばらの泡が ゆれながら昇り、ぱちんと はじける' },
-  { key: 'Petals', jp: '花びら', icon: '🌸', col: '#ffb3d1', burst: 4.5, every: 4, lead: 0.1, tip: '溜め：上の角に光が集まる → 花びらが舞い散る' },
+  { key: 'Petals', jp: '花びら', icon: '🌸', col: '#ffb3d1', burst: 4.5, every: 4, lead: 0.1, tip: '溜め：上の角に花びらが集まる → 桜のような花びらが ひらひら裏返りながら 風に流されて舞い散る' },
   { key: 'Spotlight', jp: 'スポットライト', icon: '🔦', col: '#fff1b8', burst: 3, every: 2, lead: 0.2, tip: '溜め：細い光が揺れる → 太いスポットライトが照らして振れる' },
-  { key: 'Spiral', jp: '渦', icon: '🌀', col: '#9fa8ff', burst: 3, every: 2, lead: 0.2, tip: '溜め：光の粒が渦を巻いて集まる → 渦がほどけて広がる' },
+  { key: 'Spiral', jp: '渦', icon: '🌀', col: '#9fa8ff', burst: 3, every: 2, lead: 0.2, tip: '溜め：水の渦が だんだん速く巻いて縮む → 渦が大きく広がり、ふちから しぶきが飛び散る（流れる泡のすじと あぶくつき）' },
   { key: 'Glitch', jp: 'グリッチ', icon: '📺', col: '#7dffe0', burst: 1.5, every: 1, lead: 0, tip: '溜め：細いノイズが走る → 画面の端がガガッと乱れる' },
   { key: 'Aurora', jp: 'オーロラ', icon: '🌌', col: '#7dffb0', burst: 4, every: 4, lead: 0.3, loopOne: true, tip: '溜め：端に寄って うっすら光の帯が現れる → ばねのように びよんと広がって揺らめき、消えるときは横にはける。ずっと：消えずに出続け、テンポに合わせてカーテンのように左右に揺れる（拍の頭で明るく、弾ける回で大きく）' },
   { key: 'Thunder', jp: '雷鳴', icon: '🌩️', col: '#c9b8ff', burst: 1.5, every: 1, lead: 0, tip: 'サビ向け（ずっと推奨）：枝分かれした太い雷が毎拍落ちて、端が白く光り 2回 光り返す' },
   { key: 'Strobe', jp: 'ストロボ', icon: '💥', col: '#ffffff', burst: 1.5, every: 1, lead: 0, tip: 'サビ向け（ずっと推奨）：毎拍 端がバンッと白く光って もう一度、横の光の線が内側へ走る' },
-  { key: 'Plasma', jp: '放電', icon: '🔌', col: '#7de8ff', burst: 2, every: 1, lead: 0, tip: 'サビ向け（ずっと推奨）：端の つやつやの玉のあいだを、マンガのような太いギザギザの電気がバチバチ飛び、拍の頭で玉が弾んで内側の遠くまで飛ぶ（先に星の火花）' },
+  { key: 'Plasma', jp: '放電', icon: '🔌', col: '#7de8ff', burst: 2, every: 1, lead: 0, tip: 'サビ向け（ずっと推奨）：端そのものが電極のように ちらちら光り、マンガのような太いギザギザの電気が内側へバチバチ飛ぶ（ときどき枝分かれ）。拍の頭で内側の遠くまで飛ぶ（先に星の火花）' },
   { key: 'SpeedLines', jp: '集中線', icon: '💨', col: '#ffd27d', burst: 2, every: 1, lead: 0, tip: 'サビ向け（ずっと推奨）：端から真ん中のほうへ光の線が次々に走り、拍の頭で太く長くなる' },
   { key: 'Prism', jp: 'プリズム', icon: '🌈', col: '#ffb3f0', burst: 2, every: 1, lead: 0, tip: '幻想的（ずっと推奨）：毎拍 端全体に白い光が差し、虹の7色の帯に分かれて 端と平行に内側へ広がる。光の中をきらめきが漂う' },
   { key: 'Stardust', jp: '星屑', icon: '🌟', col: '#d6c8ff', burst: 2, every: 1, lead: 0, tip: 'ポップ（ずっと推奨）：毎拍 カラフルな星・丸いつぶ・きらめきが ぽんっと はじけ出て、くるくる回りながら内側へ流れる。大きな星は点々のしっぽ' },
   { key: 'Wings', jp: '光の羽', icon: '🪽', col: '#bfe8ff', burst: 2, every: 1, lead: 0, tip: '幻想的（ずっと推奨）：毎拍 端に沿ってたたまれた羽が 端全体から内側へ扇のように開き、羽の先がきらめきになってほどける' },
   { key: 'Halo', jp: '後光', icon: '😇', col: '#fff0b3', burst: 2, every: 1, lead: 0, tip: '幻想的（ずっと推奨）：毎拍 端全体が光り、扇のように差す光の筋と、端と平行に広がる光の線、昇るきらめき' },
-  { key: 'Starry', jp: '星空', icon: '🌃', col: '#9db4ff', burst: 4, every: 2, lead: 0, loopOne: true, tip: '夜・バラード向き（ずっと推奨）：またたく星と ゆっくり回る夜空、ときどき流れ星。弾ける回に星座の線がそっとつながる。テンポが遅くても ゆっくり動き続ける' },
-  { key: 'Fireflies', jp: '蛍', icon: '🪲', col: '#d9ff73', burst: 4, every: 2, lead: 0, loopOne: true, tip: '夜・バラード向き（ずっと推奨）：あたたかい光の粒が ふわふわ漂って、それぞれのリズムで ぼうっと光る。拍の頭で少しそろって明るく' },
+  { key: 'Starry', jp: '星空', icon: '🌃', col: '#9db4ff', burst: 4, every: 2, lead: 0, loopOne: true, tip: '夜・バラード向き（ずっと推奨）：落ち着いて輝く星（明るい星は光の十字、色温度ばらばら）と うっすら天の川、ときどき流れ星。弾ける回に星座の線がそっとつながる' },
+  { key: 'Fireflies', jp: '蛍', icon: '🪲', col: '#d9ff73', burst: 4, every: 2, lead: 0, loopOne: true, tip: '夜・バラード向き（ずっと推奨）：あたたかい光の粒が 1匹ずつ でたらめに ふらふら飛び（向きを変えたり 止まりかけたり）、ばらばらに ぼうっと光る。拍の頭で少しそろって明るく' },
   { key: 'Lanterns', jp: 'ランタン', icon: '🏮', col: '#ffad5c', burst: 4, every: 2, lead: 0, loopOne: true, tip: '夜・バラード向き（ずっと推奨）：灯りのランタンが ゆらゆら揺れながら ゆっくり夜空へ昇る。花火の夜に合う' },
   { key: 'Reflection', jp: '水面', icon: '🌙', col: '#ffe9b0', burst: 4, every: 2, lead: 0, loopOne: true, tip: '夜・バラード向き（ずっと推奨）：光の線が波打ち、途切れたり太くなったりしながら横へ流れる（抽象的な水面）。波の山できらめき、弾ける回に波紋が線をゆがませ 光が走る' },
   { key: 'Sway', jp: 'ゆらめき灯', icon: '🕯️', col: '#ffc98a', burst: 4, every: 2, lead: 0, loopOne: true, tip: 'バラードでノれる（ずっと推奨）：街灯の腕に吊られた灯りが 拍に合わせて ゆらりと揺れ（手前から順に）、光のすじと地面の光だまりも動く。拍の頭で ふっと明るく、光の中をほこりが舞う' },
   { key: 'Heartbeat', jp: '鼓動', icon: '💓', col: '#ff8fb1', burst: 4, every: 2, lead: 0, loopOne: true, tip: 'バラードでノれる（ずっと推奨）：端のハートがドクン・ドクンとふくらみ、光の輪（点々・破線・二重線）が広がって 光のつぶがこぼれる。小節の頭は ひときわ大きく' },
-  { key: 'Ribbons', jp: '光のリボン', icon: '🎀', col: '#c9a6ff', burst: 4, every: 2, lead: 0, loopOne: true, tip: 'バラードでノれる（ずっと推奨）：ねじれながら波打つ光の帯が3本。表と裏で色が変わり、拍でうねりが大きくなる。小節ごとに重なり方が変わる' },
+  { key: 'Ribbons', jp: '光のリボン', icon: '🎀', col: '#c9a6ff', burst: 4, every: 2, lead: 0, loopOne: true, tip: 'バラードでノれる（ずっと推奨）：つやのあるサテンのリボンが3本、ゆったりねじれながら波打つ。向きで明るさが変わり、真ん中につやの光。拍でうねりが大きくなり、小節ごとに重なり方が変わる' },
   { key: 'Bounce', jp: '弾む光', icon: '🔵', col: '#8fe3ff', burst: 4, every: 2, lead: 0, loopOne: true, tip: 'バラードでノれる（ずっと推奨）：光の玉が拍に合わせて内側へ ぽんっと跳ねては戻る。跳ね方は小節ごとに変わる（交互／ウェーブ／いっしょ／ばらばら）' },
   { key: 'Haze', jp: 'スモーク', icon: '🌫️', col: '#c8d2ff', burst: 4, every: 2, lead: 0, loopOne: true, tip: 'ライブ会場の煙・全体（ずっと推奨）：透明感のあるミスト。うすい霧のベールが重なってただよい、ゆっくり横に流れながら上へのぼる。照明の色がすけて、小節ごとに光の帯が通るとそこだけ白く光り、細かな水の粒がきらっと光る' },
   { key: 'LowFog', jp: '足元スモーク', icon: '☁️', col: '#e0e6ff', burst: 4, every: 2, lead: 0, loopOne: true, tip: 'ライブ会場の煙・足元（ずっと推奨）：透明感のある低いミスト。うすい霧の層が下に重なって ゆっくり横へ流れながらゆらぐ。光の帯でそこだけ白く光り、弾ける回に 端から新しい霧が すうっと広がる' },
@@ -1218,6 +1218,29 @@ function feather(c, cx, cy, ang, bend, len, wid, cc, a, lw) {
   }
   return [x0, y0];
 }
+/** 花びらの半分の幅（SideHypeGraphic.PetalHalf）：根元は細く、6割すぎで いちばん広く、先は少しすぼまる */
+const petalHalf = s => s < 0.62 ? Math.sin(Math.PI * 0.5 * s / 0.62) * (0.25 + 0.75 * s / 0.62) : 1 - 0.4 * Math.pow((s - 0.62) / 0.38, 2);
+/** 花びらの形（SideHypeGraphic.PetalPts）：桜のように先に切れ込み */
+function petalPts(x, y, len, wid, cr, sr, notch) {
+  const o = [], P = (lx, ly) => o.push([x + lx * cr - ly * sr, y + lx * sr + ly * cr]);
+  for (let i = 0; i <= 8; i++) { const s = i / 8; P(len * s, -petalHalf(s) * wid); }
+  P(len * (1 - 0.16 * notch), 0);
+  for (let i = 8; i >= 0; i--) { const s = i / 8; P(len * s, petalHalf(s) * wid); }
+  return o;
+}
+/** 花びら1枚（SideHypeGraphic.PetalE）：rot で向き、flip（-1～1）で ひらひら裏返る */
+function petalE(c, x, y, len, wid, rot, flip, col, a, lw) {
+  if (a <= 0.004 || len <= 0.5) return;
+  const cr = Math.cos(rot), sr = Math.sin(rot), fw = wid * (0.15 + 0.85 * Math.abs(flip));
+  const cf = lighten(col, flip >= 0 ? 0.25 : 0.45);
+  glow(c, x + cr * len * 0.5, y + sr * len * 0.5, len * 0.9, col, a * 0.15);
+  const pts = petalPts(x, y, len, fw, cr, sr, 1);
+  fxFill(c, pts, cf, a * 0.6); fxPoly(c, pts, lw * 0.8, lighten(col, 0.6), a * 0.7, true);
+  fxFill(c, petalPts(x, y, len * 0.55, fw * 0.55, cr, sr, 0), lighten(col, 0.75), a * 0.35);
+  fxLine(c, x + cr * len * 0.08, y + sr * len * 0.08, x + cr * len * 0.7, y + sr * len * 0.7, lw * 0.6, [255, 255, 255], a * 0.45, 0);
+}
+/** なめらかな でたらめ 0～1（SideHypeGraphic.Noise1） */
+const noise1 = (t, seed) => { const i = Math.floor(t); let u = t - i; u = u * u * (3 - 2 * u); const a = hash(i & 4095, seed), b = hash((i + 1) & 4095, seed); return a + (b - a) * u; };
 /** 十字のきらめき（SideHypeGraphic.Sparkle） */
 function fxSparkle(c, x, y, r, col, a, w) {
   if (a <= 0.004) return;
@@ -1546,21 +1569,29 @@ const FX = {
       c.strokeStyle = rgba(cc, a); c.lineWidth = Math.max(1.5, ew * 0.025); c.stroke();
     }
   },
-  Hearts(c, e) { // 拍に合わせてドキドキ → 大きさばらばらのハートが ぽんっと出て かたむいて昇る（SideHypeGraphic.Hearts と同じ）
-    const { ew, h, P, k, A, D, col } = e, w = Math.max(1.2, ew * 0.018), beat = e.beat || 0, beatPop = 1 + 0.14 * Math.exp(-(beat - Math.floor(beat)) * 7);
+  Hearts(c, e) { // ハート：溜め＝ハートが1か所へ吸い寄せられ、真ん中のハートがドキドキ → 弾ける＝ぽんっと はじけて あちこちへ散り、ゆらゆら昇る（SideHypeGraphic.Hearts と同じ）
+    const { ew, h, P, k, A, col, D } = e, w = Math.max(1.2, ew * 0.018), bd = e.beat || 0, beatPop = 1 + 0.14 * Math.exp(-(bd - Math.floor(bd)) * 7), cx = ew * 0.38, cy = h * 0.6;
     if (k < 0) {
-      for (let i = 0; i < 6; i++) heartE(c, ew * (0.15 + 0.5 * hash(i)), h * (0.6 + 0.33 * hash(i, 1)), ew * (0.04 + 0.04 * hash(i, 3)) * (0.5 + 0.5 * P) * beatPop, (hash(i, 4) - 0.5) * 0.4, col(i * 0.31), A * (0.25 + 0.5 * P), w, i % 2 === 0);
+      for (let i = 0; i < 12; i++) {
+        const r0 = ew * (0.6 + 0.6 * hash(i, 12)), th = 6.283 * hash(i, 13) + P * (1.6 + hash(i, 14)), g = Math.pow(1 - P, 1.3), rr = r0 * g + ew * 0.06;
+        const s = ew * (0.045 + 0.035 * hash(i, 3)) * (0.7 + 0.3 * P) * beatPop;
+        heartE(c, cx + Math.cos(th) * rr, cy + Math.sin(th) * rr * 1.6, s, (hash(i, 4) - 0.5) * 0.6 + th * 0.2, col(i * 0.31), A * (0.2 + 0.6 * P) * clamp(g * 4 + 0.2, 0, 1), w, i % 2 === 0);
+      }
+      glow(c, cx, cy, ew * (0.12 + 0.2 * P), col(0), A * 0.25 * P);
+      heartE(c, cx, cy, ew * (0.04 + 0.11 * P) * beatPop, 0, col(0), A * (0.3 + 0.6 * P), w, true);
       return;
     }
+    if (k < 0.35) { const u = k / 0.35; heartE(c, cx, cy, ew * 0.15 * (1 + 0.6 * easeOut(u)), 0, col(0), A * (1 - u), w, true); fxRing(c, cx, cy, ew * (0.1 + 0.5 * easeOut(u)), w, lighten(col(0), 0.5), A * 0.6 * (1 - u)); }
     const sd = pulseSeed(e);
-    for (let i = 0; i < 14; i++) {
-      const q = i + sd * 3, t = k - hash(q, 7) * 0.4; if (t < 0) continue;
+    for (let i = 0; i < 16; i++) {
+      const q = i + sd * 3, t = k - hash(q, 7) * 0.12; if (t < 0) continue;
       const life = D * (0.6 + 0.4 * hash(q, 9)), fi = Math.pow(clamp(1 - t / life, 0, 1), 1.1); if (fi <= 0.01) continue;
-      const hs = hash(q, 3), s = ew * (0.035 + 0.08 * hs * hs);
-      const x = ew * (0.08 + 0.95 * hash(q)) + Math.sin(t * (1.8 + 1.6 * hash(q, 4)) + 6.28 * hash(q, 5)) * ew * (0.04 + 0.06 * hash(q, 6));
-      const y = h * (0.95 - 0.1 * hash(q, 1)) - h * (0.45 + 0.35 * hash(q, 2)) * easeOut(t * (0.5 + 0.4 * hash(q, 8)));
-      const pop = t < 0.18 ? easeOut(t / 0.18) * (1 + 0.25 * Math.sin(t / 0.18 * Math.PI)) : 1, rot = (hash(q, 10) - 0.5) * 0.6 + Math.sin(t * 2.2 + i) * 0.18;
-      heartE(c, x, y, s * pop * beatPop, rot, col(i * 0.31), A * fi, w, hash(q, 11) < 0.55);
+      const hs = hash(q, 3), s = ew * (0.045 + 0.08 * hs * hs);
+      const an = 6.283 * (i + hash(q, 1) * 0.8) / 16, dist = ew * (0.3 + 0.75 * hash(q, 2)) * easeOut(t * (1.6 + hash(q, 8)));
+      const x = cx + Math.cos(an) * dist + Math.sin(t * (1.8 + 1.6 * hash(q, 4)) + 6.28 * hash(q, 5)) * ew * 0.04;
+      const y = cy + Math.sin(an) * dist * 1.5 - h * 0.12 * t * (0.6 + 0.6 * hash(q, 6));
+      const pop = t < 0.18 ? easeOut(t / 0.18) * (1 + 0.25 * Math.sin(t / 0.18 * Math.PI)) : 1;
+      heartE(c, x, y, s * pop * beatPop, (hash(q, 10) - 0.5) * 0.6 + Math.cos(an) * 0.3 + Math.sin(t * 2.2 + i) * 0.18, col(i * 0.31), A * fi, w, hash(q, 11) < 0.55);
     }
   },
   Stars(c, e) { // 溜め：真ん中の星がふくらみ、きらめきが吸い寄せられる → たくさんの星が向き・速さ・大きさ・形ばらばらに飛び散る（SideHypeGraphic.Stars と同じ）
@@ -1681,14 +1712,25 @@ const FX = {
       }
     }
   },
-  Petals(c, e) {
-    const { ew, h, P, k, f, A, col, D } = e;
-    if (k < 0) { glow(c, 0, 0, ew * (0.3 + P), col(0), A * 0.5 * P); return; }
-    glow(c, 0, 0, ew * 1.2 * Math.exp(-k * 3), col(0), A * 0.6);
-    for (let j = 0; j < 22; j++) {
-      const x = ew * (0.05 + 1.4 * hash(j)) * easeOut(k * 1.2) + Math.sin(k * 1.8 + j * 1.3) * ew * 0.12;
-      const y = h * 0.05 * hash(j, 1) + h * (0.25 + 0.7 * hash(j, 2)) * Math.min(1, k / D * 1.1);
-      fxRect(c, x, y, ew * 0.035, ew * 0.018, k * 2.5 * (hash(j, 3) - 0.5) * 2 + j, col(j * 0.21), A * f);
+  Petals(c, e) { // 花びら：溜め＝上の角に花びらが集まる → 桜のような花びらが ひらひら裏返りながら舞い散る（SideHypeGraphic.Petals と同じ）
+    const { ew, h, P, k, f, A, col, D } = e, lw = Math.max(1, ew * 0.01);
+    if (k < 0) {
+      glow(c, 0, 0, ew * (0.25 + 0.5 * P), col(0), A * 0.35 * P);
+      for (let j = 0; j < 8; j++) {
+        const th = 6.283 * hash(j, 20) + P * 2.5 + k * 0.8, rr = ew * (0.15 + 0.5 * hash(j, 21)) * (1.2 - 0.7 * P);
+        petalE(c, Math.abs(Math.cos(th)) * rr, Math.abs(Math.sin(th)) * rr * 1.4, ew * 0.11, ew * 0.055, th + 1.2, Math.sin(k * 3 + j), col(j * 0.21), A * 0.6 * P, lw);
+      }
+      return;
+    }
+    glow(c, 0, 0, ew * 0.9 * Math.exp(-k * 3), col(0), A * 0.45);
+    const sd = pulseSeed(e);
+    for (let j = 0; j < 26; j++) {
+      const q = j + sd * 5, t = k - 0.15 * hash(q, 6); if (t < 0) continue;
+      const spd = 0.7 + 0.6 * hash(q, 7), hs = hash(q, 8);
+      const x = ew * (0.05 + 1.35 * hash(q)) * easeOut(t * 1.3) + Math.sin(t * (1.4 + hash(q, 9)) + j * 1.3) * ew * (0.08 + 0.08 * hash(q, 10));
+      const y = h * 0.04 * hash(q, 1) + h * 0.18 * hash(q, 13) * easeOut(t * 2) + h * (0.25 + 0.6 * hash(q, 2)) * Math.min(1, t / D * 1.1 * spd);
+      const rot = t * 2.2 * (hash(q, 3) - 0.5) * 2 + j + Math.sin(t * 2 + j) * 0.5, flip = Math.cos(t * (3 + 3 * hash(q, 11)) + j), len = ew * (0.1 + 0.07 * hs);
+      petalE(c, x, y, len, len * 0.5, rot, flip, col(j * 0.21), A * f * (0.75 + 0.25 * hash(q, 12)), lw);
     }
   },
   Spotlight(c, e) {
@@ -1700,13 +1742,44 @@ const FX = {
       glow(c, x0 + Math.sin(ang) * h * 0.95, y0 - Math.cos(ang) * h * 0.95, ew * 0.5, cc, A * f * 0.5);
     }
   },
-  Spiral(c, e) {
-    const { ew, h, P, k, f, A, col } = e, n = 24, cx = ew * 0.4, cy = h * 0.5;
-    for (let j = 0; j < n; j++) {
-      const u = j / n; let x, y, a, s;
-      if (k < 0) { const th = j * 0.5 + k * 4, rr = ew * ((1 - P) * 0.9 * u + 0.05); x = cx + Math.cos(th) * rr; y = cy + Math.sin(th) * rr * 2; a = A * (0.2 + 0.6 * P); s = ew * 0.04; }
-      else { const th = j * 0.45 + k * 3, rr = ew * (0.05 + 1.3 * easeOut(k * 1.2)) * u; x = cx + Math.cos(th) * rr; y = cy + Math.sin(th) * rr * 2; a = A * f * (0.5 + 0.5 * u); s = ew * (0.05 + 0.03 * f); }
-      glow(c, x, y, s, col(j * 0.13), a);
+  Spiral(c, e) { // 渦：水の渦巻き。水の帯と流れる泡のすじが回りながら中心へ。溜め＝速く巻いて縮む → 弾ける＝大きく広がり しぶきが飛ぶ（SideHypeGraphic.Spiral と同じ）
+    const { ew, h, P, k, f, A, col, D } = e, lw = Math.max(1, ew * 0.01), cx = ew * 0.42, cy = h * 0.5, WATER = [140, 230, 255];
+    let R, spin, turns, a;
+    if (k < 0) { R = ew * (0.75 - 0.3 * P); spin = k * (2 + 3 * P); turns = 1.1 + 0.6 * P; a = A * (0.2 + 0.6 * P); }
+    else { R = ew * (0.45 + 0.75 * easeOut(k * 1.2)); spin = 3 * (1 - Math.exp(-k * 1.5)) + k * 0.6; turns = 1.6 - 0.6 * easeOut(k); a = A * f; }
+    if (a <= 0.004) return;
+    glow(c, cx, cy, R * 1.1, mix(col(0.5), WATER, 0.6), a * 0.07);
+    const arms = 7, seg = 26;
+    for (let m = 0; m < arms; m++) {
+      const th0 = m * 6.283 / arms + 0.3 * hash(m, 38), wm = 0.55 + 0.45 * hash(m, 39), ca = mix(col(m * 0.15), WATER, 0.7);
+      let x0 = cx, y0 = cy;
+      for (let i = 0; i <= seg; i++) {
+        const u = i / seg, rr = R * (0.04 + 0.96 * u), th = th0 + Math.pow(1 - u, 1.3) * turns * 6.283 + spin;
+        const x = cx + Math.cos(th) * rr, y = cy + Math.sin(th) * rr * 1.55, fa = a * Math.sin(Math.PI * Math.min(1, u * 1.15)) * wm;
+        if (i > 0) {
+          const bw = ew * (0.03 + 0.1 * u) * wm;
+          fxLine(c, x0, y0, x, y, bw * 2, ca, fa * 0.08); fxLine(c, x0, y0, x, y, bw, ca, fa * 0.12); // 水の帯
+          fxLine(c, x0, y0, x, y, lw * (0.4 + 1.1 * u), ca, fa * 0.35);
+          const foam = Math.sin(u * 18 - spin * 5 + m * 2.3) + 0.5 * Math.sin(u * 41 - spin * 9 + m);
+          if (foam > 0.6) fxLine(c, x0, y0, x, y, lw * (0.3 + 0.7 * u), lighten(WATER, 0.7), fa * 0.8 * Math.min(1, (foam - 0.6) / 0.6));
+        }
+        x0 = x; y0 = y;
+      }
+    }
+    glow(c, cx, cy, ew * 0.18, mix(col(0), [51, 128, 255], 0.5), a * 0.6); glow(c, cx, cy, ew * 0.05, [255, 255, 255], a * 0.7);
+    const bd = e.beat || 0;
+    for (let j = 0; j < 14; j++) {
+      const u = ((hash(j, 30) - bd * (0.15 + 0.1 * hash(j, 31))) % 1 + 1) % 1, rr = R * (0.1 + 0.9 * u), th = 6.283 * hash(j, 32) + Math.pow(1 - u, 1.3) * turns * 6.283 + spin;
+      bubbleE(c, cx + Math.cos(th) * rr, cy + Math.sin(th) * rr * 1.55, ew * (0.008 + 0.014 * hash(j, 33)) * (0.5 + u), lighten(WATER, 0.3), a * 0.7 * Math.sin(Math.PI * u), lw * 0.6);
+    }
+    if (k >= 0) {
+      const sd = pulseSeed(e);
+      for (let j = 0; j < 18; j++) {
+        const q = sd * 17 + j, t = k - 0.1 * hash(q, 34); if (t < 0) continue;
+        const th = 6.283 * hash(q, 35), go = easeOut(t * 1.4), dist = R * (0.9 + 0.6 * go * (0.5 + hash(q, 36))), tx = -Math.sin(th), ty = Math.cos(th);
+        const dx = cx + Math.cos(th) * dist + tx * ew * 0.25 * go, dy = cy + Math.sin(th) * dist * 1.55 + ty * ew * 0.25 * go + h * 0.05 * t * t, da = a * clamp(1 - t / (D * 0.8), 0, 1);
+        glow(c, dx, dy, ew * 0.03, WATER, da * 0.4); fxFill(c, Array.from({ length: 12 }, (_, i) => [dx + Math.cos(i / 12 * 6.283) * ew * (0.006 + 0.01 * hash(q, 37)), dy + Math.sin(i / 12 * 6.283) * ew * (0.006 + 0.01 * hash(q, 37))]), lighten(WATER, 0.5), da);
+      }
     }
   },
   Glitch(c, e) {
@@ -1811,36 +1884,36 @@ const FX = {
     }
     fxEdge(c, ew * 0.5, h, col(0.5), A * 0.25 * f);
   },
-  Plasma(c, e) { // 放電：つやつやの玉のあいだを、マンガのような太いギザギザの電気が飛ぶ（色のふち・白い芯・ずらした影）。弾けた拍で玉が弾み、遠くへ飛んで先に星の火花
+  Plasma(c, e) { // 放電：端そのものが電極のように ちらちら光り、太いギザギザの電気が内側へ飛ぶ（色のふち・白い芯・ずらした影、ときどき枝分かれ）。弾けた拍で遠くへ飛んで先に星の火花
     const { ew, h, P, k, f, A, col } = e, lw = Math.max(1, ew * 0.012), kick = k >= 0 ? kickOf(k) : 0;
     const level = k < 0 ? P : e.loop ? 0.5 + 0.5 * Math.max(kick, f * 0.6) : f * (0.6 + 0.4 * kick), a = A * level;
     if (a <= 0.004) return;
-    const sub = Math.floor((e.beat || 0) * 8) & 1023, nodes = 6, pop = k >= 0 ? backOut(k * 4) : 1;
-    const node = j => [ew * (0.09 + 0.05 * hash(j, 91)), h * (0.08 + 0.84 * j / (nodes - 1))];
-    fxEdge(c, ew * (0.25 + 0.35 * level), h, col(0.3), a * 0.18);
+    const sub = Math.floor((e.beat || 0) * 8) & 1023, flick = 0.6 + 0.4 * hash(sub, 90);
+    fxEdge(c, ew * (0.25 + 0.35 * level), h, col(0.3), a * 0.2 * flick);
+    edgeLine(c, h, ew * 0.012, ew * 0.006, 9, sub * 1.7, 0, lw * 1.2, ew * 0.12, 0, lighten(col(0), 0.6), a * 0.7 * flick);
     c.lineJoin = 'miter';
-    const arcs = 2 + Math.round(level * 3);
-    for (let i = 0; i < arcs; i++) {
-      const q = sub * 11 + i, na = Math.floor(hash(q, 92) * nodes) % nodes, nb = (na + 1 + Math.floor(hash(q, 93) * 2)) % nodes;
-      const [ax, ay] = node(na); let [bx, by] = node(nb);
-      const far = hash(q, 94) < kick * 0.9;
-      if (far) { bx = ew * (0.5 + 0.8 * hash(q, 95)); by = ay + (hash(q, 96) - 0.5) * h * 0.3; }
-      const cc = col(hash(q, 97)), cs = col(hash(q, 97) + 0.5), aa = a * (0.65 + 0.35 * hash(q, 98)), sh = lw * 2.2;
-      const pts = boltPts(ax, ay, bx, by, 7, ew * 0.22, q);
+    const count = 3 + Math.round(level * 4);
+    for (let i = 0; i < count; i++) {
+      const q = sub * 11 + i, ay = h * (0.06 + 0.88 * hash(q, 92)), ax = ew * 0.01, far = hash(q, 94) < kick * 0.9;
+      const bx = far ? ew * (0.55 + 0.75 * hash(q, 95)) : ew * (0.16 + 0.24 * hash(q, 95)), by = ay + (hash(q, 96) - 0.5) * h * (far ? 0.3 : 0.14);
+      const cc = col(hash(q, 97)), cs = col(hash(q, 97) + 0.5), aa = a * (0.65 + 0.35 * hash(q, 98)), sh = lw * 2.2, amp = ew * (far ? 0.22 : 0.12);
+      const pts = boltPts(ax, ay, bx, by, far ? 8 : 5, amp, q);
       fxPoly(c, pts.map(([x, y]) => [x + sh, y + sh]), lw * 3, cs, aa * 0.45, false);
       fxPoly(c, pts, lw * 7, cc, aa * 0.1, false); fxPoly(c, pts, lw * 3.2, cc, aa, false); fxPoly(c, pts, lw * 1.1, [255, 255, 255], aa, false);
+      glow(c, ax, ay, ew * 0.06, lighten(cc, 0.5), aa * 0.6);
+      const [brx, bry] = pts[pts.length >> 1];
+      if (hash(q, 102) < 0.6) {
+        const br = boltPts(brx, bry, brx + ew * (0.08 + 0.12 * hash(q, 103)), bry + (hash(q, 104) - 0.5) * h * 0.12, 4, ew * 0.07, q + 500);
+        fxPoly(c, br, lw * 1.8, cc, aa * 0.7, false); fxPoly(c, br, lw * 0.6, [255, 255, 255], aa * 0.7, false);
+      }
       if (far) {
         const fs = ew * (0.04 + 0.03 * hash(q, 99)) * (0.6 + 0.6 * kick);
+        glow(c, bx, by, fs * 2.5, cc, aa * 0.3);
         popStar(c, bx, by, fs, hash(q, 100) * 3, lighten(cc, 0.3), aa, lw);
-        for (let d = 0; d < 4; d++) { const an = d * 1.57 + hash(q, 101 + d) * 0.8, dd = fs * (1.6 + 0.8 * hash(q, 105 + d)); discE(c, bx + Math.cos(an) * dd, by + Math.sin(an) * dd, lw * 1.3, cc, aa * 0.8); }
+        for (let d = 0; d < 4; d++) { const an = d * 1.57 + hash(q, 101 + d) * 0.8, dd = fs * (1.6 + 0.8 * hash(q, 105 + d)); fxLine(c, bx + Math.cos(an) * fs, by + Math.sin(an) * fs, bx + Math.cos(an) * dd, by + Math.sin(an) * dd, lw * 0.9, lighten(cc, 0.5), aa * 0.8, 0); }
       }
     }
-    for (let j = 0; j < nodes; j++) {
-      const [nx, ny] = node(j), cc = col(j * 0.2), ga = a * (0.7 + 0.3 * hash(j, sub));
-      const rad = ew * (0.055 + 0.02 * hash(j, 90)) * (0.8 + 0.35 * kick) * (1 + (pop - 1) * 0.6) * (k < 0 ? 0.6 + 0.4 * P : 1);
-      glow(c, nx, ny, rad * 3.2, cc, ga * 0.35); discE(c, nx, ny, rad, cc, ga * 0.75);
-      fxRing(c, nx, ny, rad, lw * 0.9, lighten(cc, 0.6), ga); discE(c, nx - rad * 0.32, ny - rad * 0.32, rad * 0.3, [255, 255, 255], ga * 0.85);
-    }
+    c.lineJoin = 'round';
   },
   SpeedLines(c, e) { // 集中線：端から真ん中のほうへ、くさび形の光の線が次々に走り、弾けた拍で太く長く明るくなる
     const { ew, h, P, k, f, A, col } = e, kick = k >= 0 ? kickOf(k) : 0;
@@ -1955,21 +2028,37 @@ const FX = {
     }
   },
   // ---- 夜のバラード向け（ずっと向き：テンポが遅くても 時間で ゆっくり動き続ける。SideHypeGraphic と同じ） ----
-  Starry(c, e) { // 星空：またたく星と ゆっくり回る夜空、ときどき流れ星。弾ける回に星座の線
+  Starry(c, e) { // 星空：落ち着いて輝く星（色温度ばらばら、明るい星は光の十字）、うっすら天の川、ときどき流れ星。弾ける回に星座の線
     const { ew, h, A, col } = e, [lv, pulse] = nightLevel(e), a = A * lv; if (a <= 0.004) return;
-    const tt = nowSec(), lw = Math.max(1, ew * 0.008), bd = e.beat || 0, bf = bd - Math.floor(bd), breath = 1 + 0.12 * Math.exp(-bf * 2.5);
-    fxEdge(c, ew * 0.9, h, mix(col(0.6), [77, 102, 255], 0.5), a * 0.05);
-    const rot = tt * 0.012, pvx = -ew * 0.6, pvy = h * 1.3, cr = Math.cos(rot), sr = Math.sin(rot);
+    const tt = nowSec(), lw = Math.max(1, ew * 0.008), bd = e.beat || 0, bf = bd - Math.floor(bd), breath = 1 + 0.06 * Math.exp(-bf * 2.5), NIGHT = [77, 102, 255];
+    fxEdge(c, ew * 1.3, h, mix(col(0.6), NIGHT, 0.6), a * 0.07);
+    { // 天の川
+      const cm = mix(NIGHT, [255, 255, 255], 0.55); let x0 = 0, y0 = 0, w0 = 0, m0 = 0;
+      for (let i = 0; i <= 14; i++) {
+        const v = i / 14, x = ew * (-0.05 + 1.35 * v), y = h * (0.05 + 0.7 * v) + Math.sin(v * 3.1) * h * 0.05;
+        const bw = ew * (0.22 + 0.08 * Math.sin(v * 9 + 1)), m = a * 0.08 * Math.pow(Math.sin(Math.PI * v), 2) * (0.7 + 0.3 * Math.sin(v * 13));
+        if (i > 0) {
+          const xm = (x0 + x) / 2, wm = (w0 + bw) / 2, mm = (m0 + m) / 2, g = c.createLinearGradient(xm - wm, 0, xm + wm, 0);
+          g.addColorStop(0, rgba(cm, 0)); g.addColorStop(0.5, rgba(cm, mm)); g.addColorStop(1, rgba(cm, 0));
+          c.fillStyle = g; c.beginPath(); c.moveTo(x0 - w0, y0); c.lineTo(x0 + w0, y0); c.lineTo(x + bw, y); c.lineTo(x - bw, y); c.closePath(); c.fill();
+        }
+        x0 = x; y0 = y; w0 = bw; m0 = m;
+      }
+    }
     let bx0 = 0, by0 = 0, bright = 0;
-    for (let j = 0; j < 56; j++) {
-      const hx = hash(j, 160), x0 = ew * 1.35 * hx * hx, y0 = h * (0.03 + 0.92 * hash(j, 161)), dx = x0 - pvx, dy = y0 - pvy;
-      const x = pvx + dx * cr - dy * sr; let y = pvy + dx * sr + dy * cr; y = ((y % (h * 1.02)) + h * 1.02) % (h * 1.02);
-      const edgeA = clamp(1.15 - x / (ew * 1.35), 0, 1), tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(tt * (0.8 + 2.2 * hash(j, 162)) + 6.28 * hash(j, 163)));
-      const hs = hash(j, 164), s = ew * (0.006 + 0.02 * hs * hs * hs) * breath, cc = lighten(col(hash(j, 165)), 0.55), sa = a * edgeA * tw;
-      glow(c, x, y, s * 4, cc, sa * 0.35); discE(c, x, y, s, cc, sa);
-      if (hs > 0.82) {
-        fxSparkle(c, x, y, s * 5, cc, sa * 0.8, lw);
-        if (bright > 0 && pulse > 0.01 && (x - bx0) ** 2 + (y - by0) ** 2 < ew * ew * 0.25) fxLine(c, bx0, by0, x, y, lw * 0.8, cc, a * 0.3 * pulse * edgeA);
+    for (let j = 0; j < 64; j++) {
+      const hx = hash(j, 160), x = ew * 1.4 * Math.pow(hx, 1.4), y = h * (0.03 + 0.94 * hash(j, 161)), edgeA = clamp(1.3 - x / (ew * 1.4), 0, 1);
+      const tw = 0.82 + 0.18 * Math.sin(tt * (0.6 + 1.6 * hash(j, 162)) + 6.28 * hash(j, 163)), hs = hash(j, 164), s = ew * (0.007 + 0.016 * hs * hs) * breath;
+      const temp = hash(j, 165), cc = mix(temp < 0.4 ? [191, 217, 255] : temp < 0.8 ? [255, 255, 255] : [255, 224, 179], col(hash(j, 166)), 0.2);
+      const sa = a * edgeA * tw * (0.55 + 0.45 * hs);
+      glow(c, x, y, s * 5, cc, sa * 0.45); glow(c, x, y, s * 2, [255, 255, 255], sa * 0.8);
+      fxFill(c, Array.from({ length: 10 }, (_, i) => [x + Math.cos(i * 0.628) * s * 0.8, y + Math.sin(i * 0.628) * s * 0.8]), [255, 255, 255], Math.min(1, sa * 1.3));
+      if (hs > 0.72) {
+        const sp = s * (5 + 4 * (hs - 0.72) / 0.28) * tw, s2 = sp * 0.4;
+        fxLine(c, x - sp, y, x, y, lw * 0.8, cc, 0, sa); fxLine(c, x, y, x + sp, y, lw * 0.8, cc, sa, 0);
+        fxLine(c, x, y - sp, x, y, lw * 0.8, cc, 0, sa); fxLine(c, x, y, x, y + sp, lw * 0.8, cc, sa, 0);
+        fxLine(c, x - s2, y - s2, x + s2, y + s2, lw * 0.6, cc, sa * 0.5); fxLine(c, x - s2, y + s2, x + s2, y - s2, lw * 0.6, cc, sa * 0.5);
+        if (bright > 0 && pulse > 0.01 && (x - bx0) ** 2 + (y - by0) ** 2 < ew * ew * 0.25) fxLine(c, bx0, by0, x, y, lw * 0.8, cc, a * 0.35 * pulse * edgeA);
         bx0 = x; by0 = y; bright++;
       }
     }
@@ -1979,20 +2068,25 @@ const FX = {
       fxLine(c, hx2 - ew * 0.18, hy2 - h * 0.045, hx2, hy2, lw * 1.2, [255, 255, 255], 0, ma); glow(c, hx2, hy2, ew * 0.025, [255, 255, 255], ma);
     }
   },
-  Fireflies(c, e) { // 蛍：あたたかい光の粒が ふわふわ漂って、それぞれのリズムで ぼうっと光る
+  Fireflies(c, e) { // 蛍：1匹ずつ でたらめに ふらふら飛び（向きを変えたり、止まりかけたり）、ばらばらに ぼうっと光る（長く・短く2回・しばらく消える）
     const { ew, h, A, col } = e, [lv] = nightLevel(e), a = A * lv; if (a <= 0.004) return;
-    const tt = nowSec(), bd = e.beat || 0, bf = bd - Math.floor(bd), sync = 0.25 * Math.exp(-bf * 3);
+    const tt = nowSec(), bd = e.beat || 0, sync = 0.2 * Math.exp(-(bd - Math.floor(bd)) * 3);
     for (let j = 0; j < 26; j++) {
-      const s1 = 0.25 + 0.35 * hash(j, 170), s2 = 0.15 + 0.25 * hash(j, 171), ph = 6.28 * hash(j, 172), bx = ew * (0.05 + hash(j, 173)), by = h * (0.2 + 0.75 * hash(j, 174));
-      let blink = Math.max(0, Math.sin(tt * (0.5 + 0.7 * hash(j, 175)) + ph)); blink *= blink;
-      const ga = a * clamp(0.15 + 0.85 * blink + sync, 0, 1) * clamp(1.2 - bx / (ew * 1.1), 0, 1); if (ga <= 0.004) continue;
-      const cc = mix(col(hash(j, 176)), [217, 255, 115], 0.55), sz = ew * (0.012 + 0.01 * hash(j, 177));
-      for (let d = 4; d >= 0; d--) {
-        const td = tt - d * 0.12;
-        const x = bx + Math.sin(td * s1 + ph) * ew * 0.13 + Math.sin(td * s2 * 2.3 + ph * 1.7) * ew * 0.05;
-        const y = by + Math.cos(td * s2 + ph * 0.6) * h * 0.06 + Math.sin(td * s1 * 1.9) * h * 0.02;
-        if (d === 0) { glow(c, x, y, sz * 5, cc, ga * 0.22); glow(c, x, y, sz * 2.5, lighten(cc, 0.4), ga * 0.8); discE(c, x, y, sz * 0.7, lighten(cc, 0.7), ga); }
-        else discE(c, x, y, sz * (0.6 - d * 0.1), cc, ga * (0.35 - d * 0.07));
+      const rate = 0.45 + 0.5 * hash(j, 170), seedT = 37 * hash(j, 171);
+      const bt = tt * (0.35 + 0.3 * hash(j, 175)) + seedT, bi = Math.floor(bt), bu = bt - bi, bq = bi & 4095;
+      const on = hash(bq, j * 7 + 1) < 0.65 ? 1 : 0, dur = 0.35 + 0.6 * hash(bq, j * 7 + 2);
+      let blink = bu < dur ? Math.sin(Math.PI * bu / dur) : 0;
+      if (hash(bq, j * 7 + 3) < 0.3 && bu < dur) blink *= 0.6 + 0.4 * Math.abs(Math.sin(Math.PI * 2 * bu / dur));
+      blink = on * blink * blink;
+      const bx = ew * (0.08 + 0.9 * hash(j, 173)), by = h * (0.15 + 0.8 * hash(j, 174));
+      const cc = mix(col(hash(j, 176)), [204, 255, 89], 0.75), sz = ew * (0.015 + 0.012 * hash(j, 177));
+      for (let d = 5; d >= 0; d--) {
+        const td = (tt - d * 0.1) * rate + seedT;
+        const x = bx + (noise1(td * 0.35, j * 3 + 180) - 0.5) * ew * 0.75 + (noise1(td * 1.6, j * 3 + 181) - 0.5) * ew * 0.1;
+        const y = by + (noise1(td * 0.3, j * 3 + 182) - 0.5) * h * 0.35 + (noise1(td * 1.4, j * 3 + 183) - 0.5) * h * 0.04;
+        const ga = a * clamp(0.1 + 0.9 * blink + sync, 0, 1) * clamp(1.3 - x / (ew * 1.2), 0, 1); if (ga <= 0.004) continue;
+        if (d === 0) { glow(c, x, y, sz * 4.5, cc, ga * 0.16); glow(c, x, y, sz * 2, lighten(cc, 0.3), ga * 0.95); glow(c, x, y, sz * 0.7, lighten(cc, 0.8), ga); }
+        else glow(c, x, y, sz * (0.6 - d * 0.08) * 1.4, cc, ga * (0.3 - d * 0.05));
       }
     }
   },
@@ -2100,32 +2194,37 @@ const FX = {
       }
     }
   },
-  Ribbons(c, e) { // 光のリボン：ねじれながら波打つ光の帯（表と裏で色が変わり、横向きの所がきらっ）。小節ごとに重なり方が変わり、きらめきが光の粉をこぼす
+  Ribbons(c, e) { // 光のリボン：つやのあるサテンのリボンが ゆったりねじれながら波打つ（向きで明るさが変わり、真ん中につやの光）。小節ごとに重なり方が変わり、きらめきが光の粉をこぼす
     const { ew, h, A, col } = e, [lv] = nightLevel(e), a = A * lv; if (a <= 0.004) return;
-    const bd = e.beat || 0, bf = bd - Math.floor(bd), tt = nowSec(), ampk = 1 + 0.45 * Math.exp(-bf * 4), ph = bd * Math.PI, bar = barOf(bd), mixB = smooth01((bd / 4 - Math.floor(bd / 4)) * 2), lw = Math.max(1, ew * 0.007), seg = 44;
+    const bd = e.beat || 0, bf = bd - Math.floor(bd), tt = nowSec(), ampk = 1 + 0.45 * Math.exp(-bf * 4), ph = bd * Math.PI, bar = barOf(bd), mixB = smooth01((bd / 4 - Math.floor(bd / 4)) * 2), lw = Math.max(1, ew * 0.007), seg = 48;
     for (let r = 0; r < 3; r++) {
       const off = (hash(bar - 1, 251 + r) + (hash(bar, 251 + r) - hash(bar - 1, 251 + r)) * mixB) * 2.4 + r * 1.3, baseX = ew * (0.17 + 0.19 * r), wl = 1.1 + 0.3 * r;
-      const X = v => baseX + (Math.sin(v * Math.PI * 2 * wl - ph + off) * 0.75 + Math.sin(v * Math.PI * 2 * wl * 2.1 + ph * 0.5 + off * 1.7) * 0.25) * ew * 0.13 * ampk * (0.6 + 0.4 * Math.sin(v * Math.PI * 1.5 + tt * 0.7 + r));
+      const xAt = (v, amp) => baseX + (Math.sin(v * Math.PI * 2 * wl - ph + off) * 0.75 + Math.sin(v * Math.PI * 2 * wl * 2.1 + ph * 0.5 + off * 1.7) * 0.25) * amp;
+      const ampAt = v => ew * 0.13 * ampk * (0.6 + 0.4 * Math.sin(v * Math.PI * 1.5 + tt * 0.7 + r));
       let ox = 0, oy = 0, olx = 0, orx = 0, oFace = 0;
       for (let j = 0; j <= seg; j++) {
-        const v = j / seg, y = h * v, taper = Math.sin(v * Math.PI), x = X(v), face = Math.cos(v * Math.PI * 3 + ph * 0.75 + r * 1.1);
-        const hw = ew * 0.045 * (0.12 + 0.88 * Math.abs(face)) * (0.3 + 0.7 * taper), lx = x - hw, rxp = x + hw;
+        const v = j / seg, y = h * v, taper = Math.pow(Math.sin(v * Math.PI), 0.5), x = xAt(v, ampAt(v));
+        const tw = v * Math.PI * 1.6 + ph * 0.5 + r * 1.1, face = Math.cos(tw), hw = ew * 0.075 * (0.1 + 0.9 * Math.abs(face)) * (0.35 + 0.65 * taper), lx = x - hw, rx = x + hw;
         if (j > 0) {
-          const fa = (face + oFace) * 0.5, cf = fa >= 0 ? col((((v * 0.6 + r * 0.3) % 1) + 1) % 1) : lighten(col((((v * 0.6 + r * 0.3 + 0.2) % 1) + 1) % 1), 0.1);
-          const fill = a * (fa >= 0 ? 0.4 : 0.2) * taper, edgeOn = 1 - Math.abs(fa);
-          fxFill(c, [[olx, oy], [orx, oy], [rxp, y], [lx, y]], cf, fill);
-          const ce = lighten(cf, 0.4 + 0.5 * edgeOn), ea = a * (0.45 + 0.5 * edgeOn) * taper;
-          fxLine(c, olx, oy, lx, y, lw, ce, ea); fxLine(c, orx, oy, rxp, y, lw, ce, ea);
-          fxLine(c, ox, oy, x, y, ew * 0.1, cf, a * 0.04 * taper * (1 + edgeOn));
+          const fa = (face + oFace) / 2, af = Math.abs(fa), baseC = col(((v * 0.5 + r * 0.3) % 1));
+          const cf = fa >= 0 ? baseC : lighten(col(((v * 0.5 + r * 0.3 + 0.15) % 1)), 0.25), shade = 0.3 + 0.7 * af, spec = Math.pow(Math.max(0, Math.sin(tw + 0.7)), 10);
+          const xm = (ox + x) / 2, wmid = (orx - olx + rx - lx) / 4, g = c.createLinearGradient(xm - wmid, 0, xm + wmid, 0), cm = lighten(cf, 0.25 * shade);
+          g.addColorStop(0, rgba(cf, a * 0.22 * shade * taper)); g.addColorStop(0.5, rgba(cm, a * 0.5 * shade * taper)); g.addColorStop(1, rgba(cf, a * 0.22 * shade * taper));
+          c.fillStyle = g; c.beginPath(); c.moveTo(olx, oy); c.lineTo(orx, oy); c.lineTo(rx, y); c.lineTo(lx, y); c.closePath(); c.fill();
+          if (spec > 0.02) fxLine(c, ox, oy, x, y, hw * 1.1, [255, 255, 255], a * 0.4 * spec * taper);
+          const ce = lighten(cf, 0.5);
+          fxLine(c, olx, oy, lx, y, lw * 0.8, ce, a * 0.5 * shade * taper); fxLine(c, orx, oy, rx, y, lw * 0.8, ce, a * 0.5 * shade * taper);
+          fxLine(c, ox, oy, x, y, ew * 0.12, cf, a * 0.03 * taper);
         }
-        ox = x; oy = y; olx = lx; orx = rxp; oFace = face;
+        ox = x; oy = y; olx = lx; orx = rx; oFace = face;
       }
       for (let i = 0; i < 6; i++) {
         const spd = 0.18 + 0.14 * hash(r * 7 + i, 255);
         for (let d = 3; d >= 0; d--) {
-          const vv = (((bd * spd + hash(r * 7 + i, 256) - d * 0.02) % 1) + 1) % 1, yy = h * vv, xx = X(vv), sc = lighten(col((((vv * 0.6 + r * 0.3) % 1) + 1) % 1), 0.55), sa = a * Math.sin(vv * Math.PI);
+          const vv = (((bd * spd + hash(r * 7 + i, 256) - d * 0.02) % 1) + 1) % 1, yy = h * vv, xx = xAt(vv, ampAt(vv));
+          const sc = lighten(col(((vv * 0.5 + r * 0.3) % 1)), 0.55), sa = a * Math.sin(vv * Math.PI);
           if (d === 0) fxSparkle(c, xx, yy, ew * (0.03 + 0.02 * hash(r * 7 + i, 257)), sc, sa, lw);
-          else discE(c, xx + d * ew * 0.015 * (hash(r * 7 + i, 258) - 0.3), yy - d * h * 0.004, lw * (1.2 - d * 0.2), sc, sa * (0.5 - d * 0.12));
+          else glow(c, xx + d * ew * 0.015 * (hash(r * 7 + i, 258) - 0.3), yy - d * h * 0.004, lw * (1.2 - d * 0.2) * 1.5, sc, sa * (0.5 - d * 0.12));
         }
       }
     }
