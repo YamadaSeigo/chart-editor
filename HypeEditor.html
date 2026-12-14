@@ -109,7 +109,7 @@ dialog td{white-space:normal;padding:2px 10px 2px 0}
 #stylebar{display:flex;align-items:stretch;gap:10px;padding:6px 14px 6px;background:var(--panel);border-top:1px solid var(--line)}
 #stylebar .sbh{flex:none;width:74px;font-size:12px;font-weight:600;line-height:1.35;color:var(--dim);display:flex;flex-direction:column;justify-content:center}
 #stylebar .sbh span{display:block;margin-top:4px;color:var(--text);font-weight:600}
-.spick{flex:1;min-width:0;display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:92px;gap:4px;overflow-x:auto;overflow-y:hidden;padding-bottom:7px;overscroll-behavior-x:contain;
+.spick{flex:1;min-width:0;display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-auto-columns:auto;gap:4px;overflow-x:auto;overflow-y:hidden;padding-bottom:7px;overscroll-behavior-x:contain;
   scrollbar-width:thin;scrollbar-color:#4a4a62 transparent;
   /* 左右にまだ演出があるときは端をうっすらぼかす（JS が .fl / .fr を付ける） */
   --fl:0px;--fr:0px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%)}
@@ -122,8 +122,11 @@ dialog td{white-space:normal;padding:2px 10px 2px 0}
 .spick::-webkit-scrollbar-thumb:hover{background-color:var(--accent);border-width:1px}
 .spick::-webkit-scrollbar-thumb:active{background-color:var(--accent);border-width:1px}
 .spick::-webkit-scrollbar-button{display:none;width:0;height:0}
-.spick button{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:3px;font-size:11px;min-height:0;white-space:nowrap;overflow:hidden}
+.spick button{width:92px;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:3px;font-size:11px;min-height:0;white-space:nowrap;overflow:hidden}
 .spick button span{overflow:hidden;text-overflow:ellipsis}
+.spick .sgrp{grid-row:1 / span 2;display:flex;align-items:center;justify-content:center;width:18px;border-left:2px solid #3e3e54;margin-left:4px;color:#9a9ab8;font-size:10px;writing-mode:vertical-rl;white-space:nowrap;overflow:hidden}
+.spick .sgrp:first-child{margin-left:0;border-left:0}
+.spick .sgap{visibility:hidden}
 .spick button.on{border-color:var(--accent);background:#40203a;box-shadow:0 0 0 1px var(--accent) inset}
 .spick canvas{width:100%;aspect-ratio:16/9;border-radius:4px;display:block}
 #pv{width:100%;aspect-ratio:16/9;display:block;border-radius:6px;border:1px solid var(--line)}
@@ -224,7 +227,7 @@ td select{min-height:24px;padding:1px 4px;font-size:12px}
 <div id="drop">ここにドロップ（音源 or .asset / .json）</div>
 <dialog id="helpDlg">
   <h2>HYPE Editor</h2>
-  <p>曲の盛り上がりの瞬間に、ゲーム画面の左右の端で出す演出（ペンライト・照明・衝撃波・花火・バー・波・ハート・稲妻・オーロラ・雷鳴・ストロボ・プリズム・光の羽・星空・ランタン・鼓動・スモーク・ペンライト（横振り）・魚・炎・爆発・火花・フラッシュ・鎖・花畑・噴水・衝撃・玉ボケ・拍手・雪・音符など 52 種類）を配置し、
+  <p>曲の盛り上がりの瞬間に、ゲーム画面の左右の端で出す演出（ペンライト・照明・衝撃波・花火・バー・波・ハート・稲妻・オーロラ・雷鳴・ストロボ・プリズム・光の羽・星空・ランタン・鼓動・スモーク・ペンライト（横振り）・魚・炎・爆発・火花・フラッシュ・鎖・花畑・噴水・衝撃・玉ボケ・拍手・雪・音符・指パッチンなど 53 種類）を配置し、
     Unity の <code>SideHypeChart</code>（<code>Assets/WorkSpace/Scripts/InGame/SyncShift/SideHypeChart.cs</code>）の .asset として保存します。
     難易度に関係なく1曲に1つで、SONG Editor（<code>SongData</code>）の「両端の演出」で選びます。<b>選んでいない曲では、ゲームは曲のあいだ両端に「バー」を出します。</b></p>
   <h4>タイムライン</h4>
@@ -341,7 +344,21 @@ const STYLES = [
   { key: 'Clap', jp: '拍手', icon: '👏', col: '#ffd0a0', burst: 3, every: 1, lead: 0.33, tip: 'ペンライトと同じく 横から 3組の手が出てきて、拍に合わせて パンッと手をたたく（ポップな線画の手）。溜め：手が少しずつ出てきて 拍ごとに 小さく たたく → ぐっと出して 拍の頭で みんなそろって 大きく パンッ（たたいた所から 衝撃の線と 小さな星）。消えるときは 手が横へ引っこむ' },
   { key: 'Snow', noFlash: true, jp: '雪', icon: '❄️', col: '#e0f0ff', burst: 4, every: 2, lead: 0, loopOne: true, tip: 'ふわふわの雪が しんしんと 降り続ける（手前の大きい粒ほど速く、ゆらゆら横にゆれる）。ところどころに 6本の枝の 氷の結晶が まじって ゆっくり回りながら落ち、拍の頭で きらっと光る。溜めて弾ける：雪が ちらほら降りはじめて だんだん増える → 風が吹いて 雪が内側へ舞い、端から 結晶が ぶわっと飛び出す' },
   { key: 'Notes', noFlash: true, jp: '音符', icon: '🎵', col: '#a0e0ff', burst: 3, every: 2, lead: 0, loopOne: true, tip: '溜めて弾ける：端で 音符たちが くるくる回りながら 真ん中へ集まり、芯が どんどん速く脈打つ → 音符が いっせいに ぽんっと弾け飛び、ふわっと浮いて消える（光の輪と 小さな星）。ずっと：端に ゆらめく 五線譜が流れ、その上を 音符が 上から下へ 流れてくる（拍の頭で ぽんっと はずむ）。ときどき 五線譜から離れて 内側へ ふわりと漂う' },
+  { key: 'Snap', jp: '指パッチン', icon: '🫰', col: '#ffd0a0', burst: 3, every: 1, lead: 0.33, tip: '拍手と同じく 横から 3つの手が出てきて、拍に合わせて パチンと指を鳴らす（ポップな線画の手）。中指を 親指に当てて構え → 拍の頭で 中指が 手のひらへ はじけ降りて 人さし指が ぴんと立つ（鳴らした所から 衝撃の線・きらめき・小さな星）。溜め：手が少しずつ出てきて 拍ごとに 小さく 鳴らす → ぐっと出して みんなそろって 大きく パチン。消えるときは 手が横へ引っこむ' },
 ];
+// 似たジャンルどうしを近くに並べる（一覧・選ぶ欄・数字キーの順番）。STYLES の並び（＝保存される番号）は変えない
+const STYLE_GROUPS = [
+  { name: 'ライブ（観客）', keys: ['Penlight', 'PenlightSway', 'Clap', 'Snap'] },
+  { name: 'ライブ（照明・煙）', keys: ['StageBeams', 'Spotlight', 'Lasers', 'Strobe', 'Flash', 'Haze', 'LowFog'] },
+  { name: '衝撃・電気', keys: ['Shockwave', 'Impact', 'Explosion', 'Lightning', 'Thunder', 'Plasma', 'SpeedLines', 'Glitch', 'Chain'] },
+  { name: '火', keys: ['Blaze', 'FireSparks', 'Fireworks'] },
+  { name: 'お祝い・ポップ', keys: ['Confetti', 'Sparkles', 'Stars', 'Hearts', 'Bubbles', 'Bounce', 'Notes'] },
+  { name: 'リズム', keys: ['Bars', 'Wave', 'Ripples', 'Heartbeat'] },
+  { name: '幻想', keys: ['Prism', 'Stardust', 'Wings', 'Halo', 'Aurora', 'Ribbons', 'Spiral', 'Meteors'] },
+  { name: '夜・バラード', keys: ['Starry', 'Fireflies', 'Lanterns', 'Reflection', 'Sway', 'Bokeh'] },
+  { name: '自然', keys: ['Petals', 'Flowers', 'Snow', 'Fish', 'Fountain'] }
+].map(g => ({ name: g.name, ids: g.keys.map(k => STYLES.findIndex(s => s.key === k)) }));
+const STYLE_ORDER = STYLE_GROUPS.flatMap(g => g.ids);
 const PALETTES = [
   { jp: '曲の色', css: 'linear-gradient(90deg,#888,#ccc)' }, { jp: '虹色', css: 'linear-gradient(90deg,#f55,#fd5,#5f8,#5af,#c6f)' },
   { jp: 'ピンク・水色', css: 'linear-gradient(90deg,#ff5ad9,#4df2ff)' }, { jp: '暖色', css: 'linear-gradient(90deg,#ff8c26,#ffd94d,#ff5980)' },
@@ -1454,6 +1471,12 @@ function noteE(c, x, y, s, type, rot, col, a, lw) {
   if (type === 1) { const fx = [0.88, 1.5, 1.95, 1.75], fy = [-3.4, -2.85, -2.15, -1.5]; for (let j = 0; j < 3; j++) { const p0 = W(s * fx[j], s * fy[j]), p1 = W(s * fx[j + 1], s * fy[j + 1]); fxLine(c, p0[0], p0[1], p1[0], p1[1], lw * (1.6 - 0.3 * j), hi, a); } }
   else if (type === 2) for (let j = 0; j < 2; j++) { const d = s * 0.5 * j, p0 = W(s * 0.88, -s * 3.4 + d), p1 = W(s * 3.28, -s * 3.85 + d); fxLine(c, p0[0], p0[1], p1[0], p1[1], lw * 2.4, hi, a); }
 }
+/** カプセル（両はしが丸い棒）：塗り ＋ ふち（SideHypeGraphic.CapsuleE） */
+function capsuleE(c, x0, y0, x1, y1, r, col, fillA, lineA, lw) {
+  const an = Math.atan2(y1 - y0, x1 - x0), A1 = [], A2 = [];
+  for (let j = 0; j < 7; j++) { const t = an - Math.PI * 0.5 + Math.PI * j / 6; A1.push([x1 + Math.cos(t) * r, y1 + Math.sin(t) * r]); A2.push([x0 - Math.cos(t) * r, y0 - Math.sin(t) * r]); }
+  const pts = A1.concat(A2); fxFill(c, pts, col, fillA); fxPoly(c, pts, lw, col, lineA, true);
+}
 /** 十字のきらめき（SideHypeGraphic.Sparkle） */
 function fxSparkle(c, x, y, r, col, a, w) {
   if (a <= 0.004) return;
@@ -1915,6 +1938,41 @@ const FX = {
     for (let j = 0; j < 6; j++) {
       const q = sd * 13 + j, an = (hash(q, 547) - 0.5) * 3, d = ew * (0.3 + 0.7 * hash(q, 548)) * easeOut(k * 2);
       popStar(c, cx + Math.cos(an) * d, cy + Math.sin(an) * d * 1.5, ew * 0.022, k * 4 + j, col(hash(q, 549)), A * f, lw * 0.7);
+    }
+  },
+  Snap(c, e) { // 指パッチン：拍手と同じく横から3つの手が出てきて、拍に合わせてパチンと指を鳴らす（中指を親指に当てて構え → 中指が手のひらへはじけ降りて人さし指が立つ）
+    const { ew, h, P, k, f, A, col } = e, burst = k >= 0;
+    let reach, a, pulse;
+    if (!burst) { reach = P; a = A * (0.3 + 0.6 * P); pulse = 0; }
+    else if (e.loop) { reach = 1; a = A * (0.75 + 0.25 * f); pulse = Math.exp(-Math.max(0, e.t || 0) * 5); }
+    else { const o = 1 - f; reach = 1 - o * o; a = A * Math.pow(f, 0.6); pulse = Math.exp(-k * 4); }
+    if (a <= 0.004) return;
+    const line = Math.max(1.2, ew * 0.011), u = ew * 0.3, lerp = (p, q, t) => p + (q - p) * t;
+    for (let i = 0; i < 3; i++) {
+      const bt = (e.beat || 0) - 0.04 * i, frac = bt - Math.floor(bt);
+      const sp = frac < 0.06 ? frac / 0.06 : frac < 0.5 ? 1 : frac < 0.8 ? 1 - smooth01((frac - 0.5) / 0.3) : 0, press = frac > 0.8 ? (frac - 0.8) / 0.2 : 0;
+      const fx = ew * (0.2 + 0.04 * hash(i, 2)) - ew * 0.7 * (1 - reach) + (burst ? ew * 0.03 * pulse : 0), fy = h * (0.36 + 0.22 * i) + (hash(i, 4) - 0.5) * h * 0.04;
+      const rot = 0.35 + 0.14 * Math.exp(-frac * 8) - 0.04 * press, cr = Math.cos(rot), sr = Math.sin(rot);
+      const W = (lx, ly) => [fx + (lx * cr - ly * sr) * u, fy + (lx * sr + ly * cr) * u];
+      const cc = col(i * 0.37), pale = mix(cc, [255, 255, 255], 0.75), fa = a * 0.2, la = a * 0.85;
+      const cap = (p0, p1, r, l2 = 1) => capsuleE(c, p0[0], p0[1], p1[0], p1[1], u * r, pale, fa, la * l2, line * (l2 < 1 ? 0.8 : 1));
+      const s0 = W(-0.2, 0.25), s1 = W(0.2, 0.25), q0 = [-ew * 0.5, s0[1] + h * 0.05], q3 = [-ew * 0.5, s1[1] + h * 0.09];
+      fxFill(c, [q0, s0, s1, q3], pale, a * 0.07); fxLine(c, q0[0], q0[1], s0[0], s0[1], line, pale, a * 0.3); fxLine(c, q3[0], q3[1], s1[0], s1[1], line, pale, a * 0.3);
+      const b0 = W(-0.22, 0.18), b1 = W(0.22, 0.18); fxLine(c, b0[0], b0[1], b1[0], b1[1], u * 0.09, cc, a * 0.5);
+      cap(W(0, -0.1), W(0, -0.42), 0.27); cap(W(-0.2, -0.6), W(-0.04, -0.44), 0.075, 0.8);
+      const th = 0.04 * press; cap(W(0.2, -0.3), W(0.36 + th, -0.78 - th), 0.085);
+      const i1 = W(lerp(0, 0.04, sp), lerp(-0.9, -1.02, sp)), i2 = W(lerp(0.14, 0.17, sp), lerp(-0.94, -1.3, sp));
+      cap(W(-0.12, -0.6), i1, 0.075); cap(i1, i2, 0.07);
+      const m1 = W(lerp(0.1, 0.24, sp), lerp(-0.94, -0.58, sp)), m2 = W(lerp(0.31 + th, 0.16, sp), lerp(-0.86 - th, -0.3, sp));
+      cap(W(0.02, -0.62), m1, 0.08); cap(m1, m2, 0.075);
+      const cl = Math.exp(-frac * 10) * (burst ? (e.loop ? 1 : 0.5 + 0.5 * f) : 0.45 * P);
+      if (cl > 0.01) {
+        const [cx, cy] = W(0.4, -0.86), hi = mix(cc, [255, 255, 255], 0.5);
+        glow(c, cx, cy, ew * 0.09 * (0.6 + 0.4 * cl), cc, a * cl * 0.6);
+        for (let j = 0; j < 6; j++) { const an = -1.9 + 2.4 * j / 5 + rot, r0 = u * (0.12 + 0.2 * (1 - cl)), r1 = r0 + u * (0.18 + 0.1 * hash(i * 7 + j, 550)); fxLine(c, cx + Math.cos(an) * r0, cy + Math.sin(an) * r0, cx + Math.cos(an) * r1, cy + Math.sin(an) * r1, line * 1.2, hi, a * cl); }
+        fxSparkle(c, cx, cy, u * 0.18 * (0.5 + 0.5 * cl), [255, 255, 255], a * cl, line * 0.7);
+        if (burst) for (let j = 0; j < 3; j++) { const an = -1.5 + 0.8 * j + rot + (hash(i * 3 + j, 551) - 0.5) * 0.4, d = u * (0.3 + 0.8 * (1 - cl)); popStar(c, cx + Math.cos(an) * d, cy + Math.sin(an) * d, ew * 0.022, j * 0.7, col(i * 0.37 + j * 0.2), a * cl, line * 0.6); }
+      }
     }
   },
   Penlight(c, e) { // 横から手が出てきて、ペンライトを握って振る（SideHypeGraphic.Penlight と同じ）
@@ -3013,8 +3071,12 @@ function defCue() {
 }
 function renderStylePick() {
   const cur = STYLES[S.defStyle]; $('#defStyleName').textContent = cur ? `${cur.icon} ${cur.jp}` : '';
-  $('#stylePick').innerHTML = STYLES.map((s, i) => `<button data-style="${i}" class="${i === S.defStyle ? 'on' : ''}" title="${esc(s.tip)}${i < 9 ? `（キー ${i + 1} で再生位置に追加）` : ''}">
-    <canvas data-style="${i}"></canvas><span><b style="color:${s.col}">${s.icon}</b> ${esc(s.jp)}</span></button>`).join('');
+  let pos = 0;
+  $('#stylePick').innerHTML = STYLE_GROUPS.map(g => `<div class="sgrp" title="${esc(g.name)}"><span>${esc(g.name)}</span></div>` + g.ids.map(i => {
+    const s = STYLES[i], n = pos++;
+    return `<button data-style="${i}" class="${i === S.defStyle ? 'on' : ''}" title="${esc(s.tip)}${n < 9 ? `（キー ${n + 1} で再生位置に追加）` : ''}">
+    <canvas data-style="${i}"></canvas><span><b style="color:${s.col}">${s.icon}</b> ${esc(s.jp)}</span></button>`;
+  }).join('') + (g.ids.length % 2 ? '<div class="sgap"></div>' : '')).join('');
 }
 $('#stylePick').addEventListener('click', e => {
   const b = e.target.closest('button[data-style]'); if (!b) return;
@@ -3164,7 +3226,7 @@ function refreshInspector() {
     ${kind !== 0 ? num('fadeIn', '入りフェード（拍）', '拍に合わせてずっと：始まってから何拍かけて濃くなるか。0 ならすぐ') : ''}
     ${kind !== 0 ? num('fadeOut', '終わりフェード（拍）', '拍に合わせてずっと：消え終わる何拍前から薄くしていくか。0 なら最後の回が消えるまでそのまま') : ''}
     ${num('linger', '残る（拍）', '弾けてから消え終わるまでの拍数。空（0）なら標準。弾けた直後の動きはそのままで、その後の残り方が伸び縮みする', one ? `標準 ${r3(lingerOf({ ...one, linger: 0 }))}` : '標準')}
-    <span>演出</span><select data-i="style">${st == null ? '<option value="" selected>ばらばら</option>' : ''}${opts(STYLES, st)}</select>
+    <span>演出</span><select data-i="style">${st == null ? '<option value="" selected>ばらばら</option>' : ''}${STYLE_GROUPS.map(g => `<optgroup label="${esc(g.name)}">${g.ids.map(i => `<option value="${i}"${i === st ? ' selected' : ''}>${esc(`${STYLES[i].icon} ${STYLES[i].jp}`)}</option>`).join('')}</optgroup>`).join('')}</select>
     <span>色</span><select data-i="palette">${common(sel, 'palette') == null ? '<option value="" selected>ばらばら</option>' : ''}${opts(PALETTES, common(sel, 'palette'))}</select>
     ${common(sel, 'palette') === 6 ? `<span>決めた色</span>${colorSlots(sel[0].colors, 'c')}` : ''}
     <span>色の流れ</span><span class="rng"><input type="range" min="0" max="8" step="0.25" data-i="colorFlow" value="${common(sel, 'colorFlow') ?? 0}" title="曲の拍に合わせて色が移り変わる速さ（1 小節で何色ぶん進むか）。0 なら変わらない"><b>${flowLabel(common(sel, 'colorFlow'))}</b></span>
@@ -3375,7 +3437,7 @@ document.addEventListener('keydown', e => {
   else if (ctrl && (k === 'd' || k === 'D')) { e.preventDefault(); duplicateSel(); }
   else if (ctrl) return;
   else if (k === ' ') { e.preventDefault(); togglePlay(); }
-  else if (/^[1-9]$/.test(k) && +k <= STYLES.length) { const st = +k - 1; addCue(snapB(bOfT(curTime())), st, `${STYLES[st].jp} を追加しました`); }
+  else if (/^[1-9]$/.test(k) && +k <= STYLE_ORDER.length) { const st = STYLE_ORDER[+k - 1]; addCue(snapB(bOfT(curTime())), st, `${STYLES[st].jp} を追加しました`); }
   else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); removeItems([...S.sel]); }
   else if (k === 'ArrowLeft') { e.preventDefault(); nudge(-1); }
   else if (k === 'ArrowRight') { e.preventDefault(); nudge(1); }
