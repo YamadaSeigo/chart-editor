@@ -129,6 +129,8 @@ dialog td{white-space:normal;padding:2px 10px 2px 0}
 .spick .sgap{visibility:hidden}
 .spick button.on{border-color:var(--accent);background:#40203a;box-shadow:0 0 0 1px var(--accent) inset}
 .spick canvas{width:100%;aspect-ratio:16/9;border-radius:4px;display:block}
+.lanetog{float:right;font-size:11px;padding:1px 8px;min-height:0;opacity:.7}
+.lanetog.on{opacity:1;border-color:var(--accent);background:#40203a}
 #pv{width:100%;aspect-ratio:16/9;display:block;border-radius:6px;border:1px solid var(--line)}
 .chip{display:inline-flex;align-items:center;gap:5px}
 .chip i{width:9px;height:9px;border-radius:2px;display:inline-block}
@@ -196,7 +198,7 @@ td select{min-height:24px;padding:1px 4px;font-size:12px}
     </div>
     <aside>
       <section id="pvSec">
-        <h3>演出のイメージ <span class="cnt">（ゲーム画面の左右の端）</span></h3>
+        <h3>演出のイメージ <span class="cnt">（ゲーム画面 16:9）</span><button id="laneTog" class="lanetog" title="パンチのレーンを ゲームと同じ大きさ・位置に重ねて表示（未来の画面の見た目。「現在だけ」の演出は現在の画面の見た目）">レーン</button></h3>
         <canvas id="pv"></canvas>
         <div class="hint" id="pvCap" style="margin-top:6px;min-height:16px"></div>
       </section>
@@ -2981,6 +2983,31 @@ function standardTime(t, std, linger) {
   return t <= keep ? t : keep + (t - keep) * (std - keep) / Math.max(0.01, linger - keep);
 }
 /** 1つの小さな画面に演出を描く。layers = [{ style, palette, intensity（色の濃さ）, size / sizeY（横・縦の大きさ）, side, t（弾けてからの拍）, charge }] */
+/**
+ * パンチのレーン（ゲームと同じ大きさ・位置）。PowerCamera（透視・縦の画角 50°・z=-8・高さ 0.3）から見た
+ * PowerNotesDrawer のレーン（中心 x=±3.6・的 y=-1.8・ノーツの半径 0.6）を 画面の割合にしたもの。
+ * 横は 幅、縦と太さは 高さに対する割合（16:9 のとき 横 1 = 縦 9/16）
+ */
+const LANE_VIEW = {
+  x: 0.22859, targetY: 0.78147, ringR: 0.08042, // 左レーンの中心（右は 1-x）・的の中心（上から）・的の丸の半径（高さに対して）
+  future: { half: 0.12445, bottom: 0.90942 },  // 未来の画面のレーン画像：見えている幅の半分（高さに対して）・下の端（上から）
+  present: { half: 0.10625, bottom: 0.88654 },  // 現在の画面のレーン画像
+};
+let showLanes = localStorage.getItem('hypeLanes') === '1';
+function drawLanes(c, w, h, skin) {
+  const L = LANE_VIEW, sk = LANE_VIEW[skin] || L.future;
+  c.save(); c.globalCompositeOperation = 'source-over';
+  [[L.x, [255, 77, 64]], [1 - L.x, [64, 140, 255]]].forEach(([u, col]) => {
+    const cx = w * u, hw = h * sk.half, ty = h * L.targetY, by = h * sk.bottom, rb = Math.min(hw, by - ty);
+    // 帯（上は画面の外まで）。下は的のまわりを丸く閉じる
+    c.beginPath(); c.moveTo(cx - hw, -2); c.lineTo(cx - hw, by - rb); c.arcTo(cx - hw, by, cx, by, rb); c.arcTo(cx + hw, by, cx + hw, by - rb, rb); c.lineTo(cx + hw, -2);
+    c.fillStyle = rgba(col, 0.1); c.fill(); c.strokeStyle = rgba(col, 0.55); c.lineWidth = 1.2; c.stroke();
+    // 的（判定の位置）
+    c.beginPath(); c.arc(cx, ty, h * L.ringR, 0, Math.PI * 2); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.6; c.stroke();
+    c.beginPath(); c.moveTo(cx - hw, ty); c.lineTo(cx + hw, ty); c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 1; c.stroke();
+  });
+  c.restore();
+}
 function drawHypeScreen(c, w, h, layers, opts = {}) {
   c.clearRect(0, 0, w, h);
   // ゲーム画面の代わり（暗い背景と、まん中にうっすらノーツの通り道）
@@ -3022,6 +3049,7 @@ function drawHypeScreen(c, w, h, layers, opts = {}) {
     }
   }
   c.restore();
+  if (opts.lanes) drawLanes(c, w, h, opts.laneSkin);
 }
 function fitCanvas(cv) {
   const d = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
@@ -3037,7 +3065,9 @@ function drawPreviews(t) {
   // 大きいプレビュー：再生中は再生位置で出ている演出だけ（なければ何も出さない。ゲームと同じ）。
   // 止まっているときは選んでいる演出をくり返し見せる（右のパネルで大きさ・濃さを変えながら見られる）。
   // タイムラインで何も選んでいなければ、下の欄で選んでいる演出（クリックで置く演出の設定のまま）をくり返す
-  const pv = fitCanvas($('#pv'));
+  const pvEl = $('#pv'), pvH = Math.round(pvEl.clientWidth * 9 / 16) + 'px';
+  if (pvEl.style.height !== pvH) pvEl.style.height = pvH; // ゲーム画面と同じ 16:9
+  const pv = fitCanvas(pvEl);
   if (pv) {
     const b = bOfT(t), picked = S.playing ? null : selected()[0], sel = picked || (S.playing ? null : defCue());
     let layers, cap;
@@ -3052,7 +3082,7 @@ function drawPreviews(t) {
       layers = here.flatMap(cue => cueLayers(cue, b));
       cap = here.length ? `再生位置：${here.map(cue => STYLES[cue.style].jp).join('＋')}` : S.playing ? '再生位置に演出はありません' : '再生位置に演出はありません（止まっているときは、演出を選ぶとここで見られます）';
     }
-    drawHypeScreen(pv.c, pv.w, pv.h, layers);
+    drawHypeScreen(pv.c, pv.w, pv.h, layers, { lanes: showLanes, laneSkin: sel && sel.screen === 1 ? 'present' : 'future' });
     if (cap !== pvCapText) { pvCapText = cap; $('#pvCap').textContent = cap; }
   }
   // 演出を選ぶボタンの小さなプレビュー（溜め2拍 → 弾ける のくり返し）
@@ -3172,6 +3202,10 @@ function pasteLook() {
   commit(`${sel.length} 個に見た目（演出・色・大きさなど）を貼り付けました`);
 }
 const CLIP_ACTS = { copy: () => copySel(false), cut: () => copySel(true), paste: pasteClip, dup: duplicateSel, look: pasteLook };
+// パンチのレーンの表示を切り替える（次に開いたときも同じ）
+const syncLaneTog = () => $('#laneTog').classList.toggle('on', showLanes);
+$('#laneTog').addEventListener('click', () => { showLanes = !showLanes; localStorage.setItem('hypeLanes', showLanes ? '1' : '0'); syncLaneTog(); });
+syncLaneTog();
 $('#clipRow').addEventListener('click', e => { const b = e.target.closest('button[data-clip]'); if (b && !b.disabled) CLIP_ACTS[b.dataset.clip](); });
 function refreshClipRow() {
   const has = S.sel.size > 0, cl = !!(clip && clip.length);
