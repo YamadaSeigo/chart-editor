@@ -229,7 +229,7 @@ td select{min-height:24px;padding:1px 4px;font-size:12px}
 <div id="drop">ここにドロップ（音源 or .asset / .json）</div>
 <dialog id="helpDlg">
   <h2>HYPE Editor</h2>
-  <p>曲の盛り上がりの瞬間に、ゲーム画面の左右の端で出す演出（ペンライト・照明・衝撃波・花火・バー・波・ハート・稲妻・オーロラ・雷鳴・ストロボ・プリズム・光の羽・星空・ランタン・鼓動・スモーク・ペンライト（横振り）・魚・炎・爆発・火花・フラッシュ・鎖・花畑・噴水・衝撃・玉ボケ・拍手・雪・音符・指パッチンなど 53 種類）を配置し、
+  <p>曲の盛り上がりの瞬間に、ゲーム画面の左右の端で出す演出（ペンライト・照明・衝撃波・花火・バー・波・ハート・稲妻・オーロラ・雷鳴・ストロボ・プリズム・光の羽・星空・ランタン・鼓動・スモーク・ペンライト（横振り）・魚・炎・爆発・火花・フラッシュ・鎖・花畑・噴水・衝撃・玉ボケ・拍手・雪・音符・指パッチン・銀テープなど 54 種類）を配置し、
     Unity の <code>SideHypeChart</code>（<code>Assets/WorkSpace/Scripts/InGame/SyncShift/SideHypeChart.cs</code>）の .asset として保存します。
     難易度に関係なく1曲に1つで、SONG Editor（<code>SongData</code>）の「両端の演出」で選びます。<b>選んでいない曲では、ゲームは曲のあいだ両端に「バー」を出します。</b></p>
   <h4>タイムライン</h4>
@@ -347,6 +347,7 @@ const STYLES = [
   { key: 'Snow', noFlash: true, jp: '雪', icon: '❄️', col: '#e0f0ff', burst: 4, every: 2, lead: 0, loopOne: true, tip: 'ふわふわの雪が しんしんと 降り続ける（手前の大きい粒ほど速く、ゆらゆら横にゆれる）。ところどころに 6本の枝の 氷の結晶が まじって ゆっくり回りながら落ち、拍の頭で きらっと光る。溜めて弾ける：雪が ちらほら降りはじめて だんだん増える → 風が吹いて 雪が内側へ舞い、端から 結晶が ぶわっと飛び出す' },
   { key: 'Notes', noFlash: true, jp: '音符', icon: '🎵', col: '#a0e0ff', burst: 3, every: 2, lead: 0, loopOne: true, tip: '溜めて弾ける：端で 音符たちが くるくる回りながら 真ん中へ集まり、芯が どんどん速く脈打つ → 音符が いっせいに ぽんっと弾け飛び、ふわっと浮いて消える（光の輪と 小さな星）。ずっと：端に ゆらめく 五線譜が流れ、その上を 音符が 上から下へ 流れてくる（拍の頭で ぽんっと はずむ）。ときどき 五線譜から離れて 内側へ ふわりと漂う' },
   { key: 'Snap', jp: '指パッチン', icon: '🫰', col: '#ffd0a0', burst: 3, every: 1, lead: 0.33, tip: '拍手と同じく 横から 3つの手が出てきて、拍に合わせて パチンと指を鳴らす（ポップな線画の手）。中指を 親指に当てて構え → 拍の頭で 中指が 手のひらへ はじけ降りて 人さし指が ぴんと立つ（鳴らした所から 衝撃の線・きらめき・小さな星）。溜め：手が少しずつ出てきて 拍ごとに 小さく 鳴らす → ぐっと出して みんなそろって 大きく パチン。消えるときは 手が横へ引っこむ' },
+  { key: 'SilverTape', bottom: true, jp: '銀テープ', icon: '🎗️', col: '#dfe6f0', burst: 6, every: 4, lead: 0.15, tip: 'ライブの銀テープ。紙吹雪と同じく 溜め：角に光が集まる → ポンと打ち上がり、長い帯が尾を引いて高く飛ぶ → 減速すると下へ垂れて ゆらゆら波打ちながら ゆっくり落ちる。ねじれた帯の 正面を向いた所が きらっと光る（4本に1本は色つき）' },
 ];
 // 似たジャンルどうしを近くに並べる（一覧・選ぶ欄・数字キーの順番）。STYLES の並び（＝保存される番号）は変えない
 const STYLE_GROUPS = [
@@ -354,7 +355,7 @@ const STYLE_GROUPS = [
   { name: 'ライブ（照明・煙）', keys: ['StageBeams', 'Spotlight', 'Lasers', 'Strobe', 'Flash', 'Haze', 'LowFog'] },
   { name: '衝撃・電気', keys: ['Shockwave', 'Impact', 'Explosion', 'Lightning', 'Thunder', 'Plasma', 'SpeedLines', 'Glitch', 'Chain'] },
   { name: '火', keys: ['Blaze', 'FireSparks', 'Fireworks'] },
-  { name: 'お祝い・ポップ', keys: ['Confetti', 'Sparkles', 'Stars', 'Hearts', 'Bubbles', 'Bounce', 'Notes'] },
+  { name: 'お祝い・ポップ', keys: ['Confetti', 'SilverTape', 'Sparkles', 'Stars', 'Hearts', 'Bubbles', 'Bounce', 'Notes'] },
   { name: 'リズム', keys: ['Bars', 'Wave', 'Ripples', 'Heartbeat'] },
   { name: '幻想', keys: ['Prism', 'Stardust', 'Wings', 'Halo', 'Aurora', 'Ribbons', 'Spiral', 'Meteors'] },
   { name: '夜・バラード', keys: ['Starry', 'Fireflies', 'Lanterns', 'Reflection', 'Sway', 'Bokeh'] },
@@ -2147,6 +2148,44 @@ const FX = {
       const cc = col(j * 0.29), face = flip > 0 ? cc.map(v => v + (255 - v) * 0.15) : cc.map(v => v * 0.6), aa = A * f * (flip > 0 ? 1 : 0.7);
       fxRect(c, x, y, hw * (0.12 + 0.88 * Math.abs(flip)), hh, rot, face, aa);
       if (flip > 0.95) glow(c, x, y, s * 1.6, cc, aa * 0.25);
+    }
+  },
+  SilverTape(c, e) { // 銀テープ：紙吹雪と同じく下の角から打ち上がり、長い帯が尾を引いて飛んで 減速すると垂れて ゆらゆら落ちる。ねじれた帯がきらっと光る（SideHypeGraphic.SilverTape と同じ）
+    const { ew, h, P, k, f, A, col } = e, silver = [204, 212, 224], drag = 2.2, grav = 0.18;
+    if (k < 0) {
+      glow(c, 0, h, ew * (0.3 + P), mix(silver, col(0), 0.3), A * 0.6 * P);
+      if (P > 0.6) fxSparkle(c, ew * 0.05, h - ew * 0.05, ew * 0.08 * P, [255, 255, 255], A * (P - 0.6) * 2, Math.max(1, ew * 0.008));
+      return;
+    }
+    glow(c, 0, h, ew * 1.3 * Math.exp(-k * 3), mix(silver, col(0), 0.3), A * 0.7);
+    const head = (t, th, v, j) => {
+      t = Math.max(0, t); const q = (1 - Math.exp(-drag * t)) / drag, up = h * (Math.sin(th) * v * q - grav / drag * (t - q));
+      const sway = ew * 0.12 * clamp(t * 0.5, 0, 1) * Math.sin(t * (1.3 + 1.2 * hash(j, 708)) + 6.28 * hash(j, 709));
+      return [ew * 0.04 + ew * 1.15 * Math.cos(th) * v * q + sway, h - up];
+    };
+    const n = 20, seg = 12, aa = A * f * 0.9;
+    for (let j = 0; j < n; j++) {
+      const t = k - hash(j, 707) * 0.1; if (t < 0) continue;
+      const th = 0.75 + 0.75 * hash(j, 700), v = 1.7 + 1.1 * hash(j, 701), ph = 6.28 * hash(j, 702);
+      const len = h * (0.16 + 0.12 * hash(j, 703)), tw = ew * (0.032 + 0.016 * hash(j, 704));
+      const vs = Math.sin(th) * v, eA = (grav / drag) / (vs + grav / drag), tA = -Math.log(eA) / drag, b = smooth01(t / (tA * 1.2));
+      const [hx, hy] = head(t, th, v, j); if (hy - len > h * 1.05) continue;
+      const tint = j % 4 === 3 ? mix(col(j * 0.31), [255, 255, 255], 0.25) : mix(silver, col(j * 0.31), 0.12);
+      const spin = 5 + 4 * hash(j, 705), twist = 4 + 4 * hash(j, 706), X = [], Y = [], W = [], B = [];
+      let best = 0, bx = 0, by = 0;
+      for (let i = 0; i <= seg; i++) {
+        const s = i / seg, [ax, ay] = head(t - s * 0.1, th, v, j), wav = ew * 0.13 * s * b * Math.sin(s * 4.5 - t * 2.6 + ph);
+        X.push(ax + (hx + wav - ax) * b); Y.push(ay + (hy + len * s - ay) * b);
+        const ct = Math.abs(Math.cos(s * twist - t * spin + ph)); W.push(tw * (0.12 + 0.88 * ct)); B.push(ct);
+        if (ct > best) { best = ct; bx = X[i]; by = Y[i]; }
+      }
+      for (let i = 0; i < seg; i++) {
+        const dx = X[i + 1] - X[i], dy = Y[i + 1] - Y[i], dl = Math.max(0.001, Math.hypot(dx, dy)), nx = -dy / dl, ny = dx / dl, w0 = W[i] / 2, w1 = W[i + 1] / 2;
+        const br = 0.4 + 0.85 * (B[i] + B[i + 1]) * (B[i] + B[i + 1]) / 4, cc = tint.map(v => Math.min(255, v * br));
+        fxFill(c, [[X[i] - nx * w0, Y[i] - ny * w0], [X[i] + nx * w0, Y[i] + ny * w0], [X[i + 1] + nx * w1, Y[i + 1] + ny * w1], [X[i + 1] - nx * w1, Y[i + 1] - ny * w1]], cc, aa);
+      }
+      const gl = Math.pow(best, 40) * (0.5 + 0.5 * Math.sin(t * 9 + ph * 3));
+      if (gl > 0.05) { glow(c, bx, by, ew * 0.05, tint, aa * gl * 0.5); if (gl > 0.6) fxSparkle(c, bx, by, ew * 0.05 * gl, [255, 255, 255], aa * gl, Math.max(1, ew * 0.006)); }
     }
   },
   // バー・波（SideHypeGraphic.Bars / Wave と同じ）。音の帯の強さは hypeBands()
