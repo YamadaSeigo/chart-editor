@@ -347,7 +347,7 @@ const STYLES = [
   { key: 'Snow', noFlash: true, jp: '雪', icon: '❄️', col: '#e0f0ff', burst: 4, every: 2, lead: 0, loopOne: true, tip: 'ふわふわの雪が しんしんと 降り続ける（手前の大きい粒ほど速く、ゆらゆら横にゆれる）。ところどころに 6本の枝の 氷の結晶が まじって ゆっくり回りながら落ち、拍の頭で きらっと光る。溜めて弾ける：雪が ちらほら降りはじめて だんだん増える → 風が吹いて 雪が内側へ舞い、端から 結晶が ぶわっと飛び出す' },
   { key: 'Notes', noFlash: true, jp: '音符', icon: '🎵', col: '#a0e0ff', burst: 3, every: 2, lead: 0, loopOne: true, tip: '溜めて弾ける：端で 音符たちが くるくる回りながら 真ん中へ集まり、芯が どんどん速く脈打つ → 音符が いっせいに ぽんっと弾け飛び、ふわっと浮いて消える（光の輪と 小さな星）。ずっと：端に ゆらめく 五線譜が流れ、その上を 音符が 上から下へ 流れてくる（拍の頭で ぽんっと はずむ）。ときどき 五線譜から離れて 内側へ ふわりと漂う' },
   { key: 'Snap', jp: '指パッチン', icon: '🫰', col: '#ffd0a0', burst: 3, every: 1, lead: 0.33, tip: '拍手と同じく 横から 3つの手が出てきて、拍に合わせて パチンと指を鳴らす（ポップな線画の手）。中指を 親指に当てて構え → 拍の頭で 中指が 手のひらへ はじけ降りて 人さし指が ぴんと立つ（鳴らした所から 衝撃の線・きらめき・小さな星）。溜め：手が少しずつ出てきて 拍ごとに 小さく 鳴らす → ぐっと出して みんなそろって 大きく パチン。消えるときは 手が横へ引っこむ' },
-  { key: 'SilverTape', bottom: true, jp: '銀テープ', icon: '🎗️', col: '#dfe6f0', burst: 6, every: 4, lead: 0.15, tip: 'ライブの銀テープ。紙吹雪と同じく 溜め：角に光が集まる → ポンと打ち上がり、長い帯が尾を引いて高く飛ぶ → 減速すると下へ垂れて ゆらゆら波打ちながら ゆっくり落ちる。ねじれた帯の 正面を向いた所が きらっと光る（4本に1本は色つき）' },
+  { key: 'SilverTape', bottom: true, jp: '銀テープ', icon: '🎗️', col: '#dfe6f0', burst: 6, every: 4, lead: 0.15, tip: 'ライブの銀テープ。紙吹雪と同じく 溜め：角に光が集まる → ひと束になって ポンと打ち上がり、束のまま 同じ道を流れるように高く飛ぶ → 減速すると 束がほどけて、1本ずつ 向きを変えて くるくる回りながら 曲がったり S字やくるんと丸まったりして ひらひら ゆっくり舞い落ちる（落ちる速さも ばらばら）。ねじれた帯の 正面を向いた所が きらっと光る（4本に1本は色つき）' },
 ];
 // 似たジャンルどうしを近くに並べる（一覧・選ぶ欄・数字キーの順番）。STYLES の並び（＝保存される番号）は変えない
 const STYLE_GROUPS = [
@@ -2150,32 +2150,51 @@ const FX = {
       if (flip > 0.95) glow(c, x, y, s * 1.6, cc, aa * 0.25);
     }
   },
-  SilverTape(c, e) { // 銀テープ：紙吹雪と同じく下の角から打ち上がり、長い帯が尾を引いて飛んで 減速すると垂れて ゆらゆら落ちる。ねじれた帯がきらっと光る（SideHypeGraphic.SilverTape と同じ）
-    const { ew, h, P, k, f, A, col } = e, silver = [204, 212, 224], drag = 2.2, grav = 0.18;
+  SilverTape(c, e) { // 銀テープ：紙吹雪と同じく下の角から ひと束で打ち上がり、減速すると束がほどけて 1本ずつ向きを変えて回りながら 曲がって ひらひら舞い落ちる。ねじれた帯がきらっと光る（SideHypeGraphic.SilverTape と同じ）
+    const { ew, h, P, k, f, A, col } = e, silver = [204, 212, 224], drag = 2.2;
     if (k < 0) {
       glow(c, 0, h, ew * (0.3 + P), mix(silver, col(0), 0.3), A * 0.6 * P);
       if (P > 0.6) fxSparkle(c, ew * 0.05, h - ew * 0.05, ew * 0.08 * P, [255, 255, 255], A * (P - 0.6) * 2, Math.max(1, ew * 0.008));
       return;
     }
     glow(c, 0, h, ew * 1.3 * Math.exp(-k * 3), mix(silver, col(0), 0.3), A * 0.7);
+    const gravOf = j => 0.12 + 0.14 * hash(j, 718);
     const head = (t, th, v, j) => {
-      t = Math.max(0, t); const q = (1 - Math.exp(-drag * t)) / drag, up = h * (Math.sin(th) * v * q - grav / drag * (t - q));
-      const sway = ew * 0.12 * clamp(t * 0.5, 0, 1) * Math.sin(t * (1.3 + 1.2 * hash(j, 708)) + 6.28 * hash(j, 709));
-      return [ew * 0.04 + ew * 1.15 * Math.cos(th) * v * q + sway, h - up];
+      t = Math.max(0, t); const grav = gravOf(j), q = (1 - Math.exp(-drag * t)) / drag, up = h * (Math.sin(th) * v * q - grav / drag * (t - q));
+      const sway = ew * 0.16 * clamp((t - 0.6) * 0.5, 0, 1) * Math.sin(t * (0.9 + 1.0 * hash(j, 708)) + 6.28 * hash(j, 709));
+      const spread = ew * 0.7 * (hash(j, 717) - 0.4) * clamp((t - 0.6) * 0.35, 0, 1);
+      return [ew * 0.04 + ew * 1.15 * Math.cos(th) * v * q + sway + spread, h - up];
     };
-    const n = 20, seg = 12, aa = A * f * 0.9;
+    const n = 18, seg = 14, aa = A * f * 0.9;
     for (let j = 0; j < n; j++) {
-      const t = k - hash(j, 707) * 0.1; if (t < 0) continue;
-      const th = 0.75 + 0.75 * hash(j, 700), v = 1.7 + 1.1 * hash(j, 701), ph = 6.28 * hash(j, 702);
-      const len = h * (0.16 + 0.12 * hash(j, 703)), tw = ew * (0.032 + 0.016 * hash(j, 704));
-      const vs = Math.sin(th) * v, eA = (grav / drag) / (vs + grav / drag), tA = -Math.log(eA) / drag, b = smooth01(t / (tA * 1.2));
+      const t = k - hash(j, 707) * 0.06; if (t < 0) continue;
+      const th = 1.05 + (hash(j, 700) - 0.5) * 0.45, v = 2.2 * (0.85 + 0.3 * hash(j, 701)), ph = 6.28 * hash(j, 702);
+      const len = h * (0.2 + 0.1 * hash(j, 703)), tw = ew * (0.03 + 0.014 * hash(j, 704));
+      const gj = gravOf(j), vs = Math.sin(th) * v, eA = (gj / drag) / (vs + gj / drag), tA = -Math.log(eA) / drag;
+      const b = smooth01((t - tA * 0.55) / (tA * 0.8));
       const [hx, hy] = head(t, th, v, j); if (hy - len > h * 1.05) continue;
+      // 束：飛んだ道を さかのぼって、道のりが ちょうど len になる所までをテープにする
+      let lag = 0, run = 0, lx = hx, ly = hy;
+      while (run < len && lag < t) { lag += 0.01; const [qx, qy] = head(t - lag, th, v, j); run += Math.hypot(qx - lx, qy - ly); lx = qx; ly = qy; }
+      lag = Math.max(lag, 0.01);
+      // ほどけた形：向きがゆっくり回り、曲がり具合（くるん・S字）も時間で変わる
+      const free = Math.max(0, t - tA * 0.55), om = (0.5 + 1.1 * hash(j, 710)) * (hash(j, 711) < 0.5 ? -1 : 1);
+      const phi = Math.PI * 0.5 + (hash(j, 712) - 0.5) * 0.8 * b + om * free;
+      const k0 = (hash(j, 713) - 0.5) * 5, k1 = 1.5 + 2.5 * hash(j, 714), kw = 0.6 + 1.0 * hash(j, 715), ks = 1.2 + 1.5 * hash(j, 716);
+      const FX2 = [], FY2 = []; let ang = phi, qx = 0, qy = 0, mx = 0, my = 0;
+      for (let i = 0; i <= seg; i++) {
+        FX2.push(qx); FY2.push(qy); mx += qx; my += qy; if (i === seg) break;
+        const s = (i + 0.5) / seg; ang += b * (k0 + k1 * Math.sin(6.28 * kw * s + free * ks + ph)) / seg;
+        qx += Math.cos(ang) * len / seg; qy += Math.sin(ang) * len / seg;
+      }
+      mx /= seg + 1; my /= seg + 1;
+      const cx = hx, cy = hy + len * 0.45;
       const tint = j % 4 === 3 ? mix(col(j * 0.31), [255, 255, 255], 0.25) : mix(silver, col(j * 0.31), 0.12);
-      const spin = 5 + 4 * hash(j, 705), twist = 4 + 4 * hash(j, 706), X = [], Y = [], W = [], B = [];
+      const spin = 4 + 4 * hash(j, 705), twist = 4 + 5 * hash(j, 706), X = [], Y = [], W = [], B = [];
       let best = 0, bx = 0, by = 0;
       for (let i = 0; i <= seg; i++) {
-        const s = i / seg, [ax, ay] = head(t - s * 0.1, th, v, j), wav = ew * 0.13 * s * b * Math.sin(s * 4.5 - t * 2.6 + ph);
-        X.push(ax + (hx + wav - ax) * b); Y.push(ay + (hy + len * s - ay) * b);
+        const s = i / seg, [ax, ay] = head(t - s * lag, th, v, j);
+        X.push(ax + (cx + FX2[i] - mx - ax) * b); Y.push(ay + (cy + FY2[i] - my - ay) * b);
         const ct = Math.abs(Math.cos(s * twist - t * spin + ph)); W.push(tw * (0.12 + 0.88 * ct)); B.push(ct);
         if (ct > best) { best = ct; bx = X[i]; by = Y[i]; }
       }
