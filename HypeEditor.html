@@ -762,8 +762,18 @@ function sizeLabel(cue) {
 function cueLabel(cue) {
   return [PALETTES[cue.palette].jp, `濃さ${Math.round(cue.intensity * 100)}`, sizeLabel(cue), cue.linger > 0 ? `残る${r3(cue.linger)}` : '', cue.screen ? SCREENS[cue.screen] : '', cue.side ? SIDES[cue.side] : ''].filter(Boolean).join('・');
 }
+// 処理を軽くする：タイムラインは 再生中・操作したとき・読み込みのあと（0.25 秒ごとの見直し）だけ描き直す
+let tlDirty = true, tlLast = 0;
+const markTl = () => { tlDirty = true; };
+for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown', 'keyup', 'input', 'change', 'resize', 'drop', 'focus', 'blur'])
+  addEventListener(ev, markTl, { capture: true, passive: true });
 function draw() {
-  const t = curTime();
+  const t = curTime(), now = performance.now();
+  if (S.playing || tlDirty || now - tlLast > 250) { tlDirty = false; tlLast = now; drawTimeline(t); }
+  drawPreviews(t);
+  requestAnimationFrame(draw);
+}
+function drawTimeline(t) {
   if (S.playing) {
     tickSounds(t);
     const span = (W - LABEL_W) / S.pps;
@@ -929,8 +939,6 @@ function draw() {
   const timeText = `${fmtTime(t)}  ${String(Math.floor(bi / 4) + 1).padStart(3)}:${bi % 4 + 1}  ${tb.toFixed(2).padStart(7)} 拍`
     + (TM().constant ? '' : `  BPM ${TM().bpmAt(tb).toFixed(2).padStart(6)}`);
   if (timeText !== lastTimeText) { lastTimeText = timeText; $('#time').textContent = timeText; }
-  drawPreviews(t);
-  requestAnimationFrame(draw);
 }
 /** 「拍に合わせてずっと」の帯：続ける区間の帯に、弾ける拍ごとの目盛り。右端をドラッグで長さ */
 function drawLoopCue(c, cue, st, sel, xb, xe, top, h, mid, nextStart) {
@@ -1168,11 +1176,27 @@ function colorAt(p, u, cols) {
 const rgba = (col, a) => `rgba(${col[0] | 0},${col[1] | 0},${col[2] | 0},${clamp(a, 0, 1)})`;
 const hash = (i, s = 0) => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); };
 const easeOut = x => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+// 光の絵（色ごとに 1回だけ作る。色は 1/64 刻みでまとめる）。毎回グラデーションを作るより ずっと軽い
+const GLOW_SPRITES = new Map(), GLOW_RES = 128;
+function glowSprite(col) {
+  const q = v => clamp(Math.round(v / 4.0476), 0, 63), key = (q(col[0]) << 12) | (q(col[1]) << 6) | q(col[2]);
+  let sp = GLOW_SPRITES.get(key);
+  if (!sp) {
+    if (GLOW_SPRITES.size > 512) GLOW_SPRITES.clear();
+    sp = document.createElement('canvas'); sp.width = sp.height = GLOW_RES;
+    const g = sp.getContext('2d'), r = GLOW_RES / 2, cc = [q(col[0]) * 4.0476, q(col[1]) * 4.0476, q(col[2]) * 4.0476], gr = g.createRadialGradient(r, r, 0, r, r, r);
+    gr.addColorStop(0, rgba(cc, 1)); gr.addColorStop(0.3, rgba(cc, 0.5)); gr.addColorStop(1, rgba(cc, 0));
+    g.fillStyle = gr; g.fillRect(0, 0, GLOW_RES, GLOW_RES);
+    GLOW_SPRITES.set(key, sp);
+  }
+  return sp;
+}
 function glow(c, x, y, r, col, a) {
   if (a <= 0.004 || r <= 0.3) return;
-  const g = c.createRadialGradient(x, y, 0, x, y, r);
-  g.addColorStop(0, rgba(col, a)); g.addColorStop(0.3, rgba(col, a * 0.5)); g.addColorStop(1, rgba(col, 0));
-  c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
+  const ga = c.globalAlpha;
+  c.globalAlpha = ga * clamp(a, 0, 1);
+  c.drawImage(glowSprite(col), x - r, y - r, r * 2, r * 2);
+  c.globalAlpha = ga;
 }
 function beam(c, x0, y0, ang, len, half, col, a) {
   const x1 = x0 + Math.sin(ang - half) * len, y1 = y0 - Math.cos(ang - half) * len;
@@ -3109,8 +3133,8 @@ function drawHypeScreen(c, w, h, layers, opts = {}) {
   c.restore();
   if (opts.lanes) drawLanes(c, w, h, opts.laneSkin);
 }
-function fitCanvas(cv) {
-  const d = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+function fitCanvas(cv, maxDpr = 2) {
+  const d = Math.min(devicePixelRatio || 1, maxDpr), w = cv.clientWidth, h = cv.clientHeight;
   if (!w || !h) return null;
   if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
   const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0);
@@ -3119,6 +3143,10 @@ function fitCanvas(cv) {
 /** くり返し見せるときの拍（曲の BPM で進める） */
 const loopBeat = () => performance.now() / 1000 * TM().bpmAt(0) / 60;
 let pvCapText = '', lastTimeText = '';
+// 下の欄の小さなプレビューのうち 見えているもの（IntersectionObserver で調べる）
+let miniLast = 0;
+const miniVisible = new Set();
+const miniObserver = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? miniVisible.add(e.target) : miniVisible.delete(e.target)), { root: $('#stylePick'), rootMargin: '0px 60px' });
 function drawPreviews(t) {
   // 大きいプレビュー：再生中は再生位置で出ている演出だけ（なければ何も出さない。ゲームと同じ）。
   // 止まっているときは選んでいる演出をくり返し見せる（右のパネルで大きさ・濃さを変えながら見られる）。
@@ -3143,9 +3171,13 @@ function drawPreviews(t) {
     drawHypeScreen(pv.c, pv.w, pv.h, layers, { lanes: showLanes, laneSkin: sel && sel.screen === 1 ? 'present' : 'future' });
     if (cap !== pvCapText) { pvCapText = cap; $('#pvCap').textContent = cap; }
   }
-  // 演出を選ぶボタンの小さなプレビュー（溜め2拍 → 弾ける のくり返し）
-  document.querySelectorAll('#stylePick canvas').forEach(cvs => {
-    const m = fitCanvas(cvs); if (!m) return;
+  // 演出を選ぶボタンの小さなプレビュー（溜め2拍 → 弾ける のくり返し）。
+  // 処理を軽くするため、下の欄で見えているものだけを 1秒に 20 回まで描く
+  const now = performance.now();
+  if (now - miniLast < 50) return;
+  miniLast = now;
+  miniVisible.forEach(cvs => {
+    const m = fitCanvas(cvs, 1); if (!m) return;
     const st = +cvs.dataset.style, cyc = 2 + STYLES[st].burst + 1;
     const v = { ...defCue(), style: st, intensity: 0.95, side: 0, b: 0, charge: 2, length: 4, linger: 0 };
     const span = endB(v) - startB(v) + 1;
@@ -3165,6 +3197,8 @@ function renderStylePick() {
     return `<button data-style="${i}" class="${i === S.defStyle ? 'on' : ''}" title="${esc(s.tip)}${n < 9 ? `（キー ${n + 1} で再生位置に追加）` : ''}">
     <canvas data-style="${i}"></canvas><span><b style="color:${s.col}">${s.icon}</b> ${esc(s.jp)}</span></button>`;
   }).join('') + (g.ids.length % 2 ? '<div class="sgap"></div>' : '')).join('');
+  miniVisible.clear(); miniObserver.disconnect(); miniLast = 0;
+  document.querySelectorAll('#stylePick canvas').forEach(cv => miniObserver.observe(cv));
 }
 $('#stylePick').addEventListener('click', e => {
   const b = e.target.closest('button[data-style]'); if (!b) return;
